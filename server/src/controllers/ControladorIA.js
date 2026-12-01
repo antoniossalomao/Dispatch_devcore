@@ -139,7 +139,7 @@ class ControladorIA {
               'Faça um resumo executivo do período em até 5 tópicos curtos: ocupação dos alojamentos, uso da frota, pontos de atenção e uma recomendação.'
           }
         ],
-        { maxTokens: 600 }
+        { maxTokens: 2000 }
       );
       res.json({ resposta: resposta });
     } catch (erro) {
@@ -184,7 +184,7 @@ class ControladorIA {
             content: mensagem
           }
         ],
-        { maxTokens: 400 }
+        { maxTokens: 1200 }
       );
       res.json({ resposta: resposta });
     } catch (erro) {
