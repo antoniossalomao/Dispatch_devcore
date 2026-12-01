@@ -71,8 +71,7 @@
   .perfil-gatilho:active, .botao-paleta:active { transform: scale(0.97); }
   .btn-primario:not(:disabled):hover { box-shadow: 0 6px 16px -6px rgba(10, 10, 14, 0.4); }
 
-  .cartao-kpi { transition: background-color 0.2s var(--ease), transform 0.28s var(--ease); }
-  .cartao-kpi:hover { background-color: var(--claro-suave); }
+  .cartao-kpi-link { transition: background-color 0.25s var(--ease); }
 
   .tabela tbody tr { transition: background-color 0.16s var(--ease); }
 

@@ -1,3 +1,7 @@
+// O servidor na nuvem costuma rodar em UTC, o que deixava todos os horários 3 h adiantados.
+// Fixa o fuso do Brasil (a menos que o ambiente já defina TZ); vale para o Date do JavaScript e para o 'localtime' do SQLite.
+process.env.TZ = process.env.TZ || 'America/Sao_Paulo';
+
 // Abre a conexão com o SQLite para todas as consultas do servidor.
 const fs = require('fs');
 const path = require('path');

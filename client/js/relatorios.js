@@ -136,9 +136,14 @@ export default class TelaRelatorios {
     const frota = dados.frota || [];
     const gargalos = dados.gargalos || [];
     const mov = dados.movimentacoes || { total: 0, por_tipo: {} };
-    const mediaOcup = ocupacao.length
-      ? Math.round((ocupacao.reduce((soma, a) => soma + a.ocupacao_media_pct, 0) / ocupacao.length) * 10) / 10
-      : 0;
+    // Os totais vêm calculados do servidor (os mesmos números que a IA recebeu), para texto e indicadores não divergirem.
+    const totais = (dados.indicadores && dados.indicadores.totais) || {};
+    const mediaOcup =
+      totais.ocupacao_media_periodo_pct !== undefined
+        ? totais.ocupacao_media_periodo_pct
+        : ocupacao.length
+          ? Math.round((ocupacao.reduce((soma, a) => soma + a.ocupacao_media_pct, 0) / ocupacao.length) * 10) / 10
+          : 0;
     const kmTotal = frota.reduce((soma, v) => soma + v.km_rodados, 0);
     const viagens = frota.reduce((soma, v) => soma + v.viagens, 0);
 
@@ -242,12 +247,15 @@ export default class TelaRelatorios {
   async consultarCondutor(evento) {
     evento.preventDefault();
     const caixa = document.getElementById('dir-resultado');
+    // Só a última consulta vale: se duas saírem juntas, a resposta mais antiga não pode sobrescrever a nova.
+    const pedido = (this.pedidoCondutor = (this.pedidoCondutor || 0) + 1);
     const resposta = await chamarApi(
       '/api/relatorios/quem-dirigia?veiculo_id=' +
         document.getElementById('dir-veiculo').value +
         '&quando=' +
         encodeURIComponent(document.getElementById('dir-quando').value)
     );
+    if (pedido !== this.pedidoCondutor || this.ctx.sinal.aborted) return;
 
     caixa.hidden = false;
     if (!resposta.ok) {

@@ -193,7 +193,11 @@ export default class TelaColaboradores {
     }
 
     this.fecharModalColab();
-    this.mostrarToast(resposta.dados.mensagem, 'ok');
+    // Se a CNH foi salva já vencida, o servidor manda um aviso junto: mostra os dois na mesma mensagem.
+    this.mostrarToast(
+      resposta.dados.mensagem + (resposta.dados.aviso ? ' Atenção: ' + resposta.dados.aviso : ''),
+      'ok'
+    );
     this.carregarColaboradores();
     if (this.colaboradorSelecionado && this.colaboradorSelecionado.id === Number(id)) {
       this.abrirHistoricoColaborador(id);
@@ -203,6 +207,14 @@ export default class TelaColaboradores {
   async alterarStatusColaborador() {
     if (!this.colaboradorSelecionado) return;
     const novoAtivo = this.colaboradorSelecionado.ativo === 1 ? 0 : 1;
+    if (
+      novoAtivo === 0 &&
+      !(await window.confirmar('Desativar ' + this.colaboradorSelecionado.nome + '? Ele sai das listas padrão e não poderá ser alocado nem dirigir, mas o histórico fica guardado e dá para reativar depois.', {
+        titulo: 'Desativar colaborador',
+        confirmar: 'Desativar'
+      }))
+    )
+      return;
     const resposta = await chamarApi('/api/pessoas/' + this.colaboradorSelecionado.id + '/status', {
       metodo: 'PUT',
       corpo: { ativo: novoAtivo }
@@ -229,9 +241,10 @@ export default class TelaColaboradores {
     this.toast.className = tipo === 'erro' ? 'toast toast-erro' : 'toast';
     this.toast.hidden = false;
     if (this.timerToast) clearTimeout(this.timerToast);
+    // Mensagens longas (com aviso) ficam mais tempo na tela.
     this.timerToast = setTimeout(() => {
       this.toast.hidden = true;
-    }, 3200);
+    }, texto.length > 70 ? 7000 : 3200);
   }
 
   infoCnhVisual(info) {
@@ -430,7 +443,7 @@ export default class TelaColaboradores {
       this.subtituloContagem.textContent =
         totais.ativos +
         ' ativos · ' +
-        totais.comCnh +
+        totais.aptos +
         ' habilitados · ' +
         totais.emTransito +
         ' em trânsito';
