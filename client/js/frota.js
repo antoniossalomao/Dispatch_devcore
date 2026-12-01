@@ -143,6 +143,14 @@ export default class TelaFrota {
   async alterarStatusVeiculo() {
     if (!this.detalheAtual) return;
     const veiculo = this.detalheAtual.veiculo;
+    if (
+      veiculo.ativo === 1 &&
+      !(await window.confirmar('Desativar o veículo ' + veiculo.placa + '? Ele deixa de aparecer para novas saídas, mas o histórico fica guardado e dá para reativar depois.', {
+        titulo: 'Desativar veículo',
+        confirmar: 'Desativar'
+      }))
+    )
+      return;
     const resposta = await chamarApi('/api/frota/' + veiculo.id + '/status', {
       metodo: 'PUT',
       corpo: { ativo: veiculo.ativo === 1 ? 0 : 1 }

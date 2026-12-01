@@ -333,3 +333,41 @@ class Janelas {
 }
 
 window.janelas = new Janelas();
+
+
+// Os avisos nativos do navegador ("Please fill out this field") saem no idioma do navegador, não do site.
+// Aqui trocamos por mensagens em português, em todos os formulários.
+document.addEventListener(
+  'invalid',
+  (evento) => {
+    const campo = evento.target;
+    if (!campo || typeof campo.setCustomValidity !== 'function') return;
+    campo.setCustomValidity('');
+    const v = campo.validity;
+    let texto = '';
+    if (v.valueMissing) {
+      texto = campo.type === 'checkbox' ? 'Marque esta opção para continuar.' : campo.tagName === 'SELECT' ? 'Escolha uma opção.' : 'Preencha este campo.';
+    } else if (v.typeMismatch) {
+      texto = campo.type === 'email' ? 'Informe um e-mail válido, como nome@empresa.com.' : 'O valor informado não está no formato correto.';
+    } else if (v.patternMismatch) {
+      texto = 'O valor informado não está no formato pedido.';
+    } else if (v.rangeUnderflow) {
+      texto = 'O valor é menor que o mínimo permitido (' + campo.min + ').';
+    } else if (v.rangeOverflow) {
+      texto = 'O valor é maior que o máximo permitido (' + campo.max + ').';
+    } else if (v.tooShort) {
+      texto = 'Digite pelo menos ' + campo.minLength + ' caracteres.';
+    } else if (v.badInput) {
+      texto = 'Valor inválido. Confira o que foi digitado.';
+    }
+    if (texto) campo.setCustomValidity(texto);
+  },
+  true
+);
+// Ao corrigir o campo, a mensagem personalizada precisa sair, senão o formulário continuaria bloqueado.
+document.addEventListener('input', (evento) => {
+  if (evento.target && typeof evento.target.setCustomValidity === 'function') evento.target.setCustomValidity('');
+});
+document.addEventListener('change', (evento) => {
+  if (evento.target && typeof evento.target.setCustomValidity === 'function') evento.target.setCustomValidity('');
+});
