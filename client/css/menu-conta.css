@@ -65,6 +65,35 @@
 .menu-item.ativo svg { color: #fff; }
 .menu-rodape { margin-top: auto; padding: 12px 0 0; border-top: 1px solid rgba(255, 255, 255, 0.06); }
 
+/* ===== menu lateral no tema claro: fundo claro, texto escuro e linhas cinza bem finas ===== */
+:root[data-tema='claro'] .menu-lateral {
+  background-color: var(--claro-cartao);
+  color: var(--claro-texto-fraco);
+  border-right-color: var(--claro-borda);
+}
+:root[data-tema='claro'] .menu-marca { border-bottom-color: var(--claro-borda); }
+:root[data-tema='claro'] .menu-rodape { border-top-color: var(--claro-borda); }
+:root[data-tema='claro'] .menu-logo { color: var(--claro-texto); }
+:root[data-tema='claro'] :is(.menu-empresa, .menu-secao) { color: var(--claro-texto-fraco); }
+:root[data-tema='claro'] .menu-item { color: var(--claro-texto-fraco); }
+:root[data-tema='claro'] .menu-item:hover {
+  background-color: color-mix(in srgb, var(--claro-texto) 5%, transparent);
+  color: var(--claro-texto);
+}
+:root[data-tema='claro'] .menu-item.ativo {
+  background-color: color-mix(in srgb, var(--claro-texto) 7%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--claro-texto) 5%, transparent);
+  color: var(--claro-texto);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root[data-tema='claro'] .menu-item.ativo svg { color: var(--claro-texto); }
+/* marca: quadradinho escuro com o símbolo claro, para aparecer sobre o fundo claro */
+:root[data-tema='claro'] .menu-logo::before {
+  background-color: var(--claro-texto);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 6l6 6-6 6M12 6l6 6-6 6' fill='none' stroke='%23ffffff' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
 @media (max-width: 780px) {
   .perfil-gatilho .usuario-dados, .perfil-seta { display: none; }
   .perfil-gatilho { padding: 4px; }
