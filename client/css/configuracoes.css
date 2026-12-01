@@ -649,3 +649,12 @@
     margin-right: 0;
   }
 }
+
+/* personalização do Telegram */
+.bloco-divisor { padding: 20px 20px 4px; border-top: 1px solid var(--claro-borda); margin-top: 4px; }
+.bloco-titulo-menor { font-size: 14px; font-weight: 500; color: var(--claro-texto); }
+.tipos-telegram { display: grid; gap: 4px; margin: 0; padding: 20px 20px 4px; border: none; }
+.tipos-telegram legend { padding: 0; margin-bottom: 8px; }
+.tipo-linha { display: flex; align-items: center; gap: 10px; min-height: 36px; font-size: 14px; color: var(--claro-texto); cursor: pointer; }
+.tipo-linha input { width: 16px; height: 16px; accent-color: var(--capacete, #cfad68); }
+.campo-prefixo { padding: 8px 20px 0; max-width: 520px; }
