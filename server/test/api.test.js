@@ -152,6 +152,48 @@ test('cadastros, movimentações, permissões e segurança continuam funcionando
       assert.equal((await operador('/auditoria')).status, 403);
       assert.equal((await operador('/auditoria/integridade')).status, 403);
       assert.equal((await operador('/pessoas/seed-exemplos', 'POST', {})).status, 403);
+
+      // Operador só mexe na própria conta; Telegram, usuários e parâmetros são do administrador.
+      assert.equal((await operador('/configuracoes/minha-conta')).status, 200);
+      assert.equal(
+        (await operador('/configuracoes/minha-conta', 'PUT', { nome: 'Operador Novo', telegram_chat_id: '' }))
+          .status,
+        200
+      );
+      assert.equal((await operador('/configuracoes/telegram', 'PUT', { chatId: '123456' })).status, 403);
+      assert.equal((await operador('/configuracoes/parametros', 'PUT', {})).status, 403);
+      assert.equal((await operador('/configuracoes/usuarios', 'POST', {})).status, 403);
+
+      // Telegram pela tela: o token é salvo no servidor e nunca volta nas respostas.
+      assert.equal((await admin('/configuracoes/telegram', 'PUT', { token: 'curto' })).status, 400);
+      const tokenTeste = '123456789:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
+      const salvo = await admin('/configuracoes/telegram', 'PUT', { token: tokenTeste, chatId: '-100123456' });
+      assert.equal(salvo.status, 200);
+      assert.equal(salvo.dados.ambiente.telegramOrigem, 'painel');
+      const lido = await admin('/configuracoes');
+      assert.equal(lido.dados.ambiente.telegramAtivo, true);
+      assert.equal(lido.dados.ambiente.telegramChatPadrao, '-100123456');
+      assert.ok(!JSON.stringify(lido.dados).includes(tokenTeste));
+      assert.ok(!JSON.stringify(salvo.dados).includes(tokenTeste));
+      assert.equal((await admin('/configuracoes/telegram', 'PUT', { removerToken: true })).status, 200);
+      assert.equal((await admin('/configuracoes')).dados.ambiente.telegramOrigem, '');
+
+      // Personalização: só tipos conhecidos entram e o prefixo tem limite.
+      const parametros = (await admin('/configuracoes')).dados.parametros;
+      const salvoPers = await admin('/configuracoes/parametros', 'PUT', {
+        ...parametros,
+        telegramTipos: ['nao_voltou', 'invalido'],
+        telegramPrefixo: 'Obra Norte',
+        telegramRedigirIa: false
+      });
+      assert.equal(salvoPers.status, 200);
+      assert.deepEqual(salvoPers.dados.parametros.telegramTipos, ['nao_voltou']);
+      assert.equal(salvoPers.dados.parametros.telegramPrefixo, 'Obra Norte');
+      assert.equal(salvoPers.dados.parametros.telegramRedigirIa, false);
+      assert.equal(
+        (await admin('/configuracoes/parametros', 'PUT', { ...parametros, telegramPrefixo: 'x'.repeat(41) })).status,
+        400
+      );
     });
 
     await t.test('colaborador: cadastro, matrícula duplicada e edição', async () => {

@@ -33,6 +33,7 @@ class Notificacoes {
 
     lista.push({
       id: Number(resultado.lastInsertRowid),
+      tipo: tipo,
       severidade: severidade,
       mensagem: mensagem
     });
@@ -300,11 +301,15 @@ class Notificacoes {
     this.ultimaVerificacao = Date.now();
     const novos = this.gerarAvisos(cfg);
     if (cfg.telegramCriticos) {
-      const criticos = novos.filter((aviso) => aviso.severidade === 'critico');
+      // Só vão pelo Telegram os tipos que o administrador marcou na personalização.
+      const tipos = Array.isArray(cfg.telegramTipos) ? cfg.telegramTipos : [];
+      const criticos = novos.filter(
+        (aviso) => aviso.severidade === 'critico' && tipos.includes(aviso.tipo)
+      );
+      const prefixo = cfg.telegramPrefixo || 'DISPATCH · ' + cfg.nomeEmpresa;
       for (let i = 0; i < criticos.length; i++) {
-        const texto = await ia.redigirAlerta(
-          '[DISPATCH · ' + cfg.nomeEmpresa + '] ' + criticos[i].mensagem
-        );
+        const bruto = '[' + prefixo + '] ' + criticos[i].mensagem;
+        const texto = cfg.telegramRedigirIa === false ? bruto : await ia.redigirAlerta(bruto);
         const admins = db
           .prepare(
             "SELECT telegram_chat_id FROM usuario WHERE perfil = 'admin' AND ativo = 1 AND telegram_chat_id IS NOT NULL"

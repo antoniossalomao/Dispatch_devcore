@@ -23,8 +23,13 @@ class Configuracao {
       lotacaoAlertaPct: 90,
       bloquearDocVencido: true,
       avisarSeguroVencido: true,
-      telegramCriticos: false
+      telegramCriticos: false,
+      // Personalização dos alertas enviados pelo Telegram.
+      telegramTipos: ['km_sem_registro', 'nao_voltou', 'cnh_vencida', 'log_adulterado'],
+      telegramPrefixo: '',
+      telegramRedigirIa: true
     };
+    this.tiposTelegram = ['km_sem_registro', 'nao_voltou', 'cnh_vencida', 'log_adulterado'];
   }
 
   // Os limites da NR-24 são lei, não preferência da empresa: a tela só mostra, e a conta de verdade
