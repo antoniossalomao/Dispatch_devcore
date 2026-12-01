@@ -46,15 +46,24 @@
 .botao-tema[aria-checked='true'] .interruptor { background: var(--capacete, #cfad68); }
 .botao-tema[aria-checked='true'] .interruptor::after { transform: translateX(14px); }
 
-/* ===== menu lateral: marca, rótulo da seção e item ativo com fundo suave ===== */
-.menu-lateral { padding: 20px 12px 12px; }
-.menu-marca { padding: 0 8px 20px; margin-bottom: 20px; }
+/* ===== menu lateral: um pouco mais largo, linhas finas e item ativo translúcido =====
+   O menu é escuro nos dois temas, então as cores aqui são brancas com transparência (não seguem o tema). */
+.menu-lateral { padding: 20px 14px 12px; border-right: 1px solid rgba(255, 255, 255, 0.06); }
+@media (min-width: 781px) { .menu-lateral { width: 256px; } } /* era 232px; no celular continua em largura total */
+.menu-marca { padding: 0 8px 20px; margin-bottom: 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
 .menu-secao { padding: 0 12px; margin-bottom: 8px; font-size: 13px; }
 .menu-lista { gap: 4px; }
-.menu-item { height: 38px; gap: 12px; padding: 0 12px; border-radius: 8px; font-size: 14px; }
-.menu-item.ativo { box-shadow: none; background-color: var(--claro-suave); color: var(--claro-texto); }
-.menu-rodape { margin-top: auto; padding: 12px 0 0; border-top: 1px solid var(--claro-borda); }
-.menu-lateral { border-right: 1px solid var(--claro-borda); }
+.menu-item { height: 38px; gap: 12px; padding: 0 12px; border-radius: 10px; font-size: 14px; }
+.menu-item:hover { background-color: rgba(255, 255, 255, 0.05); }
+.menu-item.ativo {
+  background-color: rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  color: #fff;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.menu-item.ativo svg { color: #fff; }
+.menu-rodape { margin-top: auto; padding: 12px 0 0; border-top: 1px solid rgba(255, 255, 255, 0.06); }
 
 @media (max-width: 780px) {
   .perfil-gatilho .usuario-dados, .perfil-seta { display: none; }
