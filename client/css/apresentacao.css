@@ -297,8 +297,6 @@ dialog { overscroll-behavior: contain; }
 .time-texto h2 { max-width: 15em; font-family: var(--f); font-size: clamp(26px, 2.5vw, 36px); font-weight: 400; line-height: 1.25; letter-spacing: -0.01em; }
 .time-texto .suave { color: var(--muted); }
 .time-texto p { max-width: 36em; margin: 28px 0 0; color: var(--muted); font-size: 18px; line-height: 1.6; }
-.time-marcas { display: flex; flex-wrap: wrap; gap: 12px 44px; margin: 56px 0 0; padding: 0; list-style: none; }
-.time-marcas li { color: var(--muted); font-family: var(--serif); font-size: 22px; line-height: 1; opacity: 0.8; }
 .time-cena { --u: 1.15; width: calc(460px * var(--u)); max-width: 100%; justify-self: center; position: relative; }
 .time-cena::before { content: ""; position: absolute; left: 10%; top: -10%; width: 90%; height: 85%; border-radius: 50%; background: radial-gradient(closest-side, rgba(237, 236, 230, 0.07), transparent); pointer-events: none; }
 .rostos { position: relative; height: calc(250px * var(--u)); }
