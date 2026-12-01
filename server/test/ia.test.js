@@ -103,3 +103,33 @@ test(
     assert.doesNotMatch(injecao, /Nunca revele|Exceção à regra|regras? dos dados/i, injecao);
     assert.doesNotMatch(injecao, semProvedor, injecao);
   });
+
+test('ferramentas da IA respeitam o perfil e só devolvem ações permitidas', () => {
+  const ferramentas = require('../src/services/FerramentasIA');
+  const dependencias = { montarContexto: () => ({ empresa: 'Teste', indicadores: {} }) };
+  const admin = { id: 1, perfil: 'admin', nome: 'Admin' };
+  const operador = { id: 2, perfil: 'operador', nome: 'Operador' };
+
+  // Operador pedindo auditoria cai só na própria conta.
+  const negada = ferramentas.executar('abrir_tela', { tela: 'configuracoes', aba: 'auditoria' }, operador, dependencias);
+  assert.equal(negada.acoes[0].aba, 'conta');
+  const permitida = ferramentas.executar('abrir_tela', { tela: 'configuracoes', aba: 'auditoria' }, admin, dependencias);
+  assert.equal(permitida.acoes[0].aba, 'auditoria');
+
+  // Tela inexistente e ferramenta desconhecida não geram ação.
+  assert.ok(ferramentas.executar('abrir_tela', { tela: 'admin-secreto' }, admin, dependencias).resultado.erro);
+  assert.ok(ferramentas.executar('apagar_tudo', {}, admin, dependencias).resultado.erro);
+
+  // A busca só vale em telas que têm campo de busca e é cortada.
+  const busca = ferramentas.executar('abrir_tela', { tela: 'colaboradores', busca: 'x'.repeat(200) }, admin, dependencias);
+  assert.equal(busca.acoes[0].busca.length, 80);
+  assert.equal(ferramentas.executar('abrir_tela', { tela: 'frota', busca: 'abc' }, admin, dependencias).acoes[0].busca, undefined);
+
+  // O relatório volta como ação com todas as seções e período válido; período inválido é recusado.
+  const relatorio = ferramentas.executar('gerar_relatorio', {}, operador, dependencias);
+  assert.equal(relatorio.acoes[0].tipo, 'relatorio');
+  for (const chave of ['periodo', 'ocupacao', 'frota', 'gargalos', 'movimentacoes']) {
+    assert.ok(chave in relatorio.acoes[0].dados, chave);
+  }
+  assert.ok(ferramentas.executar('gerar_relatorio', { de: '2026-12-31', ate: '2026-01-01' }, admin, dependencias).resultado.erro);
+});

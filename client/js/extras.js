@@ -193,7 +193,7 @@ class RecursosCompartilhados {
     this.chat.innerHTML =
       '<section id="painel-ajuda" class="chat-painel" aria-label="Conversa de ajuda" hidden>' +
       '<div class="chat-topo"><strong>Ajuda do Dispatch</strong><button type="button" class="chat-fechar" aria-label="Fechar ajuda">&times;</button></div>' +
-      '<div class="chat-msgs" role="log" aria-label="Mensagens de ajuda" aria-live="polite"><div class="chat-msg chat-bot">Tire dúvidas sobre cadastros, alojamentos e frota. Por exemplo: como registrar a saída de um veículo?</div></div>' +
+      '<div class="chat-msgs" role="log" aria-label="Mensagens de ajuda" aria-live="polite"><div class="chat-msg chat-bot">Pergunte sobre cadastros, alojamentos e frota, ou peça para eu abrir uma tela ou criar um relatório. Por exemplo: “abre a frota” ou “gera um relatório do mês”.</div></div>' +
       '<form class="chat-form"><input type="text" name="duvida" maxlength="500" aria-label="Sua dúvida" placeholder="Sua dúvida…" autocomplete="off" required><button type="submit">Enviar</button></form>' +
       '</section>' +
       '<button type="button" class="chat-botao" title="Ajuda" aria-label="Abrir ajuda" aria-expanded="false" aria-controls="painel-ajuda">?</button>';
@@ -233,16 +233,50 @@ class RecursosCompartilhados {
     this.entrada.value = '';
     this.adicionarMensagem(texto, 'chat-eu');
     const aguarde = this.adicionarMensagem('Pensando…', 'chat-bot');
+    this.entrada.disabled = true;
 
-    const resposta = await chamarApi('/api/ia/suporte', {
+    // O agente usa ferramentas (consultar dados, abrir telas, montar relatório). O histórico curto dá contexto à conversa.
+    this.historicoChat = this.historicoChat || [];
+    const resposta = await chamarApi('/api/ia/agente', {
       metodo: 'POST',
-      corpo: { mensagem: texto }
+      corpo: { mensagem: texto, historico: this.historicoChat.slice(-6) }
     });
+    this.entrada.disabled = false;
+    this.entrada.focus();
 
-    aguarde.textContent = resposta.ok
+    const textoResposta = resposta.ok
       ? resposta.dados.resposta
       : resposta.dados.erro || 'Não consegui responder agora.';
+    this.preencherBalao(aguarde, textoResposta);
     if (!resposta.ok) aguarde.classList.add('chat-erro');
+    else {
+      this.historicoChat.push({ role: 'user', content: texto }, { role: 'assistant', content: textoResposta });
+      // As ações de tela (abrir página, filtrar, mostrar relatório) são feitas pelo App.js.
+      (resposta.dados.acoes || []).forEach((acao) => {
+        document.dispatchEvent(new CustomEvent('dispatch:ia-acao', { detail: acao }));
+      });
+    }
+    // Mostra o começo da resposta (e não o fim), para a pessoa ler de cima.
+    this.msgs.scrollTop = Math.max(0, aguarde.offsetTop - this.msgs.offsetTop - 8);
+  }
+
+  // Se a IA mandar um pouco de markdown mesmo assim, mostra negrito de verdade e tira os marcadores,
+  // sempre com nós de texto (nunca innerHTML), então nada vindo da IA vira HTML.
+  preencherBalao(balao, texto) {
+    const limpo = String(texto || '')
+      .replace(/^\s*#{1,6}\s+/gm, '')
+      .replace(/^\s*[*-]\s+/gm, '• ');
+    balao.textContent = '';
+    limpo.split(/\*\*(.+?)\*\*/s).forEach((parte, indice) => {
+      if (parte === '') return;
+      if (indice % 2 === 1) {
+        const negrito = document.createElement('strong');
+        negrito.textContent = parte;
+        balao.appendChild(negrito);
+      } else {
+        balao.appendChild(document.createTextNode(parte));
+      }
+    });
   }
 
   adicionarMensagem(texto, classe) {
