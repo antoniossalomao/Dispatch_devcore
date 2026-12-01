@@ -52,6 +52,8 @@ class App {
     this.principal = document.getElementById('conteudo');
     this.camada = document.getElementById('camada-tela');
     this.menu = document.querySelector('.menu-lateral');
+    this.barraCarregando = document.getElementById('barra-carregando');
+    this.acompanharCarregamento();
 
     this.fragmentos = new Map();
     this.telaAtual = null;
@@ -271,6 +273,38 @@ class App {
     return { fragmento, classes: modulos.map((modulo) => modulo.default) };
   }
 
+  // Liga a barra fina do topo enquanto a tela está abrindo (aria-busy) ou buscando dados (GET em andamento).
+  // O atraso de 150 ms evita um piscar quando tudo responde rápido.
+  acompanharCarregamento() {
+    if (!this.barraCarregando || !this.principal) return;
+    let espera = null;
+    let pendentes = 0;
+    const atualizar = () => {
+      const ocupado = pendentes > 0 || this.principal.getAttribute('aria-busy') === 'true';
+      clearTimeout(espera);
+      if (ocupado) {
+        espera = setTimeout(() => this.barraCarregando.classList.add('ativa'), 150);
+      } else {
+        this.barraCarregando.classList.remove('ativa');
+      }
+    };
+    new MutationObserver(atualizar).observe(this.principal, {
+      attributes: true,
+      attributeFilter: ['aria-busy']
+    });
+    document.addEventListener('dispatch:requisicao-inicio', (evento) => {
+      if (evento.detail.metodo !== 'GET') return;
+      pendentes++;
+      atualizar();
+    });
+    document.addEventListener('dispatch:requisicao-fim', (evento) => {
+      if (evento.detail.metodo !== 'GET') return;
+      pendentes = Math.max(0, pendentes - 1);
+      atualizar();
+    });
+    atualizar();
+  }
+
   parte(fragmento, nome) {
     return fragmento.querySelector('template[data-parte="' + nome + '"]');
   }
@@ -387,7 +421,12 @@ class App {
     }
     const sinal = this.controlador.signal;
     Promise.allSettled(this.instancias.map((tela) => tela.pronto)).then(() => {
-      if (!sinal.aborted) this.principal.setAttribute('aria-busy', 'false');
+      if (sinal.aborted) return;
+      this.principal.setAttribute('aria-busy', 'false');
+      // Se algum número ficou no esqueleto (a busca falhou), troca por um traço em vez de brilhar para sempre.
+      this.principal.querySelectorAll('.kpi-numero .esqueleto').forEach((esqueleto) => {
+        esqueleto.parentElement.textContent = '—';
+      });
     });
   }
 

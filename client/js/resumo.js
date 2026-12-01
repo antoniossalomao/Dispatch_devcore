@@ -307,6 +307,8 @@ export default class TelaResumo {
       this.listaMov.innerHTML = '<tr><td colspan="5" class="texto-vazio">Os registros não foram carregados</td></tr>';
       this.listaAloj.textContent = 'Os alojamentos não foram carregados';
       this.ocupacao.textContent = 'Dados indisponíveis';
+      // Na falha, o esqueleto de carregamento dá lugar a um traço (nunca a um número inventado).
+      [this.numVeiculosUso, this.numVeiculosDisp, this.numAlojamentos, this.numVagas].forEach((campo) => { campo.textContent = '—'; });
       [this.subVeiculosUso, this.detalheVeiculosUso, this.detalheVeiculosDisp, this.subAlojamentos, this.detalheAlojamentos].forEach((campo) => { campo.textContent = 'Dados indisponíveis'; });
     } finally {
       this.carregando = false;

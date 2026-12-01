@@ -1,7 +1,7 @@
 // Faz a ponte com a API da Groq para responder perguntas do resumo e melhorar o texto dos alertas.
 class InteligenciaArtificial {
   constructor() {
-    this.modelo = process.env.GROQ_MODELO || 'llama-3.3-70b-versatile';
+    this.modelo = process.env.GROQ_MODELO || 'openai/gpt-oss-20b';
     this.urlGroq = 'https://api.groq.com/openai/v1/chat/completions';
   }
 
@@ -26,7 +26,7 @@ class InteligenciaArtificial {
           model: this.modelo,
           messages: mensagens,
           temperature: config.temperatura === undefined ? 0.2 : config.temperatura,
-          max_tokens: config.maxTokens || 700
+          max_tokens: config.maxTokens || 1500
         }),
         // Cancela a chamada se passar de 10 segundos para o sistema não ficar travado esperando resposta externa.
         signal: AbortSignal.timeout(10000)
@@ -71,7 +71,7 @@ class InteligenciaArtificial {
           }
         ],
         {
-          maxTokens: 150,
+          maxTokens: 600,
           temperatura: 0.1
         }
       );

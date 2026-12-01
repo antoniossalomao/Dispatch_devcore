@@ -6,7 +6,12 @@ const controleAcesso = require('../middlewares/autenticacao');
 const controlador = new ControladorConfiguracoes();
 const router = express.Router();
 
-// Somente administradores acessam ajustes do sistema, backup e contas de usuários.
+// A própria conta (nome, Telegram e senha) qualquer usuário logado pode ver e alterar.
+router.get('/minha-conta', controleAcesso.exigirLogin, controlador.consultarMinhaConta.bind(controlador));
+router.put('/minha-conta', controleAcesso.exigirLogin, controlador.atualizarConta.bind(controlador));
+router.put('/minha-senha', controleAcesso.exigirLogin, controlador.atualizarSenha.bind(controlador));
+
+// Daqui para baixo, somente administradores: ajustes do sistema, Telegram, backup e contas de usuários.
 router.use(controleAcesso.exigirAdmin);
 router.get('/', controlador.consultar.bind(controlador));
 router.put('/parametros', controlador.salvarParametros.bind(controlador));
@@ -14,8 +19,7 @@ router.post('/restaurar-padrao', controlador.restaurarPadrao.bind(controlador));
 router.post('/testar-alerta', controlador.testarAlerta.bind(controlador));
 router.get('/verificar-log', controlador.verificarLog.bind(controlador));
 router.get('/backup', controlador.baixarBackup.bind(controlador));
-router.put('/minha-conta', controlador.atualizarConta.bind(controlador));
-router.put('/minha-senha', controlador.atualizarSenha.bind(controlador));
+router.put('/telegram', controlador.salvarTelegram.bind(controlador));
 router.post('/usuarios', controlador.cadastrarUsuario.bind(controlador));
 router.put('/usuarios/:id/perfil', controlador.alterarPerfil.bind(controlador));
 router.put('/usuarios/:id/ativo', controlador.alterarStatus.bind(controlador));

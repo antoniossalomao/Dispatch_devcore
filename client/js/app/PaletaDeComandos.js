@@ -105,6 +105,9 @@ export class PaletaDeComandos {
     const pedido = ++this.pedido;
     this.focoAnterior = document.activeElement;
 
+    // Se a paleta foi reaberta enquanto a anterior ainda saía (animação), tira a antiga na hora.
+    document.querySelectorAll('.cmdk-overlay.saindo').forEach((antigo) => antigo.remove());
+
     this.overlay = document.createElement('div');
     this.overlay.className = 'cmdk-overlay';
     this.overlay.innerHTML =
