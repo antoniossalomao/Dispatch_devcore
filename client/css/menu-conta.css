@@ -1,0 +1,63 @@
+/* Menu da conta (topo) e menu lateral. Usa os tokens de cor que mudam com o tema. */
+
+/* ===== gatilho: avatar + nome/perfil + seta, em formato de pílula ===== */
+.topo-perfil { position: relative; padding-left: 0; border-left: none; margin-left: 0; }
+.perfil-gatilho {
+  display: flex; align-items: center; gap: 10px; max-width: 240px;
+  padding: 4px 12px 4px 4px; border: 1px solid var(--claro-borda); border-radius: 999px;
+  background: var(--claro-cartao); color: var(--claro-texto); font: inherit; text-align: left; cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.perfil-gatilho:hover, .perfil-gatilho[aria-expanded='true'] { background: var(--claro-suave); }
+.perfil-gatilho .usuario-dados { display: flex; flex-direction: column; flex: 0 1 auto; min-width: 0; max-width: 140px; }
+.perfil-seta { flex: none; color: var(--claro-texto-fraco); transition: transform 0.15s; }
+.perfil-gatilho[aria-expanded='true'] .perfil-seta { transform: rotate(180deg); }
+.usuario-nome, .usuario-cargo { display: block; line-height: 1.3; }
+.topo-perfil .usuario-avatar { background: var(--claro-suave); color: var(--claro-texto); border: 1px solid var(--claro-borda); }
+.usuario-avatar.grande { width: 44px; height: 44px; font-size: 15px; }
+
+/* ===== popover ===== */
+.menu-perfil {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 60; width: 280px; padding: 8px;
+  border: 1px solid var(--claro-borda); border-radius: 12px; background: var(--claro-cartao);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+}
+.menu-perfil[hidden] { display: none; }
+.menu-perfil-cabeca { display: flex; align-items: center; gap: 12px; padding: 12px 12px 14px; margin-bottom: 4px; border-bottom: 1px solid var(--claro-borda); }
+.menu-perfil-cabeca .usuario-dados { display: flex; flex-direction: column; min-width: 0; }
+.menu-perfil-cabeca .usuario-nome { font-size: 14px; color: var(--claro-texto); }
+.menu-perfil-cabeca .usuario-cargo { font-size: 12px; color: var(--claro-texto-fraco); }
+.menu-perfil-item {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 40px; padding: 0 12px;
+  border: none; border-radius: 8px; background: none; color: var(--claro-texto-fraco);
+  font: inherit; font-size: 14px; text-align: left; text-decoration: none; cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+.menu-perfil-item[hidden] { display: none; }
+.menu-perfil-item svg { flex: none; }
+.menu-perfil-item:hover, .menu-perfil-item:focus-visible { background: var(--claro-suave); color: var(--claro-texto); }
+.menu-perfil .botao-sair { width: 100%; height: auto; justify-content: flex-start; border-radius: 8px; }
+.menu-perfil .botao-sair:hover { background: var(--claro-suave); color: #e5484d; }
+
+/* interruptor do modo escuro */
+.menu-perfil .botao-tema { width: 100%; height: auto; justify-content: flex-start; border-radius: 8px; }
+.interruptor { position: relative; flex: none; width: 32px; height: 18px; margin-left: auto; border-radius: 999px; background: var(--claro-borda); transition: background-color 0.2s; }
+.interruptor::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--claro-cartao); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); transition: transform 0.2s; }
+.botao-tema[aria-checked='true'] .interruptor { background: var(--capacete, #cfad68); }
+.botao-tema[aria-checked='true'] .interruptor::after { transform: translateX(14px); }
+
+/* ===== menu lateral: marca, rótulo da seção e item ativo com fundo suave ===== */
+.menu-lateral { padding: 20px 12px 12px; }
+.menu-marca { padding: 0 8px 20px; margin-bottom: 20px; }
+.menu-secao { padding: 0 12px; margin-bottom: 8px; font-size: 13px; }
+.menu-lista { gap: 4px; }
+.menu-item { height: 38px; gap: 12px; padding: 0 12px; border-radius: 8px; font-size: 14px; }
+.menu-item.ativo { box-shadow: none; background-color: var(--claro-suave); color: var(--claro-texto); }
+.menu-rodape { margin-top: auto; padding: 12px 0 0; border-top: 1px solid var(--claro-borda); }
+.menu-lateral { border-right: 1px solid var(--claro-borda); }
+
+@media (max-width: 780px) {
+  .perfil-gatilho .usuario-dados, .perfil-seta { display: none; }
+  .perfil-gatilho { padding: 4px; }
+  .menu-perfil { width: min(280px, calc(100vw - 32px)); }
+}
