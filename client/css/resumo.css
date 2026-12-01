@@ -752,7 +752,8 @@
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M8 7h9v9'/%3E%3C/svg%3E") center / contain no-repeat;
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
-.cartao-kpi-link:hover, .cartao-kpi-link:focus-visible { background-color: color-mix(in srgb, var(--claro-texto) 3.5%, transparent) !important; }
-.cartao-kpi-link:hover::after, .cartao-kpi-link:focus-visible::after { opacity: 0.7; transform: none; }
+.cartao-kpi-link:hover { background-color: color-mix(in srgb, var(--claro-texto) 3.5%, transparent) !important; }
+/* a seta só aparece com o mouse em cima; no teclado o foco já tem contorno */
+@media (hover: hover) { .cartao-kpi-link:hover::after { opacity: 0.7; transform: none; } }
 .cartao-kpi-link:focus-visible { outline: 2px solid var(--foco); outline-offset: -2px; }
 .cartao-kpi-link:active { background-color: color-mix(in srgb, var(--claro-texto) 6%, transparent) !important; }
