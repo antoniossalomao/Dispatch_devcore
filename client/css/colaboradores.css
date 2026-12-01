@@ -359,7 +359,7 @@
 .gaveta-abas {
   background-color: var(--claro-cartao);
   border-bottom: 1px solid var(--claro-borda);
-  padding: 0 24px 16px;
+  padding: 12px 24px 16px;
 }
 
 .gaveta-corpo {
@@ -448,38 +448,56 @@
 .timeline-lista {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 0;
   margin-top: 16px;
 }
 
+/* a linha liga um ponto ao próximo; o texto fica afastado dela */
 .timeline-item {
   position: relative;
-  padding-left: 20px;
-  border-left: 2px solid var(--claro-borda);
+  padding: 0 0 22px 30px;
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
+.timeline-item:last-child {
+  padding-bottom: 0;
+}
+
+.timeline-item::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 17px;
+  bottom: -3px;
+  width: 2px;
+  border-radius: 1px;
+  background-color: var(--claro-borda);
+}
+
+.timeline-item:last-child::after {
+  display: none;
+}
+
 .timeline-item::before {
   content: '';
   position: absolute;
-  left: -6px;
-  top: 3px;
+  left: 0;
+  top: 4px;
+  box-sizing: border-box;
   width: 10px;
   height: 10px;
   border-radius: 50%;
   background-color: var(--claro-cartao);
   border: 2px solid var(--borda-forte);
-}
-
-.timeline-item.timeline-ativo {
-  border-left-color: var(--verde);
+  z-index: 1;
 }
 
 .timeline-item.timeline-ativo::before {
   border-color: var(--verde);
   background-color: var(--verde);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--verde) 22%, transparent);
 }
 
 .timeline-titulo {
