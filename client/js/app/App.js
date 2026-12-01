@@ -71,7 +71,53 @@ class App {
     this.configurarSair();
     this.configurarPreCarga();
     this.configurarPaleta();
+    this.configurarAcoesIA();
     this.roteador.iniciar();
+  }
+
+  // O chat de ajuda (extras.js) avisa o que a IA pediu: abrir uma tela, filtrar uma lista ou mostrar um relatório.
+  // Tudo aqui acontece no navegador e só abre telas que a pessoa já tem permissão de ver.
+  configurarAcoesIA() {
+    document.addEventListener('dispatch:ia-acao', (evento) => {
+      this.executarAcaoIA(evento.detail || {}).catch(() => {});
+    });
+  }
+
+  async executarAcaoIA(acao) {
+    const tela = acao.tipo === 'relatorio' ? 'relatorios' : acao.tela;
+    if (!TELAS[tela]) return;
+    const hash = tela === 'configuracoes' && acao.aba ? '#' + acao.aba : undefined;
+    await this.roteador.ir(tela, hash);
+    // Se a pessoa recusou sair (alterações não salvas) ou clicou em outra tela, não mexe em nada.
+    if (this.telaAtual !== tela) return;
+    await Promise.allSettled(this.instancias.map((instancia) => instancia.pronto));
+    if (this.telaAtual !== tela) return;
+
+    if (hash) window.dispatchEvent(new HashChangeEvent('hashchange'));
+
+    const campoBusca = { colaboradores: '#campo-busca', movimentacoes: '#mov-busca' }[tela];
+    if (acao.busca && campoBusca) {
+      const campo = document.querySelector(campoBusca);
+      if (campo) {
+        campo.value = acao.busca;
+        campo.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    }
+
+    if (tela === 'relatorios') {
+      if (acao.de && acao.ate) {
+        document.getElementById('rel-de').value = acao.de;
+        document.getElementById('rel-ate').value = acao.ate;
+        document.getElementById('botao-atualizar').click();
+      }
+      if (acao.aba) {
+        const aba = document.querySelector('.rel-aba[data-aba="' + acao.aba + '"]');
+        if (aba) aba.click();
+      }
+      if (acao.tipo === 'relatorio') {
+        document.dispatchEvent(new CustomEvent('dispatch:relatorio-ia', { detail: acao.dados }));
+      }
+    }
   }
 
   // Vai para a tela (se ainda não estiver nela) e só depois roda a ação, quando os botões já existem.
