@@ -18,6 +18,10 @@ class Tema {
     };
 
     botao.addEventListener('click', () => {
+      // Marca a troca por um instante para o CSS (movimento.css) suavizar as cores.
+      const raiz = document.documentElement;
+      raiz.classList.add('tema-trocando');
+      setTimeout(() => raiz.classList.remove('tema-trocando'), 350);
       const novoTema =
         document.documentElement.getAttribute('data-tema') === 'escuro' ? 'claro' : 'escuro';
       this.aplicar(novoTema);
