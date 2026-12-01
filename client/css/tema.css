@@ -15,15 +15,16 @@
 
 /* tema escuro */
 :root[data-tema='escuro'] {
+  /* Modo escuro mais suave: texto sem branco estourado, bordas translúcidas e superfícies com pouco degrau entre si. */
   --claro-fundo: var(--op-fundo);
-  --claro-cartao: var(--op-painel);
-  --claro-texto: var(--op-texto);
-  --claro-texto-fraco: var(--op-secundario);
-  --claro-borda: var(--op-borda);
-  --claro-suave: var(--op-elevado);
+  --claro-cartao: #16191c;
+  --claro-texto: #dcdfe3;
+  --claro-texto-fraco: #8f969f;
+  --claro-borda: rgba(255, 255, 255, 0.07);
+  --claro-suave: rgba(255, 255, 255, 0.055);
   --claro-anel: rgba(173, 188, 170, 0.25);
   --foco: var(--dc-destaque);
-  --borda-forte: #7b838e;
+  --borda-forte: #5f6670;
   --verde: #626b76;
   --verde-hover: #535c67;
   --sombra-1: none;

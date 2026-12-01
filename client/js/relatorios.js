@@ -18,6 +18,191 @@ export default class TelaRelatorios {
 
     this.configurarEventos();
     this.iniciar();
+
+    // O App.js manda o relatório montado pela IA (ferramenta gerar_relatorio) depois de abrir esta tela.
+    document.addEventListener('dispatch:relatorio-ia', (evento) => this.mostrarRelatorioIa(evento.detail), {
+      signal: this.ctx.sinal
+    });
+  }
+
+  // ===== relatório montado pela IA =====
+
+  formatarDataCurta(texto) {
+    const partes = String(texto || '').slice(0, 10).split('-');
+    return partes.length === 3 ? partes[2] + '/' + partes[1] + '/' + partes[0] : String(texto || '');
+  }
+
+  criar(tag, classe, texto) {
+    const elemento = document.createElement(tag);
+    if (classe) elemento.className = classe;
+    if (texto !== undefined) elemento.textContent = texto;
+    return elemento;
+  }
+
+  tabelaRelatorio(colunas, linhas) {
+    const tabela = this.criar('table', 'tabela rel-gerado-tabela');
+    const cabeca = this.criar('tr');
+    colunas.forEach((coluna) => cabeca.appendChild(this.criar('th', '', coluna)));
+    tabela.appendChild(this.criar('thead')).appendChild(cabeca);
+    const corpo = this.criar('tbody');
+    linhas.forEach((linha) => {
+      const tr = this.criar('tr');
+      linha.forEach((valor) => tr.appendChild(this.criar('td', '', String(valor))));
+      corpo.appendChild(tr);
+    });
+    tabela.appendChild(corpo);
+    const area = this.criar('div', 'tabela-area');
+    area.appendChild(tabela);
+    return area;
+  }
+
+  textoDoRelatorio(dados) {
+    const linhas = [
+      'Relatório operacional — ' + (dados.empresa || ''),
+      'Período: ' + this.formatarDataCurta(dados.periodo.de) + ' a ' + this.formatarDataCurta(dados.periodo.ate),
+      '',
+      dados.resumo || '',
+      '',
+      'Ocupação dos alojamentos'
+    ];
+    (dados.ocupacao || []).forEach((a) => linhas.push('- ' + a.nome + ': ' + a.ocupacao_media_pct + '% (' + a.ocupados_agora + '/' + a.leitos + ' leitos agora)'));
+    linhas.push('', 'Uso da frota');
+    (dados.frota || []).forEach((v) => linhas.push('- ' + v.placa + ' ' + v.modelo + ': ' + v.viagens + ' viagens, ' + v.km_rodados + ' km, ' + v.utilizacao_pct + '% de utilização'));
+    linhas.push('', 'Gargalos');
+    (dados.gargalos || []).forEach((g) => linhas.push('- ' + g.mensagem));
+    return linhas.join('\n');
+  }
+
+  mostrarRelatorioIa(dados) {
+    const caixa = document.getElementById('rel-gerado');
+    if (!caixa || !dados || !dados.periodo) return;
+    caixa.replaceChildren();
+
+    const topo = this.criar('div', 'rel-gerado-topo');
+    const titulos = this.criar('div');
+    const titulo = this.criar('h2', 'bloco-titulo', 'Relatório operacional');
+    titulo.id = 'rel-gerado-titulo';
+    titulos.appendChild(titulo);
+    titulos.appendChild(
+      this.criar(
+        'p',
+        'bloco-subtitulo',
+        (dados.empresa ? dados.empresa + ' · ' : '') +
+          this.formatarDataCurta(dados.periodo.de) + ' a ' + this.formatarDataCurta(dados.periodo.ate) +
+          ' · gerado pela IA em ' + this.formatarDataCurta(dados.geradoEm) + ' ' + String(dados.geradoEm || '').slice(11, 16)
+      )
+    );
+    const botoes = this.criar('div', 'rel-gerado-botoes');
+    const imprimir = this.criar('button', 'btn-secundario', 'Imprimir');
+    imprimir.type = 'button';
+    imprimir.addEventListener('click', () => {
+      document.body.classList.add('imprimindo-relatorio');
+      window.print();
+      setTimeout(() => document.body.classList.remove('imprimindo-relatorio'), 500);
+    });
+    const copiar = this.criar('button', 'btn-secundario', 'Copiar texto');
+    copiar.type = 'button';
+    copiar.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(this.textoDoRelatorio(dados));
+        copiar.textContent = 'Copiado';
+      } catch (erro) {
+        copiar.textContent = 'Não foi possível copiar';
+      }
+      setTimeout(() => (copiar.textContent = 'Copiar texto'), 1800);
+    });
+    const fechar = this.criar('button', 'btn-fantasma', 'Fechar');
+    fechar.type = 'button';
+    fechar.addEventListener('click', () => {
+      caixa.hidden = true;
+      caixa.replaceChildren();
+    });
+    [imprimir, copiar, fechar].forEach((botao) => botoes.appendChild(botao));
+    topo.appendChild(titulos);
+    topo.appendChild(botoes);
+    caixa.appendChild(topo);
+
+    const corpo = this.criar('div', 'rel-gerado-corpo');
+
+    if (dados.resumo) {
+      const resumo = this.criar('section', 'rel-gerado-secao');
+      resumo.appendChild(this.criar('h3', 'rel-gerado-subtitulo', 'Resumo da IA'));
+      resumo.appendChild(this.criar('p', 'rel-gerado-resumo', dados.resumo));
+      resumo.appendChild(this.criar('p', 'campo-dica', 'Texto escrito pela IA a partir dos números abaixo. Confira os dados antes de compartilhar.'));
+      corpo.appendChild(resumo);
+    }
+
+    const ocupacao = dados.ocupacao || [];
+    const frota = dados.frota || [];
+    const gargalos = dados.gargalos || [];
+    const mov = dados.movimentacoes || { total: 0, por_tipo: {} };
+    const mediaOcup = ocupacao.length
+      ? Math.round((ocupacao.reduce((soma, a) => soma + a.ocupacao_media_pct, 0) / ocupacao.length) * 10) / 10
+      : 0;
+    const kmTotal = frota.reduce((soma, v) => soma + v.km_rodados, 0);
+    const viagens = frota.reduce((soma, v) => soma + v.viagens, 0);
+
+    const indicadores = this.criar('div', 'rel-gerado-kpis');
+    [
+      ['Ocupação média', mediaOcup + '%'],
+      ['Viagens no período', viagens],
+      ['Km rodados', kmTotal.toLocaleString('pt-BR')],
+      ['Movimentações', mov.total],
+      ['Pontos de atenção', gargalos.length]
+    ].forEach(([rotulo, valor]) => {
+      const cartao = this.criar('div', 'rel-gerado-kpi');
+      cartao.appendChild(this.criar('span', 'kpi-rotulo', rotulo));
+      cartao.appendChild(this.criar('strong', 'kpi-numero', String(valor)));
+      indicadores.appendChild(cartao);
+    });
+    corpo.appendChild(indicadores);
+
+    if (ocupacao.length) {
+      const secao = this.criar('section', 'rel-gerado-secao');
+      secao.appendChild(this.criar('h3', 'rel-gerado-subtitulo', 'Ocupação dos alojamentos'));
+      secao.appendChild(
+        this.tabelaRelatorio(
+          ['Alojamento', 'Cidade', 'Leitos', 'Ocupados agora', 'Ocupação média', 'Entradas'],
+          ocupacao.map((a) => [a.nome, a.cidade, a.leitos, a.ocupados_agora, a.ocupacao_media_pct + '%', a.entradas_no_periodo])
+        )
+      );
+      corpo.appendChild(secao);
+    }
+
+    if (frota.length) {
+      const secao = this.criar('section', 'rel-gerado-secao');
+      secao.appendChild(this.criar('h3', 'rel-gerado-subtitulo', 'Uso da frota'));
+      secao.appendChild(
+        this.tabelaRelatorio(
+          ['Veículo', 'Viagens', 'Km rodados', 'Utilização', 'Ociosidade', 'Dias sem uso'],
+          frota.map((v) => [v.placa + ' · ' + v.modelo, v.viagens, v.km_rodados.toLocaleString('pt-BR'), v.utilizacao_pct + '%', v.ociosidade_pct + '%', v.dias_sem_uso])
+        )
+      );
+      corpo.appendChild(secao);
+    }
+
+    if (gargalos.length) {
+      const secao = this.criar('section', 'rel-gerado-secao');
+      secao.appendChild(this.criar('h3', 'rel-gerado-subtitulo', 'Pontos de atenção'));
+      const lista = this.criar('ul', 'rel-gerado-lista');
+      gargalos.forEach((g) => lista.appendChild(this.criar('li', '', g.mensagem)));
+      secao.appendChild(lista);
+      corpo.appendChild(secao);
+    }
+
+    const tipos = Object.keys(mov.por_tipo || {});
+    if (tipos.length) {
+      const secao = this.criar('section', 'rel-gerado-secao');
+      secao.appendChild(this.criar('h3', 'rel-gerado-subtitulo', 'Movimentações por tipo'));
+      secao.appendChild(
+        this.tabelaRelatorio(['Tipo', 'Quantidade'], tipos.map((tipo) => [tipo, mov.por_tipo[tipo]]))
+      );
+      corpo.appendChild(secao);
+    }
+
+    caixa.appendChild(corpo);
+    caixa.hidden = false;
+    caixa.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }
 
   configurarEventos() {
