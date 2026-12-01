@@ -194,7 +194,7 @@ class RecursosCompartilhados {
       '<section id="painel-ajuda" class="chat-painel" aria-label="Conversa de ajuda" hidden>' +
       '<div class="chat-topo"><strong>Ajuda do Dispatch</strong><button type="button" class="chat-fechar" aria-label="Fechar ajuda">&times;</button></div>' +
       '<div class="chat-msgs" role="log" aria-label="Mensagens de ajuda" aria-live="polite"><div class="chat-msg chat-bot">Pergunte sobre cadastros, alojamentos e frota, ou peça para eu abrir uma tela ou criar um relatório. Por exemplo: “abre a frota” ou “gera um relatório do mês”.</div></div>' +
-      '<form class="chat-form"><input type="text" name="duvida" maxlength="500" aria-label="Sua dúvida" placeholder="Sua dúvida…" autocomplete="off" required><button type="submit">Enviar</button></form>' +
+      '<form class="chat-form"><input type="text" name="duvida" maxlength="500" aria-label="Sua dúvida" placeholder="Sua dúvida…" autocomplete="off"><button type="submit">Enviar</button></form>' +
       '</section>' +
       '<button type="button" class="chat-botao" title="Ajuda" aria-label="Abrir ajuda" aria-expanded="false" aria-controls="painel-ajuda">?</button>';
     document.body.appendChild(this.chat);
@@ -228,7 +228,11 @@ class RecursosCompartilhados {
   async enviarPerguntaChat(evento) {
     evento.preventDefault();
     const texto = this.entrada.value.trim();
-    if (texto === '') return;
+    if (texto === '') {
+      this.adicionarMensagem('Escreva sua dúvida primeiro.', 'chat-bot');
+      this.entrada.focus();
+      return;
+    }
 
     this.entrada.value = '';
     this.adicionarMensagem(texto, 'chat-eu');

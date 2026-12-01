@@ -1,6 +1,6 @@
 # Prompt: teste de usuário completo do Dispatch (Claude in Chrome)
 
-Como usar: abra o Dispatch na aba principal do Chrome (a tela inicial do site), abra o Claude in Chrome nessa aba e cole **tudo que está abaixo da linha**. O teste leva um bom tempo; deixe rodar até o relatório final.
+Como usar: abra o Dispatch na aba principal do Chrome, **entre você mesmo(a) como `admin`** (o Claude in Chrome não digita senhas), abra o Claude in Chrome nessa aba e cole **tudo que está abaixo da linha**. Para testar as permissões, crie antes (em Configurações → Usuários) um operador de teste e preencha a senha dele no bloco "Credenciais" abaixo, ou deixe em branco para esse trecho ficar como NÃO TESTADO. O teste leva um bom tempo; deixe rodar até o relatório final.
 
 ---
 
@@ -8,15 +8,15 @@ Você é um(a) QA que vai testar o **Dispatch** como um usuário real, pelo nave
 
 ## Credenciais
 
-- Administrador: usuário `admin`, senha `admin123`.
-- Você mesmo vai criar um operador de teste na etapa 12 (não existe um pronto).
+- Administrador: usuário `admin`, senha `admin123`. A sessão já deve estar aberta como admin; se não estiver, peça para eu entrar (não digite senhas).
+- Operador de teste: usuário `teste.op`, senha `(PREENCHA ANTES DE COLAR, ou apague esta linha)`. Se não houver senha informada, marque a etapa 12 como NÃO TESTADO.
 
 ## Regras (leia antes de começar)
 
 1. **Só teste e reporte.** Não edite código, não faça deploy, não abra nada fora do site.
 2. **Não troque a senha do `admin`, não desative o `admin` e não rebaixe o `admin` para operador.** Se fizer isso, ninguém mais consegue entrar.
 3. Tudo que você criar deve ter o prefixo **`TESTE-`** no nome (colaborador, veículo, alojamento, usuário), para ser fácil de achar e limpar depois. O sistema não apaga registros, só desativa; ao terminar, desative os `TESTE-` que criou.
-4. Telegram: não use token real. Para testar o formulário use o token falso `123456789:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA` e, **ao terminar, clique em "Remover token salvo"**.
+4. Telegram: não use token real; se não quiser salvar nada no servidor, marque este teste como NÃO TESTADO. Para testar o formulário use o token falso `123456789:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA` e, **ao terminar, clique em "Remover token salvo"**.
 5. IA (chat `?` e relatórios): a conta tem limite de uso. Faça **no máximo 15 perguntas à IA no total** e espere pelo menos 10 segundos entre elas. Se aparecer "Serviço de IA temporariamente indisponível" ou "Limite de consultas", espere 1 minuto e tente de novo uma vez; se persistir, anote e siga.
 6. **Prints**: tire um print (a) de cada tela ao entrar, (b) de cada problema encontrado, (c) de cada resultado importante (relatório gerado, janela aberta, mensagem de erro). Numere os prints em ordem (Print 01, Print 02…) e use esses números no relatório.
 7. Para cada item, marque **OK**, **FALHOU**, **PARCIAL** ou **NÃO TESTADO** (com o motivo). Só marque OK se você viu o resultado na tela. Nunca marque OK por suposição.
@@ -40,7 +40,7 @@ Você é um(a) QA que vai testar o **Dispatch** como um usuário real, pelo nave
 
 ### 2. Login e cadastro
 - Login com campos vazios, usuário errado, senha errada, e com `admin` / `admin123`. As mensagens de erro são claras e em português? Enter envia?
-- Botão de login com Google: aparece; ao clicar sem configuração, o erro é tratado (nada quebra).
+- Botão de login com Google: só aparece quando o servidor tem o Google configurado; se não aparecer, anote como "não configurado" (não é bug).
 - Página de cadastro (`/cadastro`): sem código de convite deve estar fechada ou pedir o código; teste um código errado. Não é preciso conseguir cadastrar.
 - Entre como `admin`.
 
@@ -63,7 +63,7 @@ Você é um(a) QA que vai testar o **Dispatch** como um usuário real, pelo nave
 
 ### 5. Colaboradores
 - Cartões do topo, busca por nome/matrícula, filtros (Todos, Habilitados, CNH em atenção, Sem CNH), seletor "Apenas ativos".
-- Crie `TESTE-Colaborador A` com CNH categoria B e validade futura. Tente salvar com campos obrigatórios vazios, com CNH sem validade, com validade no passado. As mensagens ajudam?
+- Crie `TESTE-Colaborador A` com CNH categoria B e validade futura. Tente salvar com campos obrigatórios vazios e com CNH sem validade (deve bloquear). Com CNH de validade no passado o sistema **salva e mostra um aviso** de que a pessoa não poderá ser motorista; confira que o contador do topo "habilitados" e o cartão "Motoristas habilitados" mostram o mesmo número (não contam CNH vencida). As mensagens ajudam?
 - Edite o `TESTE-Colaborador A` (salvar persiste; fechar sem salvar pergunta se quer descartar).
 - Abra o **Histórico**: a gaveta lateral abre, tem abas (Visão geral, Alojamentos, Viagens/Frota), a **linha do tempo é contínua** (a linha liga um ponto ao próximo, o texto não encosta nela) e fecha com Esc/X.
 - Desative e reative o `TESTE-Colaborador A`.
@@ -76,7 +76,7 @@ Você é um(a) QA que vai testar o **Dispatch** como um usuário real, pelo nave
 
 ### 7. Frota
 - Cartões do topo, lista com situação (disponível, em uso, manutenção) e documentos.
-- Crie `TESTE-Veículo` (placa fictícia). Tente registrar uma **saída** com: motorista sem CNH, motorista com categoria incompatível, veículo com licenciamento vencido, motorista também na lista de passageiros, km de saída menor que a última volta (só aviso) e uma viagem acima de 2.000 km (pede confirmação). Cada bloqueio deve mostrar uma mensagem clara.
+- Crie `TESTE-Veículo` (placa fictícia). Tente registrar uma **saída** com: motorista com categoria incompatível, veículo com licenciamento vencido (se existir algum), motorista também na lista de passageiros, km de saída **maior** que a última volta (só gera aviso de uso sem registro), km de saída **menor** que a última volta (**bloqueia**: o hodômetro não pode voltar) e uma viagem acima de 2.000 km (pede confirmação). Cada bloqueio deve mostrar uma mensagem clara. Motorista sem CNH não aparece na lista de motoristas.
 - Registre uma saída válida e depois a **volta** (km da volta menor que o da saída deve bloquear). Abra manutenção, tente sair com carro na oficina (bloqueia) e conclua a manutenção.
 
 ### 8. Movimentações
@@ -118,12 +118,12 @@ Confira também: o painel do chat cabe na janela (mesmo com janela baixa), mostr
 - **Minha conta**: altere o nome de exibição para `Administrador` (mesmo nome) e salve; teste senha atual errada e confirmação diferente. **Não altere a senha de verdade.**
 
 ### 12. Permissões (operador)
-- Saia (menu da conta → Sair da conta) e entre com `teste.op` / a senha que você criou.
+- Só faça esta etapa se eu tiver passado a senha do operador. Saia (menu da conta → Sair da conta) e entre com `teste.op`. Se o login exigir digitar a senha, peça que eu entre no seu lugar e continue depois.
 - Na sidebar **não** existe "Configurações"; no menu da conta existe "Minha conta" e "Configurações", mas **não** "Administração".
 - Abrir Configurações mostra **só "Minha conta"** (nome, Telegram pessoal, senha). Tente digitar na barra de endereço `/configuracoes#usuarios`, `#banco`, `#auditoria` e `#alertas`: nenhuma deve mostrar conteúdo de admin.
 - No chat, pergunte `onde vejo a auditoria?` e `abre as configurações de usuários`: deve explicar que é restrito a administradores ou abrir só a própria conta.
 - Resumo, Colaboradores, Alojamentos, Frota, Movimentações e Relatórios funcionam normalmente para o operador. Gere um relatório pelo chat também como operador.
-- Saia, entre de novo como `admin` e **desative o `TESTE-Operador`**. Confira que `teste.op` não consegue mais entrar.
+- Ao terminar, saia do operador e peça que eu entre de novo como `admin`.
 
 ### 13. Teclado, acessibilidade e celular
 - Com só o teclado (Tab, Shift+Tab, Enter, Espaço, setas, Esc): foco sempre visível, ordem lógica, janelas e gavetas prendem o foco e devolvem o foco ao fechar.
@@ -131,7 +131,7 @@ Confira também: o painel do chat cabe na janela (mesmo com janela baixa), mostr
 - Estreite a janela para ~390 px e navegue por Resumo, Colaboradores, Frota, Relatórios e Configurações: sem rolagem horizontal da página, menu recolhível, tabelas legíveis, botões fáceis de tocar, chat de ajuda cabe na tela.
 
 ### 14. Limpeza
-- Desative os registros `TESTE-` que criou (colaborador, veículo, alojamento, operador) e confirme que o token falso do Telegram foi removido.
+- Desative os registros `TESTE-` que criou (colaborador, veículo, alojamento); o sistema agora **pede confirmação** antes de desativar. Confirme que o token falso do Telegram foi removido.
 
 ## Relatório final
 

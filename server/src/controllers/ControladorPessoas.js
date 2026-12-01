@@ -233,6 +233,14 @@ class ControladorPessoas {
     });
   }
 
+  // Salvar uma CNH já vencida é permitido (a pessoa pode estar renovando), mas avisa que ela não poderá dirigir.
+  avisoCnh(cnhValidade) {
+    if (cnhValidade && cnhValidade < datas.agoraLocal().slice(0, 10)) {
+      return 'A CNH está vencida: o colaborador não poderá ser motorista até a renovação.';
+    }
+    return undefined;
+  }
+
   cadastrar(req, res) {
     const corpo = req.body || {};
     const nome = String(corpo.nome || '').trim();
@@ -307,6 +315,7 @@ class ControladorPessoas {
 
     res.status(201).json({
       mensagem: 'Colaborador cadastrado com sucesso!',
+      aviso: this.avisoCnh(cnhValidade),
       id: novoId
     });
   }
@@ -395,7 +404,7 @@ class ControladorPessoas {
       }
     });
 
-    res.json({ mensagem: 'Dados do colaborador atualizados!' });
+    res.json({ mensagem: 'Dados do colaborador atualizados!', aviso: this.avisoCnh(cnhValidade) });
   }
 
   alterarStatus(req, res) {

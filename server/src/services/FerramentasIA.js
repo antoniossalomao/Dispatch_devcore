@@ -238,7 +238,7 @@ class FerramentasIA {
         gargalos: gargalos.total,
         movimentacoes: movimentacoes.total,
         indicadores: retrato,
-        instrucao: 'O relatório já foi aberto na tela. Responda com um resumo executivo curto (até 5 tópicos) destes números.'
+        instrucao: 'O relatório já foi aberto na tela. Escreva um resumo executivo curto (até 5 tópicos) copiando EXATAMENTE os números de indicadores.totais (ocupacao_media_periodo_pct, leitos_livres_agora, veiculos_em_uso, veiculos_em_manutencao etc.), sem somar nem recalcular.'
       },
       acoes: [{ tipo: 'relatorio', dados: dados }]
     };
