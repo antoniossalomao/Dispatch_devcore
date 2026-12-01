@@ -1,7 +1,7 @@
 // Faz a ponte com a API da Groq para responder perguntas do resumo e melhorar o texto dos alertas.
 class InteligenciaArtificial {
   constructor() {
-    this.modelo = process.env.GROQ_MODELO || 'llama-3.3-70b-versatile';
+    this.modelo = process.env.GROQ_MODELO || 'openai/gpt-oss-20b';
     this.urlGroq = 'https://api.groq.com/openai/v1/chat/completions';
   }
 
