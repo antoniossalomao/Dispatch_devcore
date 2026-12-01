@@ -742,3 +742,17 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* cartões de indicador que levam a outra tela: fundo que clareia devagar e um filete que cresce embaixo (sem setas) */
+.cartao-kpi-link { position: relative; display: block; color: inherit; text-decoration: none; cursor: pointer; }
+.cartao-kpi-link::after {
+  content: ''; position: absolute; left: 24px; right: 24px; bottom: 0; height: 2px; border-radius: 2px 2px 0 0;
+  background: var(--claro-texto); opacity: 0; transform: scaleX(0.15); transform-origin: left center;
+  transition: opacity 0.25s ease, transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (hover: hover) {
+  .cartao-kpi-link:hover { background-color: color-mix(in srgb, var(--claro-texto) 3.5%, transparent) !important; }
+  .cartao-kpi-link:hover::after { opacity: 0.32; transform: none; }
+}
+.cartao-kpi-link:focus-visible { outline: 2px solid var(--foco); outline-offset: -2px; }
+.cartao-kpi-link:active { background-color: color-mix(in srgb, var(--claro-texto) 6%, transparent) !important; }

@@ -151,6 +151,14 @@ export default class TelaAlojamentos {
   async alterarStatusAlojamento() {
     if (!this.alojamentoAtual) return;
     const alojamento = this.alojamentoAtual.alojamento;
+    if (
+      alojamento.ativo === 1 &&
+      !(await window.confirmar('Desativar ' + alojamento.nome + '? Ele deixa de receber novas estadias, mas o histórico fica guardado e dá para reativar depois.', {
+        titulo: 'Desativar alojamento',
+        confirmar: 'Desativar'
+      }))
+    )
+      return;
     const resposta = await chamarApi('/api/alojamentos/' + alojamento.id + '/status', {
       metodo: 'PUT',
       corpo: { ativo: alojamento.ativo === 1 ? 0 : 1 }

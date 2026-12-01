@@ -43,6 +43,7 @@ class TelaApresentacao {
     this.planos = {
       essencial: {
         nome: 'Essencial',
+        preco: 'R$ 149 / mês (previsto)',
         categoria: 'O primeiro passo',
         descricao: 'Um ponto de partida para organizar os principais registros da operação.',
         recursos: [
@@ -54,6 +55,7 @@ class TelaApresentacao {
       },
       profissional: {
         nome: 'Profissional',
+        preco: 'R$ 349 / mês (previsto)',
         categoria: 'Mais profundidade',
         descricao: 'Uma proposta para ampliar a análise e a rastreabilidade da operação.',
         recursos: [
@@ -65,6 +67,7 @@ class TelaApresentacao {
       },
       'sob-medida': {
         nome: 'Sob medida',
+        preco: 'Sob consulta, após o levantamento',
         categoria: 'Seu contexto no centro',
         descricao:
           'Um convite para mapear necessidades e avaliar possibilidades. Novos recursos e integrações dependem de análise de viabilidade.',
@@ -226,7 +229,7 @@ class TelaApresentacao {
   mostrarPlano(plano) {
     this.janelaImagem.className = 'pic off';
     this.janelaImagem.replaceChildren();
-    const ficha = plano.recursos.map((recurso) => ['Inclui', recurso]);
+    const ficha = [['Preço', plano.preco]].concat(plano.recursos.map((recurso) => ['Inclui', recurso]));
     this.preencherJanela(
       plano.categoria,
       plano.nome,
