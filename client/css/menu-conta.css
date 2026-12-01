@@ -51,6 +51,7 @@
 .menu-lateral { padding: 20px 14px 12px; border-right: 1px solid rgba(255, 255, 255, 0.06); }
 @media (min-width: 781px) { .menu-lateral { width: 256px; } } /* era 232px; no celular continua em largura total */
 .menu-marca { padding: 0 8px 20px; margin-bottom: 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+.menu-empresa { margin-top: 2px; line-height: 1.2; } /* nome da empresa colado no logo, alinhado ao texto "Dispatch" */
 .menu-secao { padding: 0 12px; margin-bottom: 8px; font-size: 13px; }
 .menu-lista { gap: 4px; }
 .menu-item { height: 38px; gap: 12px; padding: 0 12px; border-radius: 10px; font-size: 14px; }
