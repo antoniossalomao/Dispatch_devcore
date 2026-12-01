@@ -42,10 +42,16 @@ export default class TelaConfiguracoes {
     this.cfgLotacaoPct = document.getElementById('cfg-lotacao-pct');
     this.cfgTelegram = document.getElementById('cfg-telegram');
 
-    this.badgeIa = document.getElementById('badge-ia');
-    this.descIa = document.getElementById('desc-ia');
+    this.cfgTelegramTipos = Array.from(document.querySelectorAll('.cfg-tg-tipo'));
+    this.cfgTelegramPrefixo = document.getElementById('cfg-telegram-prefixo');
+    this.cfgTelegramIa = document.getElementById('cfg-telegram-ia');
+
+    this.formTelegram = document.getElementById('form-telegram');
+    this.tgToken = document.getElementById('tg-token');
+    this.tgTokenDica = document.getElementById('tg-token-dica');
+    this.tgChat = document.getElementById('tg-chat');
     this.badgeTelegram = document.getElementById('badge-telegram');
-    this.descTelegram = document.getElementById('desc-telegram');
+    this.botaoRemoverToken = document.getElementById('botao-remover-token');
     this.botaoTestarAlerta = document.getElementById('botao-testar-alerta');
     this.caixaPreviaAlerta = document.getElementById('caixa-previa-alerta');
     this.textoPreviaAlerta = document.getElementById('texto-previa-alerta');
@@ -108,6 +114,9 @@ export default class TelaConfiguracoes {
       this.cfgKmConfirmacao,
       this.cfgHorasRetorno,
       this.cfgBloquearDoc,
+      this.cfgTelegramPrefixo,
+      this.cfgTelegramIa,
+      ...this.cfgTelegramTipos,
       this.cfgAvisarSeguro,
       this.cfgDiasVencimento,
       this.cfgDiasPendencia,
@@ -143,6 +152,9 @@ export default class TelaConfiguracoes {
       },
       { signal: this.ctx.sinal }
     );
+
+    this.formTelegram.addEventListener('submit', this.salvarTelegram.bind(this));
+    this.botaoRemoverToken.addEventListener('click', this.removerTokenTelegram.bind(this));
 
     this.camposMonitorados.forEach((campo) => {
       campo.addEventListener('input', this.atualizarEstadoParametros.bind(this));
@@ -378,8 +390,8 @@ export default class TelaConfiguracoes {
 
   abrirAbaConfig(alvo) {
     // Aceita somente os nomes das abas que existem na tela (ignora qualquer valor estranho no #hash da URL).
-    const abasValidas = ['regras', 'alertas', 'usuarios', 'banco', 'auditoria', 'conta'];
-    if (!abasValidas.includes(alvo)) alvo = 'regras';
+    const abasValidas = Object.keys(this.paineis);
+    if (!abasValidas.includes(alvo)) alvo = this.somenteConta ? 'conta' : 'regras';
 
     this.botoesNav.forEach((botao) => {
       const ativa = botao.dataset.aba === alvo;
@@ -427,7 +439,10 @@ export default class TelaConfiguracoes {
       lotacaoAlertaPct: this.cfgLotacaoPct.value,
       bloquearDocVencido: this.cfgBloquearDoc.checked,
       avisarSeguroVencido: this.cfgAvisarSeguro.checked,
-      telegramCriticos: this.cfgTelegram.checked
+      telegramCriticos: this.cfgTelegram.checked,
+      telegramTipos: this.cfgTelegramTipos.filter((campo) => campo.checked).map((campo) => campo.value),
+      telegramPrefixo: this.cfgTelegramPrefixo.value,
+      telegramRedigirIa: this.cfgTelegramIa.checked
     };
   }
 
@@ -447,6 +462,12 @@ export default class TelaConfiguracoes {
     this.cfgBloquearDoc.checked = Boolean(parametros.bloquearDocVencido);
     this.cfgAvisarSeguro.checked = Boolean(parametros.avisarSeguroVencido);
     this.cfgTelegram.checked = Boolean(parametros.telegramCriticos);
+    const tipos = Array.isArray(parametros.telegramTipos) ? parametros.telegramTipos : [];
+    this.cfgTelegramTipos.forEach((campo) => {
+      campo.checked = tipos.includes(campo.value);
+    });
+    this.cfgTelegramPrefixo.value = parametros.telegramPrefixo || '';
+    this.cfgTelegramIa.checked = parametros.telegramRedigirIa !== false;
 
     this.parametrosSalvos = JSON.stringify(this.lerFormularioParametros());
     this.atualizarEstadoParametros();
@@ -700,61 +721,66 @@ export default class TelaConfiguracoes {
     });
   }
 
-  marcarSaude(id, nivel, texto) {
-    const ponto = document.getElementById('saude-' + id + '-ponto');
-    ponto.className = 'saude-ponto saude-' + nivel;
-    document.getElementById('saude-' + id).textContent = texto;
-  }
-
-  desenharSaude(dados) {
-    const banco = dados.banco;
-    if (banco) {
-      this.marcarSaude('banco', 'ok', banco.tamanhoKb + ' KB · ' + banco.totalTabelas + ' tabelas');
-      const integridade = banco.integridade;
-      if (integridade.integro) {
-        this.marcarSaude('log', 'ok', 'Íntegro · ' + integridade.totalLinhas + ' registros');
-      } else {
-        this.marcarSaude('log', 'erro', 'Adulteração na linha #' + integridade.linhaComProblema);
-      }
-    }
-
-    const ambiente = dados.ambiente;
-    this.marcarSaude(
-      'ia',
-      ambiente.iaConfigurada ? 'ok' : 'off',
-      ambiente.iaConfigurada ? 'Conectada à Groq' : 'Desligada (sem GROQ_API_KEY)'
-    );
-    this.marcarSaude(
-      'telegram',
-      ambiente.telegramAtivo ? 'ok' : 'off',
-      ambiente.telegramAtivo ? 'Bot conectado' : 'Modo terminal (sem token)'
-    );
-  }
-
+  // Mostra o estado do Telegram sem nunca receber o token: o servidor só diz se existe e de onde veio.
   desenharAmbiente(ambiente) {
-    if (ambiente.iaConfigurada) {
-      this.badgeIa.className = 'status-tag status-ativo';
-      this.badgeIa.innerHTML = '<span class="status-ponto"></span>Conectada';
-      this.descIa.textContent =
-        'Chave GROQ_API_KEY presente no servidor. Consultas e resumos prontos para uso.';
-    } else {
-      this.badgeIa.className = 'status-tag status-concluido';
-      this.badgeIa.innerHTML = '<span class="status-ponto"></span>Desligada';
-      this.descIa.textContent =
-        'Defina GROQ_API_KEY no arquivo server/.env para ativar os recursos de IA.';
-    }
-
     if (ambiente.telegramAtivo) {
       this.badgeTelegram.className = 'status-tag status-ativo';
       this.badgeTelegram.innerHTML = '<span class="status-ponto"></span>Bot ativo';
-      this.descTelegram.textContent =
-        'Bot do Telegram conectado: alertas críticos enviados de verdade.';
     } else {
       this.badgeTelegram.className = 'status-tag status-uso';
       this.badgeTelegram.innerHTML = '<span class="status-ponto"></span>Modo terminal';
-      this.descTelegram.textContent =
-        'Sem TELEGRAM_BOT_TOKEN no server/.env: os alertas aparecem formatados no terminal do servidor.';
     }
+
+    const origem = ambiente.telegramOrigem;
+    this.tgToken.value = '';
+    this.tgToken.placeholder = origem ? 'Token salvo — preencha só para trocar' : 'Cole o token do @BotFather';
+    this.tgTokenDica.textContent =
+      origem === 'painel'
+        ? 'Token salvo por esta tela.'
+        : origem === 'env'
+          ? 'Usando o token do arquivo .env do servidor. Salvar um novo aqui passa a valer no lugar dele.'
+          : 'Sem token: os alertas aparecem só no terminal do servidor.';
+    this.botaoRemoverToken.hidden = origem !== 'painel';
+    this.tgChat.value = ambiente.telegramChatPadrao || '';
+  }
+
+  async salvarTelegram(evento) {
+    evento.preventDefault();
+    const corpo = { chatId: this.tgChat.value };
+    if (this.tgToken.value.trim() !== '') corpo.token = this.tgToken.value;
+    const resposta = await chamarApi('/api/configuracoes/telegram', { metodo: 'PUT', corpo: corpo });
+    if (!resposta.ok) {
+      this.mostrarToast(resposta.dados.erro || 'Erro ao salvar o Telegram.', 'erro');
+      return;
+    }
+    this.mostrarToast(resposta.dados.mensagem, 'ok');
+    this.desenharAmbiente(resposta.dados.ambiente);
+  }
+
+  async removerTokenTelegram() {
+    if (!(await window.confirmar('Remover o token salvo por esta tela? Os alertas voltam ao token do .env, se houver.', { titulo: 'Remover token', confirmar: 'Remover' }))) return;
+    const resposta = await chamarApi('/api/configuracoes/telegram', {
+      metodo: 'PUT',
+      corpo: { removerToken: true }
+    });
+    if (!resposta.ok) {
+      this.mostrarToast(resposta.dados.erro || 'Erro ao remover o token.', 'erro');
+      return;
+    }
+    this.mostrarToast('Token removido.', 'ok');
+    this.desenharAmbiente(resposta.dados.ambiente);
+  }
+
+  // Operador só vê "Minha conta": esconde o resto da tela e carrega apenas os dados dele.
+  modoOperador() {
+    document.querySelectorAll('[data-admin]').forEach((elemento) => {
+      elemento.remove();
+    });
+    this.botoesNav = document.querySelectorAll('.config-nav-item');
+    Object.keys(this.paineis).forEach((chave) => {
+      if (chave !== 'conta') delete this.paineis[chave];
+    });
+    this.somenteConta = true;
   }
 
   async carregarDados() {
@@ -766,11 +792,8 @@ export default class TelaConfiguracoes {
       }
 
       const usuario = sessao.dados.usuario;
-      // Quem não é administrador volta para o resumo caso tente abrir esta página pela URL.
-      if (usuario.perfil !== 'admin') {
-        this.ctx.ir('resumo');
-        return;
-      }
+      // Operador só enxerga "Minha conta"; o resto da tela é do administrador.
+      if (usuario.perfil !== 'admin') this.modoOperador();
 
       this.meuId = usuario.id;
       this.meuLogin = usuario.login;
@@ -778,27 +801,30 @@ export default class TelaConfiguracoes {
       this.perfilTipo.textContent = usuario.perfil;
       this.usuarioIniciais.textContent = this.pegarIniciais(usuario.nome);
 
-      const resposta = await chamarApi('/api/configuracoes');
+      const ehAdmin = usuario.perfil === 'admin';
+      const resposta = await chamarApi(ehAdmin ? '/api/configuracoes' : '/api/configuracoes/minha-conta');
       if (!resposta.ok) {
         this.mostrarToast(resposta.dados.erro || 'Erro ao carregar configurações.', 'erro');
         return;
       }
 
-      this.preencherParametros(resposta.dados.parametros);
-      this.desenharAmbiente(resposta.dados.ambiente);
-      this.todosUsuarios = resposta.dados.usuarios || [];
-      this.atualizarResumoUsuarios(this.todosUsuarios);
-      this.desenharUsuarios();
-      if (resposta.dados.banco) {
-        this.desenharBanco(resposta.dados.banco);
+      if (ehAdmin) {
+        this.preencherParametros(resposta.dados.parametros);
+        this.desenharAmbiente(resposta.dados.ambiente);
+        this.todosUsuarios = resposta.dados.usuarios || [];
+        this.atualizarResumoUsuarios(this.todosUsuarios);
+        this.desenharUsuarios();
+        if (resposta.dados.banco) {
+          this.desenharBanco(resposta.dados.banco);
+        }
       }
-      this.desenharSaude(resposta.dados);
 
       const eu = resposta.dados.meuUsuario;
       this.contaNome.value = eu.nome;
       this.contaTelefone.value = eu.telegram_chat_id || '';
       this.contaTituloPrevia.textContent = eu.nome;
-      this.contaLoginPrevia.textContent = '@' + eu.login + ' · Perfil administrador';
+      this.contaLoginPrevia.textContent =
+        '@' + eu.login + ' · Perfil ' + (eu.perfil === 'admin' ? 'administrador' : 'operador');
       this.contaAvatarPrevia.textContent = this.pegarIniciais(eu.nome);
 
       this.abrirAbaConfig(window.location.hash.slice(1));

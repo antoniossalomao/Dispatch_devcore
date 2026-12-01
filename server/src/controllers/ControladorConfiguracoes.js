@@ -78,7 +78,65 @@ class ControladorConfiguracoes {
         iaConfigurada: Boolean(process.env.GROQ_API_KEY),
         googleConfigurado: loginGoogle.configuracao().ativo,
         telegramAtivo: telegram.configurado(),
-        telegramModo: telegram.configurado() ? 'Bot conectado' : 'Simulação no terminal'
+        telegramModo: telegram.configurado() ? 'Bot conectado' : 'Simulação no terminal',
+        // Nunca devolve o token: só diz se existe e de onde veio ('painel' ou 'env').
+        telegramOrigem: telegram.origemToken(),
+        telegramChatPadrao: telegram.chatPadrao()
+      }
+    });
+  }
+
+  // Dados da própria conta: qualquer usuário logado (admin ou operador) pode ler e editar.
+  consultarMinhaConta(req, res) {
+    const meuUsuario = db
+      .prepare('SELECT id, nome, login, perfil, telegram_chat_id FROM usuario WHERE id = ?')
+      .get(req.session.usuario.id);
+    res.json({ meuUsuario: meuUsuario });
+  }
+
+  // Token e chat padrão do bot, salvos pela tela. Só administrador. O token não volta na resposta.
+  salvarTelegram(req, res) {
+    const dados = req.body || {};
+    const alteracao = {};
+
+    if (dados.removerToken === true) {
+      alteracao.token = '';
+    } else if (typeof dados.token === 'string' && dados.token.trim() !== '') {
+      const token = dados.token.trim();
+      if (!/^\d{5,}:[A-Za-z0-9_-]{30,}$/.test(token)) {
+        return res.status(400).json({
+          erro: 'Token inválido. Copie o token inteiro que o @BotFather enviou (formato 123456:ABC...).'
+        });
+      }
+      alteracao.token = token;
+    }
+
+    if (typeof dados.chatId === 'string') {
+      const erroChat = validador.validarTelegramChatId(dados.chatId);
+      if (erroChat) return res.status(400).json({ erro: erroChat });
+      alteracao.chatId = dados.chatId.trim();
+    }
+
+    const antes = { tokenSalvo: telegram.origemToken() === 'painel', chatPadrao: telegram.lerSalvo().chatId };
+    telegram.salvar(alteracao);
+    const depois = { tokenSalvo: telegram.origemToken() === 'painel', chatPadrao: telegram.lerSalvo().chatId };
+
+    auditoria.registrarLog({
+      usuarioId: req.session.usuario.id,
+      acao: 'alterou',
+      tabela: 'configuracoes',
+      registroId: 1,
+      resumo: 'Atualizou a integração com o Telegram (o token não é registrado)',
+      antes: antes,
+      depois: depois
+    });
+
+    res.json({
+      mensagem: 'Telegram atualizado.',
+      ambiente: {
+        telegramAtivo: telegram.configurado(),
+        telegramOrigem: telegram.origemToken(),
+        telegramChatPadrao: telegram.chatPadrao()
       }
     });
   }
@@ -131,6 +189,16 @@ class ControladorConfiguracoes {
       });
     }
 
+    const tiposValidos = configuracao.tiposTelegram;
+    const tipos = Array.isArray(dados.telegramTipos)
+      ? Array.from(new Set(dados.telegramTipos.filter((tipo) => tiposValidos.includes(tipo))))
+      : tiposValidos.slice();
+    const prefixo = String(dados.telegramPrefixo || '').trim();
+    const erroPrefixo = validador.textoDentroDoLimite(prefixo, 40, 'O prefixo das mensagens');
+    if (erroPrefixo) {
+      return res.status(400).json({ erro: erroPrefixo });
+    }
+
     const novo = {
       nomeEmpresa: nomeEmpresa,
       cidadeBase: cidadeBase,
@@ -143,7 +211,10 @@ class ControladorConfiguracoes {
       lotacaoAlertaPct: lotacaoPct,
       bloquearDocVencido: Boolean(dados.bloquearDocVencido),
       avisarSeguroVencido: Boolean(dados.avisarSeguroVencido),
-      telegramCriticos: Boolean(dados.telegramCriticos)
+      telegramCriticos: Boolean(dados.telegramCriticos),
+      telegramTipos: tipos,
+      telegramPrefixo: prefixo,
+      telegramRedigirIa: dados.telegramRedigirIa !== false
     };
 
     configuracao.salvarConfig(novo);
@@ -190,14 +261,14 @@ class ControladorConfiguracoes {
       .prepare('SELECT nome, telegram_chat_id FROM usuario WHERE id = ?')
       .get(req.session.usuario.id);
     const previa =
-      '[DISPATCH · ' +
-      cfg.nomeEmpresa +
+      '[' +
+      (cfg.telegramPrefixo || 'DISPATCH · ' + cfg.nomeEmpresa) +
       '] Alerta de teste: ' +
       'se você recebeu esta mensagem, os alertas do Dispatch estão chegando. ' +
       'Destinatário: ' +
       admin.nome;
 
-    const resultado = await telegram.enviar(previa, admin.telegram_chat_id);
+    const resultado = await telegram.enviar(previa, admin.telegram_chat_id || undefined);
     res.json({
       mensagem: resultado.enviado
         ? 'Mensagem enviada pelo Telegram!'
