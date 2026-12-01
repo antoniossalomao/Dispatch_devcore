@@ -239,10 +239,32 @@ class RecursosCompartilhados {
       corpo: { mensagem: texto }
     });
 
-    aguarde.textContent = resposta.ok
-      ? resposta.dados.resposta
-      : resposta.dados.erro || 'Não consegui responder agora.';
+    this.preencherBalao(
+      aguarde,
+      resposta.ok ? resposta.dados.resposta : resposta.dados.erro || 'Não consegui responder agora.'
+    );
     if (!resposta.ok) aguarde.classList.add('chat-erro');
+    // Mostra o começo da resposta (e não o fim), para a pessoa ler de cima.
+    this.msgs.scrollTop = Math.max(0, aguarde.offsetTop - this.msgs.offsetTop - 8);
+  }
+
+  // Se a IA mandar um pouco de markdown mesmo assim, mostra negrito de verdade e tira os marcadores,
+  // sempre com nós de texto (nunca innerHTML), então nada vindo da IA vira HTML.
+  preencherBalao(balao, texto) {
+    const limpo = String(texto || '')
+      .replace(/^\s*#{1,6}\s+/gm, '')
+      .replace(/^\s*[*-]\s+/gm, '• ');
+    balao.textContent = '';
+    limpo.split(/\*\*(.+?)\*\*/s).forEach((parte, indice) => {
+      if (parte === '') return;
+      if (indice % 2 === 1) {
+        const negrito = document.createElement('strong');
+        negrito.textContent = parte;
+        balao.appendChild(negrito);
+      } else {
+        balao.appendChild(document.createTextNode(parte));
+      }
+    });
   }
 
   adicionarMensagem(texto, classe) {

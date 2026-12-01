@@ -166,8 +166,8 @@
 }
 
 .chat-painel {
-  width: 330px;
-  height: 420px;
+  width: min(330px, calc(100vw - 32px));
+  height: min(420px, calc(100vh - 112px));
   display: flex;
   flex-direction: column;
   background-color: var(--claro-cartao);
@@ -217,6 +217,8 @@
   line-height: 1.45;
   white-space: pre-wrap;
 }
+
+.chat-msg strong { font-weight: 600; }
 
 .chat-bot {
   align-self: flex-start;
