@@ -90,10 +90,26 @@ class CargaExemplos {
       ['Cuiabá', 'MT', 'Coxipó', 'Av. Fernando Corrêa da Costa, 970'],
       ['Goiânia', 'GO', 'Setor Campinas', 'Rua 24, 215'],
       ['Belo Horizonte', 'MG', 'Barreiro', 'Rua Rio Pomba, 130'],
-      ['Porto Alegre', 'RS', 'Sarandi', 'Av. Assis Brasil, 3500']
+      ['Porto Alegre', 'RS', 'Sarandi', 'Av. Assis Brasil, 3500'],
+      ['Teresina', 'PI', 'Dirceu', 'Av. Henry Wall de Carvalho, 410'],
+      ['São Luís', 'MA', 'Anil', 'Av. Jerônimo de Albuquerque, 1850'],
+      ['Natal', 'RN', 'Lagoa Nova', 'Av. Senador Salgado Filho, 2200'],
+      ['João Pessoa', 'PB', 'Bairro dos Estados', 'Av. Epitácio Pessoa, 960'],
+      ['Maceió', 'AL', 'Farol', 'Rua Barão de Anadia, 125'],
+      ['Aracaju', 'SE', 'Atalaia', 'Av. Santos Dumont, 740'],
+      ['Rio Branco', 'AC', 'Bosque', 'Av. Ceará, 1530'],
+      ['Boa Vista', 'RR', 'Mecejana', 'Av. Ville Roy, 3010'],
+      ['Macapá', 'AP', 'Santa Rita', 'Rod. Duca Serra, 88'],
+      ['Campo Grande', 'MS', 'Tiradentes', 'Av. Tamandaré, 1475'],
+      ['Brasília', 'DF', 'Taguatinga Norte', 'QNA 12, Lote 7'],
+      ['Vitória', 'ES', 'Jardim Camburi', 'Av. Dante Michelini, 5300'],
+      ['Rio de Janeiro', 'RJ', 'Campo Grande', 'Estrada do Mendanha, 2500'],
+      ['Florianópolis', 'SC', 'Capoeiras', 'Rua Prof. Pedro Dias, 210'],
+      ['Curitiba', 'PR', 'Cidade Industrial', 'Rua Mateus Leme, 4120'],
+      ['Uberlândia', 'MG', 'Distrito Industrial', 'Av. Torquato Neves, 900']
     ];
-    const nomes = ['Aldo', 'Bruno', 'Caio', 'Davi', 'Elias', 'Fabrício', 'Gabriel', 'Heitor', 'Igor', 'João', 'Kleber', 'Lucas'];
-    const sobrenomes = ['Almeida', 'Barbosa', 'Cardoso', 'Duarte', 'Esteves', 'Farias', 'Guedes', 'Holanda', 'Inácio', 'Jardim', 'Lacerda', 'Moura', 'Neves', 'Oliveira', 'Pacheco'];
+    const nomes = ['Aldo', 'Bruno', 'Caio', 'Davi', 'Elias', 'Fabrício', 'Gabriel', 'Heitor', 'Igor', 'João', 'Kleber', 'Lucas', 'Murilo', 'Nelson', 'Orlando', 'Paulo', 'Quirino', 'Rômulo', 'Sandro', 'Tadeu'];
+    const sobrenomes = ['Almeida', 'Barbosa', 'Cardoso', 'Duarte', 'Esteves', 'Farias', 'Guedes', 'Holanda', 'Inácio', 'Jardim', 'Lacerda', 'Moura', 'Neves', 'Oliveira', 'Pacheco', 'Queiroz', 'Rezende', 'Siqueira', 'Torres', 'Uchoa', 'Vieira', 'Xavier', 'Zanetti'];
     const cargos = ['Pedreiro', 'Servente', 'Carpinteiro de Formas', 'Armador', 'Eletricista Predial', 'Encanador', 'Pintor', 'Soldador'];
     const responsaveis = [2, 3, 4, 5];
     this.chavesObra = ['vale', 'rodovia', 'assis', 'ourinhos'];
@@ -113,7 +129,7 @@ class CargaExemplos {
       for (let k = 0; k < 4; k++) {
         const n = seq++;
         this.equipe.push([
-          nomes[(n * 5 + 1) % nomes.length] + ' ' + sobrenomes[(n * 7 + 2) % sobrenomes.length],
+          nomes[(n * 7 + 1) % nomes.length] + ' ' + sobrenomes[(n * 11 + 2) % sobrenomes.length],
           'AG-' + (201 + n), cargos[(n * 3 + k) % cargos.length], chave, null, null
         ]);
       }
@@ -138,10 +154,14 @@ class CargaExemplos {
     const motoristasFrente = [
       ['Reinaldo Sampaio', 620], ['Edvaldo Pinheiro', 340], ['Osmar Teles', 910], ['Cleber Magalhães', 75],
       ['Wagner Furtado', 450], ['Nilton Brandão', 20], ['Jurandir Cabral', 700], ['Hélio Menezes', 380],
-      ['Adilson Prates', 540], ['Marcos Vinícius Leal', 150], ['Evaristo Dornelles', 260]
+      ['Adilson Prates', 540], ['Marcos Vinícius Leal', 150], ['Evaristo Dornelles', 260],
+      ['Ubiratan Coelho', 410], ['Gerson Amaral', 830], ['Alex Sandro Pena', 95], ['Josué Bittencourt', 570],
+      ['Elton Varjão', 215], ['Cássio Montenegro', 760], ['Raimundo Nonato', 330], ['Dalton Ferrari', 60],
+      ['Silvio Gadelha', 480], ['Orestes Viana', 690], ['Anselmo Tavora', 140], ['Wilson Bastos', 520],
+      ['Jaime Corrêa', 310], ['Nivaldo Peixoto', 880], ['Tiago Salgado', 205], ['Claudemir Ramos', 640]
     ];
     this.frentesInfo.forEach((f, i) => {
-      this.equipe.push([motoristasFrente[i][0], 'AG-' + (301 + i), 'Motorista', f.chave, 'B', motoristasFrente[i][1]]);
+      this.equipe.push([motoristasFrente[i][0], 'AG-' + (401 + i), 'Motorista', f.chave, 'B', motoristasFrente[i][1]]);
     });
     const baseExtra = [
       ['Jonas Pereira', 'Servente', 'vale'], ['Bruna Salles', 'Técnica de Edificações', 'rodovia'],
@@ -149,7 +169,7 @@ class CargaExemplos {
       ['Otávio Brandão', 'Servente', 'rodovia'], ['Karina Lopes', 'Almoxarife', 'vale'],
       ['Vitor Hugo Dantas', 'Eletricista de Força', 'assis'], ['Simone Aguiar', 'Auxiliar Administrativa', 'ourinhos']
     ];
-    baseExtra.forEach((b, i) => this.equipe.push([b[0], 'AG-' + (321 + i), b[1], b[2], null, null]));
+    baseExtra.forEach((b, i) => this.equipe.push([b[0], 'AG-' + (501 + i), b[1], b[2], null, null]));
 
     // Mais carros: 3 em Marília e 1 picape em cada frente. [placa, modelo, lugares, CNH, km, dias lic., dias seguro, obra, destinos]
     this.frota.push(
@@ -158,7 +178,9 @@ class CargaExemplos {
       ['GHX-1B46', 'Volkswagen Amarok', 5, 'B', 36800, 300, 240, null, null]
     );
     const picapes = ['Toyota Hilux CD', 'Fiat Strada Endurance', 'Volkswagen Amarok', 'Ford Ranger', 'Chevrolet S10', 'Mitsubishi L200'];
-    const placas = ['NAM-2E10', 'OPB-4F77', 'NRC-8A31', 'QTL-5H92', 'PMF-6C14', 'RBE-9G25', 'SAL-3J68', 'NTM-7K03', 'PGO-1M59', 'QBH-4N86', 'IRS-8P12'];
+    const placas = ['NAM-2E10', 'OPB-4F77', 'NRC-8A31', 'QTL-5H92', 'PMF-6C14', 'RBE-9G25', 'SAL-3J68', 'NTM-7K03', 'PGO-1M59', 'QBH-4N86', 'IRS-8P12',
+      'TER-1A23', 'SLZ-4B56', 'NAT-7C89', 'JPA-2D34', 'MCZ-5E67', 'AJU-8F90', 'RBR-3G12', 'BVB-6H45', 'MCP-9J78', 'CGR-1K01',
+      'BSB-4L34', 'VIX-7M67', 'RIO-2N90', 'FLN-5P23', 'CWB-8Q56', 'UDI-3R89'];
     this.frentesInfo.forEach((f, i) => {
       const modelo = picapes[i % picapes.length];
       this.frota.push([
@@ -412,6 +434,25 @@ class CargaExemplos {
     return { ids: ids, leitos: leitos };
   }
 
+  // Quebra uma estadia longa nos fins de semana das últimas 4 semanas: [[início, fim], ..., [último início, null]].
+  // Só quem já estava há mais de 3 semanas alojado entra nesse ritmo, e nem todo mundo vai em todos os fins de semana.
+  segmentosDeEstadia(ini) {
+    if (ini > this.agora - 21 * this.msDia || this.sortearNumero() > 0.6) return [[ini, null]];
+    const partes = [];
+    let cursor = ini;
+    for (let dias = 28; dias >= 0; dias--) {
+      const dia = new Date(this.agora - dias * this.msDia);
+      if (dia.getDay() !== 5) continue;
+      const sexta = new Date(dia.getFullYear(), dia.getMonth(), dia.getDate(), 18, 0, 0).getTime();
+      const segunda = sexta + 2 * this.msDia + 13 * this.msHora;
+      if (sexta < cursor + this.msDia || segunda >= this.agora || this.sortearNumero() < 0.2) continue;
+      partes.push([cursor, sexta]);
+      cursor = segunda;
+    }
+    partes.push([cursor, null]);
+    return partes;
+  }
+
   // Cada alojamento recebe primeiro quem trabalha na obra da mesma cidade.
   criarEstadias(pessoas, alojIds, leitos) {
     const obraDoAlojamento = {};
@@ -466,9 +507,18 @@ class CargaExemplos {
       const ini = Math.min(podeEntrar + this.entre(1, 5) * this.msDia, this.agora - 2 * this.msDia);
       if (ini <= podeEntrar || !this.estaLivre('e' + escolhido.id, ini, this.futuro)) return;
       this.marcarOcupado('e' + escolhido.id, ini, this.futuro);
-      const estadiaId = Number(inserir.run(escolhido.id, leito.id, this.formatarDataHora(ini), null).lastInsertRowid);
-      this.evento(ini, 'criou', 'estadia', estadiaId, 'Alojou ' + escolhido.nome + ' no leito ' + leito.codigo + ' (' + leito.alojNome + ')', null, {
-        inicio: this.formatarDataHora(ini)
+      // Parte do pessoal vai pra casa no fim de semana (sexta 18h até segunda 7h): a ocupação sobe e desce na semana.
+      const nomeNoLeito = escolhido.nome + ' no leito ' + leito.codigo + ' (' + leito.alojNome + ')';
+      this.segmentosDeEstadia(ini).forEach(([segIni, segFim]) => {
+        const estadiaId = Number(
+          inserir.run(escolhido.id, leito.id, this.formatarDataHora(segIni), segFim === null ? null : this.formatarDataHora(segFim)).lastInsertRowid
+        );
+        this.evento(segIni, 'criou', 'estadia', estadiaId, 'Alojou ' + nomeNoLeito, null, { inicio: this.formatarDataHora(segIni) });
+        if (segFim !== null) {
+          this.evento(segFim, 'alterou', 'estadia', estadiaId, 'Registrou a saída de ' + nomeNoLeito + ' (fim de semana em casa)', { fim: null }, {
+            fim: this.formatarDataHora(segFim)
+          });
+        }
       });
       ocupadosAgora++;
     });
@@ -529,7 +579,7 @@ class CargaExemplos {
       const pessoa = modelo[0] !== 'manutencao' && envolvidos.length > 0 ? this.escolherDaLista(envolvidos) : null;
       return { i: i, modelo: modelo, pessoaId: pessoa ? pessoa.id : null };
     };
-    for (let n = 0; n < 90; n++) {
+    for (let n = 0; n < 150; n++) {
       const o = sortear(false);
       const dias = this.entre(8, 175) + this.sortearNumero();
       const duracao = 0.2 + this.sortearNumero() * (o.modelo[0] === 'manutencao' ? 8 : 3);
@@ -537,7 +587,7 @@ class CargaExemplos {
       total++;
     }
     // abertas agora: cinco recentes e duas paradas há semanas (para o alerta de ocorrência antiga)
-    [2, 4, 6, 9, 13, 24, 37].forEach((dias) => {
+    [2, 3, 4, 5, 6, 8, 9, 11, 13, 24, 37].forEach((dias) => {
       const o = sortear(true);
       registrar(o.i, o.pessoaId, o.modelo[0], o.modelo[1], this.agora - (dias + this.sortearNumero()) * this.msDia, null, null);
       total++;
@@ -668,7 +718,7 @@ class CargaExemplos {
     saidaAgora(veiculos[3], 5, 3, this.obras.rodovia, [9, 22]);
     saidaAgora(veiculos[6], 20, 6, this.obras.rodovia, [20, 26]);
     // e quatro carros das frentes que estão na rua agora, com o motorista da própria frente
-    [[13, 2], [16, 4], [20, 1], [22, 6]].forEach(([vi, horas]) => {
+    [[13, 2], [16, 4], [20, 1], [22, 6], [27, 3], [30, 5], [34, 2], [38, 7]].forEach(([vi, horas]) => {
       const v = veiculos[vi];
       const idxMot = pessoas.findIndex((p) => p.obra === v.obra && p.cnh);
       const idxPass = pessoas.findIndex((p) => p.obra === v.obra && !p.cnh);
@@ -696,7 +746,9 @@ class CargaExemplos {
       [5, 'corretiva', 'Alternador com defeito', 25, 22],
       [7, 'corretiva', 'Troca do kit de suspensão dianteira', 8, null],
       [12, 'corretiva', 'Troca do conjunto de embreagem e volante', 5, null],
-      [19, 'corretiva', 'Reparo na caixa de direção', 11, null]
+      [19, 'corretiva', 'Reparo na caixa de direção', 11, null],
+      [25, 'corretiva', 'Troca do alternador e da bateria', 4, null],
+      [32, 'preventiva', 'Revisão programada dos 40 mil km', 2, null]
     ].forEach((m) => {
       adicionar(veiculos[m[0]], m[1], m[2], this.agora - m[3] * dia, m[4] === null ? null : this.agora - m[4] * dia);
     });
@@ -790,7 +842,7 @@ class CargaExemplos {
         return ['seguro_vencendo', 'atencao', 'O seguro de ' + v.modelo + ' ' + v.placa + ' vence em ' + this.entre(5, 30) + ' dias.', 'veiculo', v.id];
       }
     ];
-    const total = 48;
+    const total = 60;
     for (let n = 0; n < total; n++) {
       const [tipo, severidade, mensagem, tabela, registroId] = modelos[n % modelos.length]();
       const quando = this.agora - (this.entre(2, 175) + this.sortearNumero()) * this.msDia;

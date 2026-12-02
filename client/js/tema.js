@@ -13,12 +13,49 @@ class Tema {
     { id: 'grafite', nome: 'Grafite', cor: '#626b76' }
   ];
 
+  // Zoom da interface (em %): 90 é o padrão do sistema. Escolhas em Configurações > Personalização.
+  static ZOOM_PADRAO = 90;
+  static ZOOMS = [80, 90, 100, 110, 125];
+
   constructor() {
     this.chave = 'dispatch-tema';
     this.chaveDestaque = 'dispatch-destaque';
+    this.chaveZoom = 'dispatch-zoom';
+    this.aplicarZoom(this.zoomAtual());
     this.aplicar(this.temaAtual());
     this.aplicarDestaque(this.destaqueAtual());
     document.addEventListener('DOMContentLoaded', this.criarBotao.bind(this));
+  }
+
+  // ---- zoom da interface ----
+
+  zoomAtual() {
+    let salvo = null;
+    try {
+      salvo = parseInt(localStorage.getItem(this.chaveZoom), 10);
+    } catch (erro) {
+      return Tema.ZOOM_PADRAO;
+    }
+    return Tema.ZOOMS.includes(salvo) ? salvo : Tema.ZOOM_PADRAO;
+  }
+
+  // CSS zoom no <html>; --zoom deixa o CSS compensar medidas em vh (100vh / --zoom) para a tela continuar preenchida.
+  aplicarZoom(porcento) {
+    const raiz = document.documentElement;
+    raiz.style.zoom = String(porcento / 100);
+    raiz.style.setProperty('--zoom', String(porcento / 100));
+    raiz.setAttribute('data-zoom', String(porcento));
+  }
+
+  definirZoom(porcento) {
+    this.aplicarZoom(porcento);
+    try {
+      if (porcento === Tema.ZOOM_PADRAO) localStorage.removeItem(this.chaveZoom);
+      else localStorage.setItem(this.chaveZoom, String(porcento));
+    } catch (erro) {
+      // Sem localStorage o zoom vale só até recarregar a página.
+    }
+    document.dispatchEvent(new CustomEvent('dispatch:aparencia'));
   }
 
   // ---- cor de destaque ----

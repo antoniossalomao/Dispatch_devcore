@@ -153,7 +153,11 @@ export default class TelaAssistente {
       const avatar = document.createElement('span');
       avatar.className = 'ia-avatar';
       avatar.setAttribute('aria-hidden', 'true');
-      avatar.textContent = 'IA';
+      // mesmo logo do botão flutuante do assistente (canto da tela)
+      const logo = document.createElement('img');
+      logo.src = 'assets/devcore-ia-icone.svg';
+      logo.alt = '';
+      avatar.appendChild(logo);
       linha.appendChild(avatar);
     }
     const corpo = document.createElement('div');

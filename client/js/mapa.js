@@ -2,69 +2,84 @@
 // As posições vêm da latitude/longitude das cidades abaixo (projeção equiretangular do mapa de pontos);
 // cidade que não está na lista não ganha ponto, mas continua na contagem da legenda.
 // Globo em canvas: pontos de terra do mundo todo (assets/mundo-pontos.json) numa esfera projetada em 3D.
-// Abertura: o globo gira mostrando os continentes e vai se aproximando do Brasil; depois as unidades acendem e o globo fica
-// balançando de leve, com brilho percorrendo a terra, anéis de pulso e uma varredura de radar.
+// Abertura: o globo gira mostrando os continentes e vai se aproximando do Brasil; depois as unidades acendem e o globo
+// fica balançando de leve, com brilho percorrendo a terra, anéis de pulso e um radar. As unidades usam a cor de destaque.
 class GloboMapa {
   constructor(canvas, reduzirMovimento) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
     this.reduzir = reduzirMovimento;
-    this.terra = [];     // [lon, sen(lat), cos(lat)] de cada ponto de terra (em radianos)
-    this.malha = [];     // pontos fracos do "oceano", só para a rotação ser percebida
-    this.unidades = [];  // { lon, lat, sLat, cLat, nome, aparece, fase }
+    this.terra = new Float32Array(0); // por ponto: sen(lon), cos(lon), sen(lat), cos(lat)  (sem trigonometria por quadro)
+    this.malha = new Float32Array(0); // pontos fracos do "oceano", só para a rotação ser percebida
+    this.unidades = [];
     this.tamanho = 0;
     this.inicio = null;
-    this.tela = [];      // posição das unidades na tela (para o tooltip)
-    // visão final (Brasil) e da abertura
-    this.alvo = { lon: -53 * Math.PI / 180, lat: -14 * Math.PI / 180, raio: 0.8 };
+    this.tela = [];
+    this.onda = new Float32Array(256).map((_, i) => 0.82 + 0.18 * Math.sin((i / 256) * Math.PI * 2));
+    this.alvo = { lon: -53 * Math.PI / 180, lat: -14 * Math.PI / 180, raio: 0.68 };
     this.ini = { lon: 150 * Math.PI / 180, lat: 22 * Math.PI / 180, raio: 0.42 };
-    this.duracao = 4.6;
+    this.duracao = 4.2;
     this.criarMalha();
     this.observar();
     canvas.addEventListener('mousemove', (e) => this.dica(e));
     canvas.addEventListener('mouseleave', () => (canvas.title = ''));
+    document.addEventListener('dispatch:aparencia', () => {
+      if (this.reduzir) this.desenhar(this.duracao + 1);
+    });
+  }
+
+  empacotar(lista) {
+    const r = new Float32Array(lista.length * 4);
+    lista.forEach(([lon, lat], i) => {
+      r[i * 4] = Math.sin(lon);
+      r[i * 4 + 1] = Math.cos(lon);
+      r[i * 4 + 2] = Math.sin(lat);
+      r[i * 4 + 3] = Math.cos(lat);
+    });
+    return r;
   }
 
   // assets/mundo-pontos.json: terra do planeta em linhas de latitude; cada linha tem n pontos igualmente
   // espaçados em longitude (n encolhe perto dos polos) e guarda só as sequências que caem em terra firme.
   carregarTerra(dados) {
     const passo = dados.p;
-    this.terra = [];
+    const pontos = [];
     for (const [j, runs] of dados.l) {
       const lat = ((-90 + (j + 0.5) * passo) * Math.PI) / 180;
-      const sLat = Math.sin(lat);
-      const cLat = Math.cos(lat);
-      const n = Math.max(1, Math.round((360 * cLat) / passo));
+      const n = Math.max(1, Math.round((360 * Math.cos(lat)) / passo));
       for (let k = 0; k < runs.length; k += 2) {
         for (let i = runs[k]; i < runs[k] + runs[k + 1]; i++) {
-          this.terra.push([(((-180 + ((i + 0.5) * 360) / n) * Math.PI) / 180), sLat, cLat]);
+          pontos.push([((-180 + ((i + 0.5) * 360) / n) * Math.PI) / 180, lat]);
         }
       }
     }
+    this.terra = this.empacotar(pontos);
   }
 
   criarMalha() {
+    const pontos = [];
     for (let lat = -76; lat <= 76; lat += 8) {
       const passo = Math.max(8, Math.round(8 / Math.cos((lat * Math.PI) / 180)));
-      for (let lon = -180; lon < 180; lon += passo) {
-        const la = (lat * Math.PI) / 180;
-        this.malha.push([(lon * Math.PI) / 180, Math.sin(la), Math.cos(la)]);
-      }
+      for (let lon = -180; lon < 180; lon += passo) pontos.push([(lon * Math.PI) / 180, (lat * Math.PI) / 180]);
     }
+    this.malha = this.empacotar(pontos);
   }
 
   definirUnidades(lista) {
     const antigas = new Map(this.unidades.map((u) => [u.chave, u]));
     this.unidades = lista.map((u, i) => {
       const velha = antigas.get(u.chave);
+      const lon = (u.lon * Math.PI) / 180;
+      const lat = (u.lat * Math.PI) / 180;
       return {
         chave: u.chave,
         nome: u.nome,
-        lon: (u.lon * Math.PI) / 180,
-        sLat: Math.sin((u.lat * Math.PI) / 180),
-        cLat: Math.cos((u.lat * Math.PI) / 180),
+        sLon: Math.sin(lon),
+        cLon: Math.cos(lon),
+        sLat: Math.sin(lat),
+        cLat: Math.cos(lat),
         // quem já estava no mapa não "acende" de novo; as novas acendem em sequência
-        entrada: velha ? velha.entrada : this.duracao - 0.4 + i * 0.1,
+        entrada: velha ? velha.entrada : this.duracao - 0.5 + i * 0.07,
         fase: (i * 0.7) % 2.8
       };
     });
@@ -77,7 +92,6 @@ class GloboMapa {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       this.tamanho = lado;
       this.dpr = dpr;
-      this.varredura = null;
       this.canvas.width = lado * dpr;
       this.canvas.height = lado * dpr;
       this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -88,24 +102,42 @@ class GloboMapa {
   }
 
   iniciar() {
-    this.inicio = performance.now();
     if (this.reduzir) {
+      this.inicio = performance.now();
       this.desenhar(this.duracao + 1);
-      document.addEventListener('dispatch:aparencia', () => this.desenhar(this.duracao + 1));
       return;
     }
-    const quadro = (agora) => {
-      // o mapa some em janelas baixas (display:none): não gasta processador à toa
-      if (this.canvas.offsetParent !== null && !document.hidden) {
-        this.desenhar((agora - this.inicio) / 1000);
-      }
+    // a abertura só começa com a página parada de carregar (gráficos e tabelas): assim ela não engasga
+    const comecar = () => {
+      this.inicio = performance.now();
+      const quadro = (agora) => {
+        // o mapa some em janelas baixas (display:none): não gasta processador à toa
+        if (this.canvas.offsetParent !== null && !document.hidden) this.desenhar((agora - this.inicio) / 1000);
+        requestAnimationFrame(quadro);
+      };
       requestAnimationFrame(quadro);
     };
-    requestAnimationFrame(quadro);
+    this.inicio = 0; // marca "já agendado"
+    const quandoPronta = () => setTimeout(() => requestAnimationFrame(comecar), 450);
+    if (document.readyState === 'complete') quandoPronta();
+    else window.addEventListener('load', quandoPronta, { once: true });
   }
 
   suave(x) {
     return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  }
+
+  // cor das unidades = cor de destaque do sistema (azul por padrão), mais clara no tema escuro
+  corUnidade(claro) {
+    const hex = (document.documentElement.style.getPropertyValue('--destaque') || '#2f6fde').trim();
+    if (hex === this.hexCache && claro === this.claroCache) return this.rgbCache;
+    const n = /^#[0-9a-f]{6}$/i.test(hex) ? parseInt(hex.slice(1), 16) : 0x2f6fde;
+    let rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    if (!claro) rgb = rgb.map((c) => Math.round(c + (255 - c) * 0.3));
+    this.hexCache = hex;
+    this.claroCache = claro;
+    this.rgbCache = rgb;
+    return rgb;
   }
 
   desenhar(t) {
@@ -113,12 +145,12 @@ class GloboMapa {
     if (!L) return;
     const ctx = this.ctx;
     const claro = document.documentElement.getAttribute('data-tema') === 'claro';
+    const rgbU = this.corUnidade(claro).join(',');
     const cor = claro
-      ? { terra: [91, 100, 112], terraA: 0.74, malha: [91, 100, 112], ponto: [182, 147, 70], corpo: 'rgba(0,0,0,0.035)', borda: 'rgba(0,0,0,0.12)' }
-      : { terra: [163, 170, 180], terraA: 0.8, malha: [163, 170, 180], ponto: [227, 183, 101], corpo: 'rgba(255,255,255,0.03)', borda: 'rgba(255,255,255,0.13)' };
+      ? { terra: 'rgb(91,100,112)', terraA: 0.74, malha: 'rgb(91,100,112)', corpo: 'rgba(0,0,0,0.035)', borda: 'rgba(0,0,0,0.12)' }
+      : { terra: 'rgb(163,170,180)', terraA: 0.8, malha: 'rgb(163,170,180)', corpo: 'rgba(255,255,255,0.03)', borda: 'rgba(255,255,255,0.13)' };
 
-    // câmera: abertura (globo girando e se aproximando) e depois balanço leve em volta do Brasil
-    // giro em duas fases: o mundo gira quase inteiro e só então o zoom fecha no Brasil
+    // câmera: o mundo gira e só então o zoom fecha no Brasil; depois, balanço leve em volta dele
     const prog = Math.min(t / this.duracao, 1);
     const e = this.suave(prog);
     const zoom = this.suave(Math.max(0, (prog - 0.3) / 0.7));
@@ -126,126 +158,140 @@ class GloboMapa {
     const lon0 = this.ini.lon + (this.alvo.lon - this.ini.lon) * e + Math.sin(idle * 0.45) * 0.06;
     const lat0 = this.ini.lat + (this.alvo.lat - this.ini.lat) * e + Math.sin(idle * 0.3) * 0.025;
     const R = (this.ini.raio + (this.alvo.raio - this.ini.raio) * zoom) * L;
-    const aparecer = Math.min(1, t / 0.5);
+    const aparecer = Math.min(1, t / 0.6);
     const sLat0 = Math.sin(lat0);
     const cLat0 = Math.cos(lat0);
+    const sL0 = Math.sin(lon0);
+    const cL0 = Math.cos(lon0);
     const cx = L / 2;
     const cy = L / 2;
 
     ctx.clearRect(0, 0, L, L);
-    ctx.globalAlpha = aparecer;
 
-    // corpo da esfera
-    ctx.beginPath();
-    ctx.arc(cx, cy, R, 0, Math.PI * 2);
-    ctx.fillStyle = cor.corpo;
-    ctx.fill();
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = cor.borda;
-    ctx.stroke();
-
-    const projetar = (lon, sLat, cLat) => {
-      const dl = lon - lon0;
-      const cosDl = Math.cos(dl);
-      return {
-        v: sLat0 * sLat + cLat0 * cLat * cosDl, // > 0: do lado de cá do globo
-        x: cx + R * cLat * Math.sin(dl),
-        y: cy - R * (cLat0 * sLat - sLat0 * cLat * cosDl)
-      };
-    };
-
-    // malha do oceano
-    ctx.fillStyle = 'rgb(' + cor.malha.join(',') + ')';
-    for (const [lon, sLat, cLat] of this.malha) {
-      const q = projetar(lon, sLat, cLat);
-      if (q.v <= 0.02) continue;
-      ctx.globalAlpha = aparecer * 0.16 * q.v;
-      ctx.fillRect(q.x - 0.5, q.y - 0.5, 1, 1);
+    // contorno do globo: só enquanto ele aparece quase inteiro (depois o zoom o leva para fora do quadro)
+    const inteiro = Math.max(0, Math.min(1, (0.75 * L - R) / (0.25 * L)));
+    if (inteiro > 0) {
+      ctx.globalAlpha = aparecer * inteiro;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.fillStyle = cor.corpo;
+      ctx.fill();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = cor.borda;
+      ctx.stroke();
     }
 
-    // terra: pontos agrupados em faixas de brilho (um desenho por faixa) e brilho que percorre o mundo
-    const raioPonto = Math.max(0.5, R * 0.0045);
+    // malha do oceano (1 px)
+    ctx.fillStyle = cor.malha;
+    const M = this.malha;
+    for (let i = 0; i < M.length; i += 4) {
+      const cosDl = M[i + 1] * cL0 + M[i] * sL0;
+      const v = sLat0 * M[i + 2] + cLat0 * M[i + 3] * cosDl;
+      if (v <= 0.02) continue;
+      ctx.globalAlpha = aparecer * 0.16 * v;
+      ctx.fillRect(cx + R * M[i + 3] * (M[i] * cL0 - M[i + 1] * sL0) - 0.5, cy - R * (cLat0 * M[i + 2] - sLat0 * M[i + 3] * cosDl) - 0.5, 1, 1);
+    }
+
+    // terra: um desenho por faixa de brilho (6 no total). Muito afastado, usa metade dos pontos.
+    const T = this.terra;
+    const passo = R < 0.55 * L ? 8 : 4;
+    const rPonto = Math.max(0.5, R * 0.0045);
+    const arco = rPonto >= 0.7;
     const FAIXAS = 6;
     const lotes = [];
     for (let f = 0; f < FAIXAS; f++) lotes.push(new Path2D());
-    const brilhoOnda = this.reduzir ? 0 : t * 1.5;
-    for (const [lon, sLat, cLat] of this.terra) {
-      const q = projetar(lon, sLat, cLat);
-      if (q.v <= 0.02 || q.x < -4 || q.x > L + 4 || q.y < -4 || q.y > L + 4) continue;
-      const onda = this.reduzir ? 1 : 0.82 + 0.18 * Math.sin(brilhoOnda + (q.x + q.y) * 0.045);
-      const nivel = Math.min(FAIXAS - 1, Math.floor(Math.min(1, q.v * 2.2) * onda * FAIXAS));
-      lotes[nivel].moveTo(q.x + raioPonto, q.y);
-      lotes[nivel].arc(q.x, q.y, raioPonto, 0, Math.PI * 2);
+    const fase = this.reduzir ? 0 : t * 61;
+    for (let i = 0; i < T.length; i += passo) {
+      const sl = T[i];
+      const cl = T[i + 1];
+      const sLat = T[i + 2];
+      const cLat = T[i + 3];
+      const cosDl = cl * cL0 + sl * sL0;
+      const v = sLat0 * sLat + cLat0 * cLat * cosDl;
+      if (v <= 0.02) continue;
+      const x = cx + R * cLat * (sl * cL0 - cl * sL0);
+      if (x < -3 || x > L + 3) continue;
+      const y = cy - R * (cLat0 * sLat - sLat0 * cLat * cosDl);
+      if (y < -3 || y > L + 3) continue;
+      const brilho = this.reduzir ? 1 : this.onda[(((x + y) * 1.83 + fase) | 0) & 255];
+      const nivel = Math.min(FAIXAS - 1, ((Math.min(1, v * 2.2) * brilho * FAIXAS) | 0));
+      if (arco) {
+        lotes[nivel].moveTo(x + rPonto, y);
+        lotes[nivel].arc(x, y, rPonto, 0, Math.PI * 2);
+      } else {
+        lotes[nivel].rect(x - rPonto, y - rPonto, rPonto * 2, rPonto * 2);
+      }
     }
-    ctx.fillStyle = 'rgb(' + cor.terra.join(',') + ')';
+    ctx.fillStyle = cor.terra;
     for (let f = 0; f < FAIXAS; f++) {
       ctx.globalAlpha = aparecer * cor.terraA * ((f + 1) / FAIXAS);
       ctx.fill(lotes[f]);
     }
 
-    // varredura de radar: feixe girando, com a borda esmaecendo (desenhado à parte e fundido com um gradiente radial)
-    if (!this.reduzir && t > this.duracao && typeof ctx.createConicGradient === 'function') {
-      const entra = Math.min(1, (t - this.duracao) / 1.5);
-      if (!this.varredura) {
-        this.varredura = document.createElement('canvas');
-        this.varredura.width = this.canvas.width;
-        this.varredura.height = this.canvas.height;
+    // radar: escopo com anéis e um feixe girando (entra suave depois da abertura)
+    if (!this.reduzir && t > this.duracao) {
+      const entra = Math.min(1, (t - this.duracao) / 1.2);
+      const raio = L * 0.42;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, raio, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgb(' + rgbU + ')';
+      for (const f of [0.34, 0.67, 1]) {
+        ctx.globalAlpha = entra * (f === 1 ? 0.28 : 0.12);
+        ctx.beginPath();
+        ctx.arc(cx, cy, raio * f, 0, Math.PI * 2);
+        ctx.stroke();
       }
-      const o = this.varredura.getContext('2d');
-      o.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-      o.globalCompositeOperation = 'source-over';
-      o.clearRect(0, 0, L, L);
-      const rgbV = cor.ponto.join(',');
-      const g = o.createConicGradient(t * 0.85, cx, cy);
-      g.addColorStop(0, 'rgba(' + rgbV + ',0)');
-      g.addColorStop(0.78, 'rgba(' + rgbV + ',0)');
-      g.addColorStop(0.97, 'rgba(' + rgbV + ',0.2)');
-      g.addColorStop(1, 'rgba(' + rgbV + ',0)');
-      o.fillStyle = g;
-      o.fillRect(0, 0, L, L);
-      o.globalCompositeOperation = 'destination-in';
-      const r = o.createRadialGradient(cx, cy, 0, cx, cy, L * 0.5);
-      r.addColorStop(0, 'rgba(0,0,0,1)');
-      r.addColorStop(0.6, 'rgba(0,0,0,0.8)');
-      r.addColorStop(1, 'rgba(0,0,0,0)');
-      o.fillStyle = r;
-      o.fillRect(0, 0, L, L);
-      ctx.globalAlpha = entra;
-      ctx.drawImage(this.varredura, 0, 0, L, L);
-      ctx.globalAlpha = 1;
+      const ang = t * 0.9;
+      if (typeof ctx.createConicGradient === 'function') {
+        const g = ctx.createConicGradient(ang - 0.75, cx, cy);
+        g.addColorStop(0, 'rgba(' + rgbU + ',0)');
+        g.addColorStop(0.119, 'rgba(' + rgbU + ',0.22)'); // 0.75 rad de rastro, mais forte junto ao feixe
+        g.addColorStop(0.1195, 'rgba(' + rgbU + ',0)');
+        g.addColorStop(1, 'rgba(' + rgbU + ',0)');
+        ctx.globalAlpha = entra;
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, L, L);
+      }
+      ctx.globalAlpha = entra * 0.55;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(ang) * raio, cy + Math.sin(ang) * raio);
+      ctx.stroke();
+      ctx.restore();
     }
 
     // unidades: acendem em sequência e emitem dois anéis
     this.tela = [];
-    const rgb = cor.ponto.join(',');
     for (const u of this.unidades) {
-      const q = projetar(u.lon, u.sLat, u.cLat);
-      if (q.v <= 0.05) continue;
-      const k = Math.max(0, Math.min(1, (t - u.entrada) / 0.6));
+      const cosDl = u.cLon * cL0 + u.sLon * sL0;
+      const v = sLat0 * u.sLat + cLat0 * u.cLat * cosDl;
+      if (v <= 0.05) continue;
+      const k = Math.max(0, Math.min(1, (t - u.entrada) / 0.5));
       if (k === 0) continue;
-      const pop = 1 + Math.sin(k * Math.PI) * 0.45; // estoura um pouco e assenta
-      const r = 2.6 * k * pop;
-      this.tela.push({ x: q.x, y: q.y, nome: u.nome });
-      ctx.globalAlpha = 1;
-      const brilho = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, r * 3.2);
-      brilho.addColorStop(0, 'rgba(' + rgb + ',0.5)');
-      brilho.addColorStop(1, 'rgba(' + rgb + ',0)');
-      ctx.fillStyle = brilho;
+      const x = cx + R * u.cLat * (u.sLon * cL0 - u.cLon * sL0);
+      const y = cy - R * (cLat0 * u.sLat - sLat0 * u.cLat * cosDl);
+      const r = 2.3 * k * (1 + Math.sin(k * Math.PI) * 0.45); // estoura um pouco e assenta
+      this.tela.push({ x: x, y: y, nome: u.nome });
+      ctx.fillStyle = 'rgb(' + rgbU + ')';
+      ctx.globalAlpha = 0.2;
       ctx.beginPath();
-      ctx.arc(q.x, q.y, r * 3.2, 0, Math.PI * 2);
+      ctx.arc(x, y, r * 2.6, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = 'rgb(' + rgb + ')';
+      ctx.globalAlpha = 1;
       ctx.beginPath();
-      ctx.arc(q.x, q.y, r, 0, Math.PI * 2);
+      ctx.arc(x, y, r, 0, Math.PI * 2);
       ctx.fill();
       if (!this.reduzir && k === 1) {
-        for (const deslocamento of [0, 1.4]) {
-          const fase = (((t - u.entrada - u.fase - deslocamento) / 2.8) % 1 + 1) % 1;
-          ctx.globalAlpha = 0.6 * (1 - fase);
-          ctx.strokeStyle = 'rgb(' + rgb + ')';
-          ctx.lineWidth = 1;
+        ctx.strokeStyle = 'rgb(' + rgbU + ')';
+        ctx.lineWidth = 1;
+        for (const desloc of [0, 1.4]) {
+          const ciclo = (((t - u.entrada - u.fase - desloc) / 2.8) % 1 + 1) % 1;
+          ctx.globalAlpha = 0.6 * (1 - ciclo);
           ctx.beginPath();
-          ctx.arc(q.x, q.y, 2.6 + fase * 10, 0, Math.PI * 2);
+          ctx.arc(x, y, 2.3 + ciclo * 9, 0, Math.PI * 2);
           ctx.stroke();
         }
       }
