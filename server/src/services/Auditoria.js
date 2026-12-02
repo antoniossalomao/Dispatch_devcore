@@ -27,7 +27,8 @@ class Auditoria {
     try {
       const ultimo = db.prepare('SELECT hash FROM log_auditoria ORDER BY id DESC LIMIT 1').get();
       const hashAnterior = ultimo ? ultimo.hash : 'INICIO';
-      const quando = datas.agoraLocal();
+      // `quando` só vem de fora na carga de demonstração (histórico retroativo); no uso normal é sempre agora.
+      const quando = info.quando || datas.agoraLocal();
       const antesJson = info.antes ? JSON.stringify(info.antes) : null;
       const depoisJson = info.depois ? JSON.stringify(info.depois) : null;
       const hash = this.gerarHash({

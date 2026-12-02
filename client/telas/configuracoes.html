@@ -69,6 +69,17 @@
             <span class="nav-item-sub">Perfil pessoal e senha</span>
           </div>
         </button>
+
+        <button type="button" class="config-nav-item" data-aba="personalizacao">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/>
+            <circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>
+          </svg>
+          <div>
+            <span class="nav-item-titulo">Personalização</span>
+            <span class="nav-item-sub">Tema e cor de destaque</span>
+          </div>
+        </button>
       </nav>
 
       <!-- área direita dos painéis -->
@@ -558,6 +569,82 @@
 
         </div>
 
+
+        <!-- 6. PERSONALIZAÇÃO (vale pra qualquer usuário; fica salva só neste navegador) -->
+        <div id="painel-personalizacao" class="config-secao" hidden>
+
+          <section class="bloco">
+            <div class="bloco-cabecalho">
+              <div>
+                <h2 class="bloco-titulo">Tema</h2>
+                <p class="bloco-subtitulo">Claro ou escuro. A mudança vale na hora, sem precisar salvar.</p>
+              </div>
+            </div>
+            <div class="pers-corpo">
+              <div class="pers-temas" role="radiogroup" aria-label="Tema">
+                <button type="button" class="pers-tema" role="radio" aria-checked="false" data-tema-opcao="claro">
+                  <span class="pers-tema-previa pers-tema-claro" aria-hidden="true"><i></i><b></b></span>
+                  <span class="pers-tema-nome">Claro</span>
+                </button>
+                <button type="button" class="pers-tema" role="radio" aria-checked="false" data-tema-opcao="escuro">
+                  <span class="pers-tema-previa pers-tema-escuro" aria-hidden="true"><i></i><b></b></span>
+                  <span class="pers-tema-nome">Escuro</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section class="bloco">
+            <div class="bloco-cabecalho">
+              <div>
+                <h2 class="bloco-titulo">Cor de destaque</h2>
+                <p class="bloco-subtitulo">Cor dos botões principais, do foco do teclado e dos itens ativos.</p>
+              </div>
+              <span id="pers-destaque-nome" class="pers-destaque-nome">Padrão</span>
+            </div>
+            <div class="pers-corpo">
+              <div id="pers-cores" class="pers-cores" role="radiogroup" aria-label="Cor de destaque"></div>
+            </div>
+          </section>
+
+          <section class="bloco">
+            <div class="bloco-cabecalho">
+              <div>
+                <h2 class="bloco-titulo">Prévia</h2>
+                <p class="bloco-subtitulo">Como ficam botões, links e campos com a cor escolhida.</p>
+              </div>
+            </div>
+            <div class="pers-corpo">
+              <div class="pers-previa" aria-hidden="true">
+                <div class="pers-previa-menu">
+                  <span class="pers-previa-item ativo">Visão geral</span>
+                  <span class="pers-previa-item">Frota</span>
+                  <span class="pers-previa-item">Alojamentos</span>
+                </div>
+                <div class="pers-previa-tela">
+                  <div class="pers-previa-linha">
+                    <strong>Frota</strong>
+                    <span class="pers-previa-selo">12 em operação</span>
+                  </div>
+                  <div class="pers-previa-progresso"><i></i></div>
+                  <div class="pers-previa-linha pers-previa-acoes">
+                    <input type="text" class="config-input pers-previa-campo" value="Buscar veículo" readonly tabindex="-1">
+                    <button type="button" class="btn-primario" tabindex="-1">Registrar saída</button>
+                    <button type="button" class="btn-secundario" tabindex="-1">Cancelar</button>
+                  </div>
+                  <div class="pers-previa-linha">
+                    <a class="pers-previa-link" href="#personalizacao" tabindex="-1">Ver histórico</a>
+                    <span class="pers-previa-troca"><span class="interruptor pers-previa-ligado"></span>Alertas ligados</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="config-rodape-form">
+              <button type="button" id="pers-restaurar" class="btn-secundario">Restaurar padrão</button>
+            </div>
+          </section>
+
+        </div>
       </div>
 </template>
 <template data-parte="extras"><!-- aviso discreto no canto inferior direito -->

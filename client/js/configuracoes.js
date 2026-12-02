@@ -19,7 +19,8 @@ export default class TelaConfiguracoes {
       alertas: document.getElementById('painel-alertas'),
       usuarios: document.getElementById('painel-usuarios'),
       banco: document.getElementById('painel-banco'),
-      conta: document.getElementById('painel-conta')
+      conta: document.getElementById('painel-conta'),
+      personalizacao: document.getElementById('painel-personalizacao')
     };
 
     this.formRegras = document.getElementById('form-regras');
@@ -126,7 +127,100 @@ export default class TelaConfiguracoes {
     this.linksEmBreve = document.querySelectorAll('.menu-em-breve');
 
     this.configurarEventos();
+    this.iniciarPersonalizacao();
     this.carregarDados();
+  }
+
+  // Aba Personalização: tema e cor de destaque. Quem guarda e aplica é o js/tema.js (window.dispatchTema).
+  iniciarPersonalizacao() {
+    const tema = window.dispatchTema;
+    const gradeCores = document.getElementById('pers-cores');
+    if (!tema || !gradeCores) return;
+
+    const nomeCor = document.getElementById('pers-destaque-nome');
+    const botoesTema = document.querySelectorAll('[data-tema-opcao]');
+
+    // Um cartão por cor da lista do tema.js: mostra como fica o botão e o nome. 'Padrão' é o cinza-azulado original.
+    this.botoesCor = [];
+    gradeCores.replaceChildren();
+    const criar = (tag, classe, texto) => {
+      const no = document.createElement(tag);
+      no.className = classe;
+      if (texto) no.textContent = texto;
+      return no;
+    };
+    for (const opcao of tema.constructor.DESTAQUES) {
+      const cor = opcao.cor;
+      const botao = criar('button', 'pers-cor');
+      botao.type = 'button';
+      botao.setAttribute('role', 'radio');
+      botao.dataset.destaque = opcao.id;
+      botao.setAttribute('aria-label', opcao.nome);
+      botao.style.setProperty('--amostra', cor);
+      botao.style.setProperty('--amostra-texto', tema.corDoTexto(cor));
+      const topo = criar('span', 'pers-cor-topo');
+      topo.append(criar('span', 'pers-cor-botao', 'Botão'), criar('span', 'pers-cor-barra'));
+      botao.append(topo, criar('span', 'pers-cor-nome', opcao.nome), criar('span', 'pers-cor-marca'));
+      botao.addEventListener('click', () => tema.definirDestaque(opcao.id));
+      gradeCores.appendChild(botao);
+      this.botoesCor.push(botao);
+    }
+
+    // Cor livre: o cartão inteiro abre o seletor de cor do navegador.
+    const livre = criar('label', 'pers-cor pers-cor-livre');
+    livre.htmlFor = 'pers-cor-livre';
+    const campoLivre = document.createElement('input');
+    campoLivre.type = 'color';
+    campoLivre.id = 'pers-cor-livre';
+    campoLivre.value = '#2f6fde';
+    campoLivre.setAttribute('aria-label', 'Escolher outra cor');
+    const roda = criar('span', 'pers-cor-topo pers-cor-roda');
+    const hexLivre = criar('span', 'pers-cor-nome', 'Outra cor');
+    livre.append(campoLivre, roda, hexLivre, criar('span', 'pers-cor-marca'));
+    campoLivre.addEventListener('input', () => tema.definirDestaque(campoLivre.value.toLowerCase()));
+    gradeCores.appendChild(livre);
+    this.botoesCor.push(livre);
+
+    botoesTema.forEach((botao) => {
+      botao.addEventListener('click', () => tema.definirTema(botao.dataset.temaOpcao));
+    });
+
+    document.getElementById('pers-restaurar').addEventListener('click', () => {
+      tema.definirDestaque(tema.constructor.PADRAO);
+      tema.definirTema('escuro');
+      this.mostrarToast('Personalização restaurada.', 'ok');
+    });
+
+    // Marca na tela o que está valendo agora; roda ao abrir e a cada mudança (inclusive pelo menu da conta).
+    const marcar = () => {
+      const atual = tema.destaqueAtual();
+      const temaAtual = document.documentElement.getAttribute('data-tema');
+      const lista = tema.constructor.DESTAQUES;
+      const emLista = lista.some((d) => d.id === atual);
+      this.botoesCor.forEach((botao) => {
+        const marcado = botao === livre ? !emLista : botao.dataset.destaque === atual;
+        botao.setAttribute('aria-checked', marcado ? 'true' : 'false');
+        botao.classList.toggle('ativa', marcado);
+      });
+      if (!emLista) {
+        livre.style.setProperty('--amostra', atual);
+        livre.style.setProperty('--amostra-texto', tema.corDoTexto(atual));
+        hexLivre.textContent = atual.toUpperCase();
+      } else {
+        livre.style.removeProperty('--amostra');
+        hexLivre.textContent = 'Outra cor';
+      }
+      botoesTema.forEach((botao) => {
+        const marcado = botao.dataset.temaOpcao === temaAtual;
+        botao.setAttribute('aria-checked', marcado ? 'true' : 'false');
+        botao.classList.toggle('ativa', marcado);
+      });
+      const achada = lista.find((d) => d.id === atual);
+      nomeCor.textContent = achada ? achada.nome : 'Personalizada ' + atual.toUpperCase();
+      if (!achada) campoLivre.value = atual;
+    };
+    document.addEventListener('dispatch:aparencia', marcar, { signal: this.ctx.sinal });
+    marcar();
   }
 
   // O App.js chama isto antes de trocar de tela pelo menu. O aviso do navegador (beforeunload)
@@ -780,7 +874,7 @@ export default class TelaConfiguracoes {
     });
     this.botoesNav = document.querySelectorAll('.config-nav-item');
     Object.keys(this.paineis).forEach((chave) => {
-      if (chave !== 'conta') delete this.paineis[chave];
+      if (chave !== 'conta' && chave !== 'personalizacao') delete this.paineis[chave];
     });
     this.somenteConta = true;
   }

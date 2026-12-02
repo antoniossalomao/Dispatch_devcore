@@ -122,14 +122,13 @@
   -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 62%, transparent 100%);
   mask-image: radial-gradient(circle at 50% 50%, #000 62%, transparent 100%);
 }
-.mapa-ponto {
-  position: absolute; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: #e3b765;
-  box-shadow: 0 0 0 3px rgba(227, 183, 101, 0.18);
-}
+/* globo em canvas (js/mapa.js): ocupa o quadro todo; a imagem de fundo só aparece se o canvas não funcionar */
+.mapa-quadro.mapa-quadro-globo,
+:root[data-tema='claro'] .mapa-quadro.mapa-quadro-globo { background-image: none; }
+.mapa-globo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .mapa-legenda { display: block; margin-top: 8px; font-size: 11.5px; text-align: center; color: var(--op-secundario); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 :root[data-tema='claro'] .mapa-quadro { background-image: url("../assets/mapa-brasil-light.svg"); }
 :root[data-tema='claro'] .mapa-legenda { color: var(--claro-texto-fraco); }
-:root[data-tema='claro'] .mapa-ponto { background: #b69346; box-shadow: 0 0 0 3px rgba(182, 147, 70, 0.2); }
 :root[data-tema='claro'] .mapa-operacao:hover { background-color: color-mix(in srgb, var(--claro-texto) 4%, transparent); }
 /* em janela baixa ou no celular o menu não tem espaço para o mapa */
 @media (max-height: 820px), (max-width: 780px) { .mapa-operacao { display: none !important; } }
