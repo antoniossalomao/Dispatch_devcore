@@ -131,6 +131,15 @@ class ControladorResumo {
             titulo: 'Divergência de quilometragem',
             detalhe: 'Saveiro MNO-7890 · +38 km sem saída registrada'
           }
+        ],
+        serieOcupacao: [
+          { dia: '18/11', pct: 48 },
+          { dia: '20/11', pct: 52 },
+          { dia: '22/11', pct: 50 },
+          { dia: '24/11', pct: 57 },
+          { dia: '26/11', pct: 60 },
+          { dia: '28/11', pct: 55 },
+          { dia: '30/11', pct: 55 }
         ]
       });
     }
@@ -253,6 +262,26 @@ class ControladorResumo {
         detalhe: aviso.mensagem
       }));
 
+    // Série de ocupação nos últimos 14 dias (7 pontos de amostragem a cada 2 dias) para o gráfico do resumo.
+    const serieOcupacao = [];
+    const consultaDia = db.prepare(
+      'SELECT COUNT(DISTINCT e.leito_id) AS total FROM estadia e ' +
+        'JOIN leito l ON l.id = e.leito_id ' +
+        'JOIN quarto q ON q.id = l.quarto_id ' +
+        'JOIN alojamento a ON a.id = q.alojamento_id ' +
+        "WHERE a.ativo = 1 AND date(e.inicio) <= ? AND (e.fim IS NULL OR date(e.fim) >= ?)"
+    );
+    const agoraMs = Date.now();
+    for (let passo = 12; passo >= 0; passo -= 2) {
+      const d = new Date(agoraMs - passo * 86400000);
+      // Data local (o fuso do servidor é o de São Paulo): toISOString() usaria UTC e erraria o dia perto da meia-noite.
+      const iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      const ocup = consultaDia.get(iso, iso).total;
+      const pct = totalLeitos > 0 ? Math.round((ocup / totalLeitos) * 100) : 0;
+      const rotulo = String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
+      serieOcupacao.push({ dia: rotulo, pct: pct });
+    }
+
     res.json({
       exemplo: false,
       nomeEmpresa: configuracao.lerConfig().nomeEmpresa,
@@ -266,7 +295,8 @@ class ControladorResumo {
       vagasDisponiveis: vagasDisponiveis,
       movimentacoes: ultimas,
       alojamentos: listaAlojamentos,
-      alertas: alertas
+      alertas: alertas,
+      serieOcupacao: serieOcupacao
     });
   }
 }

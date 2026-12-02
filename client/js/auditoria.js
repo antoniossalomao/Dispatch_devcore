@@ -1,9 +1,15 @@
-// Aba de auditoria dentro de Configurações: filtra alterações antigas e verifica a cadeia de hashes.
+// Tela dedicada de Auditoria (somente admin): filtra alterações antigas e verifica a cadeia de hashes SHA-256.
 export default class TelaAuditoria {
   // ctx vem do js/app/App.js: ctx.sessao() diz quem está logado, ctx.sinal desliga os eventos
   // da janela quando a pessoa sai da tela e ctx.ir('tela') troca de tela sem recarregar.
   constructor(ctx) {
     this.ctx = ctx;
+    this.nomeEmpresaMenu = document.getElementById('nome-empresa-menu');
+    this.usuarioIniciais = document.getElementById('usuario-iniciais');
+    this.perfilNome = document.getElementById('perfil-nome');
+    this.perfilTipo = document.getElementById('perfil-tipo');
+    this.blocoMenuAdmin = document.getElementById('bloco-menu-admin');
+
     this.acoes = {
       criou: ['status-ativo', 'Criou'],
       alterou: ['status-uso', 'Alterou'],
@@ -15,6 +21,7 @@ export default class TelaAuditoria {
     this.corpo = document.getElementById('aud-lista');
     this.timerBusca = null;
     this.configurarEventos();
+    this.iniciar();
   }
 
   configurarEventos() {
@@ -47,15 +54,14 @@ export default class TelaAuditoria {
         dados.totalLinhas +
         ' linhas conferidas)';
     });
+  }
 
-    // Só carrega a tabela quando a pessoa abre a aba de Auditoria em Configurações.
-    document.addEventListener(
-      'dispatch:config-aba',
-      (evento) => {
-        if (evento.detail === 'auditoria') this.carregarLog();
-      },
-      { signal: this.ctx.sinal }
-    );
+  pegarIniciais(nome) {
+    const texto = (nome || '').trim();
+    if (texto === '') return '--';
+    const partes = texto.split(' ');
+    if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase();
+    return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase();
   }
 
   formatarData(texto) {
@@ -113,7 +119,7 @@ export default class TelaAuditoria {
     }
 
     if (this.seletorTabela.options.length === 1) {
-      resposta.dados.tabelas.forEach((nomeTabela) => {
+      (resposta.dados.tabelas || []).forEach((nomeTabela) => {
         const opcao = document.createElement('option');
         opcao.value = nomeTabela;
         opcao.textContent = nomeTabela;
@@ -122,7 +128,7 @@ export default class TelaAuditoria {
     }
 
     document.getElementById('aud-total').textContent = resposta.dados.total + ' registros no log';
-    if (resposta.dados.linhas.length === 0) {
+    if (!resposta.dados.linhas || resposta.dados.linhas.length === 0) {
       this.mostrarLinhaAviso('Nenhum registro encontrado.');
       return;
     }
@@ -177,5 +183,29 @@ export default class TelaAuditoria {
       tr.appendChild(tdDiff);
       this.corpo.appendChild(tr);
     });
+  }
+
+  async iniciar() {
+    const sessao = await this.ctx.sessao();
+    if (!sessao.ok) {
+      window.location.href = 'login';
+      return;
+    }
+
+    const usuario = sessao.dados.usuario;
+    this.perfilNome.textContent = usuario.nome;
+    this.perfilTipo.textContent = usuario.perfil;
+    this.usuarioIniciais.textContent = this.pegarIniciais(usuario.nome);
+    if (sessao.dados.nomeEmpresa) {
+      this.nomeEmpresaMenu.textContent = sessao.dados.nomeEmpresa;
+    }
+
+    if (usuario.perfil !== 'admin') {
+      this.ctx.ir('resumo');
+      return;
+    }
+
+    if (this.blocoMenuAdmin) this.blocoMenuAdmin.hidden = false;
+    this.carregarLog();
   }
 }

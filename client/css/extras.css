@@ -149,21 +149,26 @@
 }
 
 .chat-botao {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  border: 1px solid var(--claro-borda);
-  background-color: var(--claro-cartao);
-  color: var(--claro-texto-fraco);
-  font-size: 20px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 52px; height: 52px; padding: 0; border-radius: 50%; cursor: pointer;
+  border: 1px solid rgba(110, 140, 255, 0.55);
+  background: radial-gradient(circle at 32% 28%, #16244b 0%, #090e1c 62%, #05070e 100%);
+  box-shadow: 0 0 0 3px rgba(59, 107, 255, 0.12), 0 10px 22px -10px rgba(47, 91, 255, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, border-color 0.18s ease;
 }
 
+.chat-botao-logo { display: block; width: 34px; height: 34px; object-fit: contain; pointer-events: none; }
+
 .chat-botao:hover {
-  background-color: var(--claro-suave);
+  transform: translateY(-2px);
+  border-color: rgba(140, 165, 255, 0.85);
+  box-shadow: 0 0 0 4px rgba(59, 107, 255, 0.18), 0 14px 26px -10px rgba(47, 91, 255, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
+
+.chat-botao:active { transform: scale(0.96); }
+
+.chat-botao:focus-visible { outline: 2px solid var(--foco); outline-offset: 3px; }
+
 
 .chat-painel {
   width: min(330px, calc(100vw - 32px));

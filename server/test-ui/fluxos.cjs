@@ -73,12 +73,12 @@ async function etapa(nome, executar) {
     await page.waitForLoadState('networkidle');
   });
 
-  await etapa('Sete telas em dois temas e duas larguras: AccessLint e layout', async () => {
+  await etapa('Dez telas em dois temas e duas larguras: AccessLint e layout', async () => {
     for (const largura of [1440, 390]) {
       await page.setViewportSize({ width: largura, height: 1000 });
       for (const tema of ['escuro', 'claro']) {
         await page.evaluate((valor) => localStorage.setItem('dispatch-tema', valor), tema);
-        for (const rota of ['resumo', 'colaboradores', 'alojamentos', 'frota', 'movimentacoes', 'relatorios', 'configuracoes']) {
+        for (const rota of ['resumo', 'colaboradores', 'alojamentos', 'frota', 'movimentacoes', 'assistente', 'relatorios', 'alertas', 'auditoria', 'configuracoes']) {
           await abrir(rota);
           await auditar(`${rota}-${tema}-${largura}`);
           await semTransbordamento();

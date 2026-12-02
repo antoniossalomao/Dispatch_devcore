@@ -32,6 +32,17 @@ export default class TelaResumo {
     this.botaoTentar = document.getElementById('resumo-tentar');
     this.botaoTentar.addEventListener('click', () => this.carregarPainel());
 
+    // Cards novos do redesign: resumo em texto, gráfico de tendência e distribuição da frota.
+    this.resumoIaTexto = document.getElementById('resumo-ia-texto');
+    this.botaoResumoIa = document.getElementById('botao-resumo-ia-painel');
+    this.graficoOcupacao = document.getElementById('grafico-ocupacao');
+    this.graficoOcupacaoPico = document.getElementById('grafico-ocupacao-pico');
+    this.graficoFrota = document.getElementById('grafico-frota');
+    this.graficoFrotaTotal = document.getElementById('grafico-frota-total');
+    if (this.botaoResumoIa) {
+      this.botaoResumoIa.addEventListener('click', () => this.gerarSinteseIa());
+    }
+
     this.movimentacoesAtuais = [];
     this.filtroCategoria = 'todos';
 
@@ -244,6 +255,178 @@ export default class TelaResumo {
     });
   }
 
+  desenharResumoIa(dados) {
+    if (!this.resumoIaTexto) return;
+    const pctFrota = this.porcentagem(dados.veiculosEmUso, dados.totalVeiculos);
+    const pctLeitos = this.porcentagem(dados.leitosOcupados, dados.totalLeitos);
+    const qtdAlertas = (dados.alertas || []).length;
+
+    const partes = [
+      'Frota com ' + pctFrota + '% em uso (' + dados.veiculosDisponiveis + ' disponíveis' +
+        (dados.veiculosManutencao > 0 ? ', ' + dados.veiculosManutencao + ' em oficina' : '') + ').',
+      'Alojamentos operando a ' + pctLeitos + '% da capacidade (' + dados.vagasDisponiveis + ' leitos livres).'
+    ];
+    if (qtdAlertas > 0) {
+      partes.push(qtdAlertas + (qtdAlertas === 1 ? ' alerta aberto exige conferência.' : ' alertas abertos exigem conferência.'));
+    } else {
+      partes.push('Nenhuma pendência crítica aberta no momento.');
+    }
+    this.resumoIaTexto.textContent = partes.join(' ');
+  }
+
+  async gerarSinteseIa() {
+    if (!this.botaoResumoIa || !this.resumoIaTexto) return;
+    this.botaoResumoIa.disabled = true;
+    const textoOriginal = this.botaoResumoIa.textContent;
+    this.botaoResumoIa.textContent = 'Analisando...';
+
+    const hoje = new Date();
+    const inicio = new Date(hoje.getTime() - 30 * 86400000);
+    const fmt = (d) => d.toISOString().slice(0, 10);
+
+    const resposta = await chamarApi('/api/ia/resumo', {
+      metodo: 'POST',
+      corpo: { de: fmt(inicio), ate: fmt(hoje) }
+    });
+
+    this.botaoResumoIa.disabled = false;
+    this.botaoResumoIa.textContent = textoOriginal;
+
+    if (resposta.ok && resposta.dados && resposta.dados.resposta) {
+      this.resumoIaTexto.textContent = resposta.dados.resposta;
+    } else {
+      this.mostrarAviso((resposta.dados && resposta.dados.erro) || 'IA indisponível no momento.');
+    }
+  }
+
+  desenharGraficoOcupacao(serie, pctAtual) {
+    if (!this.graficoOcupacao) return;
+    const pontos = Array.isArray(serie) ? serie : [];
+    if (pontos.length < 2) {
+      this.graficoOcupacao.innerHTML = '<p class="texto-vazio">Ainda não há histórico suficiente para o gráfico.</p>';
+      if (this.graficoOcupacaoPico) this.graficoOcupacaoPico.textContent = '—';
+      return;
+    }
+
+    const pico = Math.max(...pontos.map((p) => p.pct), 0);
+    if (this.graficoOcupacaoPico) {
+      this.graficoOcupacaoPico.textContent = 'Pico ' + pico + '%';
+    }
+
+    const w = 540;
+    const h = 156;
+    const padL = 34;
+    const padR = 14;
+    const padT = 14;
+    const padB = 26;
+    const maxEscala = Math.max(25, Math.ceil(Math.max(pico, 20) / 25) * 25);
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+
+    const coords = pontos.map((p, i) => {
+      const x = padL + (i / (pontos.length - 1)) * plotW;
+      const y = padT + plotH - (p.pct / maxEscala) * plotH;
+      return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)), dia: p.dia, pct: p.pct };
+    });
+
+    const linhasGrade = [0, 0.5, 1]
+      .map((f) => {
+        const y = Number((padT + plotH * (1 - f)).toFixed(1));
+        const val = Math.round(maxEscala * f);
+        return (
+          '<line x1="' + padL + '" y1="' + y + '" x2="' + (w - padR) + '" y2="' + y + '" stroke="currentColor" stroke-opacity="0.09" stroke-dasharray="3 4"/>' +
+          '<text x="' + (padL - 8) + '" y="' + (y + 3) + '" text-anchor="end" class="graf-eixo">' + val + '%</text>'
+        );
+      })
+      .join('');
+
+    const dLinha = coords.map((c, i) => (i === 0 ? 'M' : 'L') + c.x + ' ' + c.y).join(' ');
+    const dArea =
+      dLinha +
+      ' L' + coords[coords.length - 1].x + ' ' + (padT + plotH) +
+      ' L' + coords[0].x + ' ' + (padT + plotH) + ' Z';
+
+    const marcadores = coords
+      .map(
+        (c, i) =>
+          '<text x="' + c.x + '" y="' + (h - 6) + '" text-anchor="middle" class="graf-eixo">' + c.dia + '</text>' +
+          '<circle cx="' + c.x + '" cy="' + c.y + '" r="' + (i === coords.length - 1 ? 4 : 2.5) + '" fill="' + (i === coords.length - 1 ? 'currentColor' : 'currentColor') + '"/>'
+      )
+      .join('');
+
+    this.graficoOcupacao.innerHTML =
+      '<svg class="graf-svg" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" role="img" aria-label="Gráfico de ocupação dos alojamentos">' +
+      '<defs><linearGradient id="graf-cobalt" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0%" stop-color="currentColor" stop-opacity="0.16"/>' +
+      '<stop offset="100%" stop-color="currentColor" stop-opacity="0.01"/>' +
+      '</linearGradient></defs>' +
+      linhasGrade +
+      '<path d="' + dArea + '" fill="url(#graf-cobalt)"/>' +
+      '<path d="' + dLinha + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      marcadores +
+      '</svg>';
+  }
+
+  desenharGraficoFrota(dados) {
+    if (!this.graficoFrota) return;
+    const total = Math.max(dados.totalVeiculos || 0, 1);
+    if (this.graficoFrotaTotal) {
+      this.graficoFrotaTotal.textContent = (dados.totalVeiculos || 0) + ' veículos ativos';
+    }
+
+    const colunas = [
+      {
+        rotulo: 'Em uso',
+        valor: dados.veiculosEmUso || 0,
+        pct: this.porcentagem(dados.veiculosEmUso, total),
+        classe: 'plateau-cobalt'
+      },
+      {
+        rotulo: 'Disponíveis',
+        valor: dados.veiculosDisponiveis || 0,
+        pct: this.porcentagem(dados.veiculosDisponiveis, total),
+        classe: 'plateau-ok'
+      },
+      {
+        rotulo: 'Manutenção',
+        valor: dados.veiculosManutencao || 0,
+        pct: this.porcentagem(dados.veiculosManutencao, total),
+        classe: 'plateau-erro'
+      }
+    ];
+
+    this.graficoFrota.replaceChildren();
+    colunas.forEach((col) => {
+      const altura = Math.max(18, Math.round(col.pct * 0.92));
+      const item = document.createElement('div');
+      item.className = 'plateau-col ' + col.classe;
+
+      const topo = document.createElement('div');
+      topo.className = 'plateau-topo';
+      const num = document.createElement('strong');
+      num.className = 'plateau-valor';
+      num.textContent = String(col.valor);
+      const pct = document.createElement('span');
+      pct.className = 'plateau-pct';
+      pct.textContent = col.pct + '%';
+      topo.append(num, pct);
+
+      const rotulo = document.createElement('span');
+      rotulo.className = 'plateau-rotulo';
+      rotulo.textContent = col.rotulo;
+
+      const haste = document.createElement('div');
+      haste.className = 'plateau-haste';
+
+      const barra = document.createElement('div');
+      barra.className = 'plateau-bloco';
+      barra.style.height = altura + 'px';
+
+      item.append(topo, rotulo, haste, barra);
+      this.graficoFrota.appendChild(item);
+    });
+  }
+
   async carregarPainel() {
     if (this.carregando) return;
     this.carregando = true;
@@ -297,6 +480,9 @@ export default class TelaResumo {
 
       this.numVagas.textContent = dados.vagasDisponiveis;
       this.ocupacao.textContent = dados.leitosOcupados + ' de ' + dados.totalLeitos + ' leitos ocupados (' + pctOcupacao + '%)';
+      this.desenharResumoIa(dados);
+      this.desenharGraficoOcupacao(dados.serieOcupacao, pctOcupacao);
+      this.desenharGraficoFrota(dados);
       this.movimentacoesAtuais = dados.movimentacoes || [];
       this.aplicarFiltros();
       this.desenharAlojamentos(dados.alojamentos);

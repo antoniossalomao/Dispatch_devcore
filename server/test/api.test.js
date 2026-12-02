@@ -824,7 +824,18 @@ test('telas do sistema abrem a casca única e endereços antigos redirecionam', 
   const endereco = 'http://127.0.0.1:' + servidor.address().port;
   const pegar = (rota) => fetch(endereco + rota, { redirect: 'manual' });
   try {
-    const telas = ['resumo', 'colaboradores', 'alojamentos', 'frota', 'movimentacoes', 'relatorios', 'configuracoes'];
+    const telas = [
+      'resumo',
+      'movimentacoes',
+      'assistente',
+      'colaboradores',
+      'alojamentos',
+      'frota',
+      'relatorios',
+      'alertas',
+      'auditoria',
+      'configuracoes'
+    ];
     for (const tela of telas) {
       const resposta = await pegar('/' + tela);
       assert.equal(resposta.status, 200, tela);

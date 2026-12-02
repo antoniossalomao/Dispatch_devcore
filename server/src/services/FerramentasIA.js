@@ -7,10 +7,10 @@ const datas = require('../regras/datas');
 // são executadas aqui: voltam como "acoes" e é o navegador que faz, dentro do que a pessoa já pode ver.
 class FerramentasIA {
   constructor() {
-    this.telas = ['resumo', 'colaboradores', 'alojamentos', 'frota', 'movimentacoes', 'relatorios', 'configuracoes'];
-    this.abasRelatorio = ['ocupacao', 'frota', 'gargalos', 'dirigindo', 'ia'];
+    this.telas = ['resumo', 'colaboradores', 'alojamentos', 'frota', 'movimentacoes', 'relatorios', 'alertas', 'assistente', 'auditoria', 'configuracoes'];
+    this.abasRelatorio = ['ocupacao', 'frota', 'gargalos', 'dirigindo'];
     // Configurações: o administrador vê tudo; o operador só tem "Minha conta".
-    this.abasConfig = ['regras', 'alertas', 'usuarios', 'banco', 'auditoria', 'conta'];
+    this.abasConfig = ['regras', 'alertas', 'usuarios', 'banco', 'conta'];
   }
 
   definicoes() {
@@ -31,10 +31,10 @@ class FerramentasIA {
     return [
       funcao(
         'abrir_tela',
-        'Abre uma tela para a pessoa ver (pedido de ir, abrir, mostrar ou "onde fica").',
+        'Abre uma tela para a pessoa ver (pedido de ir, abrir, mostrar ou "onde fica"). Auditoria (quem alterou o quê) e Configurações só para administrador.',
         {
           tela: { type: 'string', enum: this.telas },
-          aba: texto('Opcional. relatorios: ocupacao|frota|gargalos|dirigindo|ia. configuracoes: regras|alertas|usuarios|banco|auditoria|conta.'),
+          aba: texto('Opcional. relatorios: ocupacao|frota|gargalos|dirigindo. configuracoes: regras|alertas|usuarios|banco|conta.'),
           busca: texto('Opcional. Filtra a lista (colaboradores, movimentacoes), ex.: um nome.'),
           ...periodo
         },
@@ -92,6 +92,9 @@ class FerramentasIA {
     if (!this.telas.includes(tela)) return { resultado: { erro: 'Tela inexistente.' } };
     const admin = usuario.perfil === 'admin';
     let aba = args.aba ? String(args.aba) : '';
+    if (tela === 'auditoria' && !admin) {
+      return { resultado: { erro: 'A auditoria é restrita a administradores.' } };
+    }
 
     if (tela === 'configuracoes') {
       // Operador só pode abrir a própria conta; o resto da tela é do administrador.
