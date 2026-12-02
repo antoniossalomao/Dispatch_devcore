@@ -595,3 +595,18 @@ dialog { border-radius: 20px; background: var(--card); border-color: var(--line-
 
 /* aviso de rolagem sem a linha luminosa */
 .t3 i::after { display: none; }
+
+
+/* ===== névoa azul bem leve no fundo da página (fixa na tela, só um respiro de cor) ===== */
+body::before {
+  content: ''; position: fixed; inset: -10%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(55% 45% at 16% 14%, rgba(47, 111, 222, 0.09), transparent 70%),
+    radial-gradient(50% 42% at 86% 86%, rgba(47, 111, 222, 0.07), transparent 70%);
+  animation: nevoa 28s ease-in-out infinite alternate;
+}
+@keyframes nevoa { to { transform: translate3d(3%, -2%, 0) scale(1.06); } }
+/* as seções deixam a névoa aparecer; as alternadas ganham só um véu claro para manter o ritmo */
+.hero, .projetos, .produto, .contato, footer { background: transparent; }
+.pecas, .indice, .faq, .faixa { background: rgba(255, 255, 255, 0.016); }
+@media (prefers-reduced-motion: reduce) { body::before { animation: none; } }
