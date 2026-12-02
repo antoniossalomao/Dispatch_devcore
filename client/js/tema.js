@@ -1,15 +1,16 @@
 // Salva a escolha entre tema claro/escuro e a cor de destaque no navegador e liga o interruptor "Modo escuro" do menu da conta.
 class Tema {
-  // Cores de destaque oferecidas em Configurações > Personalização. 'padrao' mantém o visual original.
+  // Cores de destaque oferecidas em Configurações > Personalização. O azul é o padrão; 'grafite' é o cinza antigo.
+  static PADRAO = 'azul';
   static DESTAQUES = [
-    { id: 'padrao', nome: 'Padrão', cor: null },
     { id: 'azul', nome: 'Azul', cor: '#2f6fde' },
     { id: 'roxo', nome: 'Roxo', cor: '#7c5cdb' },
     { id: 'turquesa', nome: 'Turquesa', cor: '#0f766e' },
     { id: 'verde', nome: 'Verde', cor: '#15803d' },
     { id: 'dourado', nome: 'Dourado', cor: '#b8892b' },
     { id: 'terra', nome: 'Terra', cor: '#8a6a4a' },
-    { id: 'rosa', nome: 'Rosa', cor: '#be185d' }
+    { id: 'rosa', nome: 'Rosa', cor: '#be185d' },
+    { id: 'grafite', nome: 'Grafite', cor: '#626b76' }
   ];
 
   constructor() {
@@ -22,17 +23,17 @@ class Tema {
 
   // ---- cor de destaque ----
 
-  // Devolve 'padrao', o id de uma cor da lista ou um hex '#rrggbb' personalizado.
+  // Devolve o id de uma cor da lista (azul se nada foi escolhido) ou um hex '#rrggbb' personalizado.
   destaqueAtual() {
     let salvo = null;
     try {
       salvo = localStorage.getItem(this.chaveDestaque);
     } catch (erro) {
-      return 'padrao';
+      return Tema.PADRAO;
     }
     if (Tema.DESTAQUES.some((d) => d.id === salvo)) return salvo;
     if (/^#[0-9a-f]{6}$/i.test(salvo || '')) return salvo.toLowerCase();
-    return 'padrao';
+    return Tema.PADRAO;
   }
 
   corDoDestaque(valor) {
@@ -51,7 +52,7 @@ class Tema {
     return 1.05 / (lum + 0.05) >= (lum + 0.05) / 0.0555 ? '#ffffff' : '#0b0f19';
   }
 
-  // Troca as variáveis de cor direto no <html>; 'padrao' tira tudo e volta ao visual original.
+  // Troca as variáveis de cor direto no <html> (cor inválida tira tudo e volta ao visual neutro).
   aplicarDestaque(valor) {
     const raiz = document.documentElement;
     const cor = this.corDoDestaque(valor);
@@ -76,7 +77,7 @@ class Tema {
   definirDestaque(valor) {
     this.aplicarDestaque(valor);
     try {
-      if (valor === 'padrao') localStorage.removeItem(this.chaveDestaque);
+      if (valor === Tema.PADRAO) localStorage.removeItem(this.chaveDestaque);
       else localStorage.setItem(this.chaveDestaque, valor);
     } catch (erro) {
       // Sem localStorage a cor vale só até recarregar a página.

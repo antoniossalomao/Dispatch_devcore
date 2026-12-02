@@ -150,7 +150,7 @@ export default class TelaConfiguracoes {
       return no;
     };
     for (const opcao of tema.constructor.DESTAQUES) {
-      const cor = opcao.cor || '#626b76';
+      const cor = opcao.cor;
       const botao = criar('button', 'pers-cor');
       botao.type = 'button';
       botao.setAttribute('role', 'radio');
@@ -186,7 +186,7 @@ export default class TelaConfiguracoes {
     });
 
     document.getElementById('pers-restaurar').addEventListener('click', () => {
-      tema.definirDestaque('padrao');
+      tema.definirDestaque(tema.constructor.PADRAO);
       tema.definirTema('escuro');
       this.mostrarToast('Personalização restaurada.', 'ok');
     });
