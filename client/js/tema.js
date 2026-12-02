@@ -1,9 +1,103 @@
-// Salva a escolha entre tema claro/escuro no navegador e liga o interruptor "Modo escuro" do menu da conta.
+// Salva a escolha entre tema claro/escuro e a cor de destaque no navegador e liga o interruptor "Modo escuro" do menu da conta.
 class Tema {
+  // Cores de destaque oferecidas em Configurações > Personalização. 'padrao' mantém o visual original.
+  static DESTAQUES = [
+    { id: 'padrao', nome: 'Padrão', cor: null },
+    { id: 'azul', nome: 'Azul', cor: '#2f6fde' },
+    { id: 'roxo', nome: 'Roxo', cor: '#7c5cdb' },
+    { id: 'turquesa', nome: 'Turquesa', cor: '#0f766e' },
+    { id: 'verde', nome: 'Verde', cor: '#15803d' },
+    { id: 'dourado', nome: 'Dourado', cor: '#b8892b' },
+    { id: 'terra', nome: 'Terra', cor: '#8a6a4a' },
+    { id: 'rosa', nome: 'Rosa', cor: '#be185d' }
+  ];
+
   constructor() {
     this.chave = 'dispatch-tema';
+    this.chaveDestaque = 'dispatch-destaque';
     this.aplicar(this.temaAtual());
+    this.aplicarDestaque(this.destaqueAtual());
     document.addEventListener('DOMContentLoaded', this.criarBotao.bind(this));
+  }
+
+  // ---- cor de destaque ----
+
+  // Devolve 'padrao', o id de uma cor da lista ou um hex '#rrggbb' personalizado.
+  destaqueAtual() {
+    let salvo = null;
+    try {
+      salvo = localStorage.getItem(this.chaveDestaque);
+    } catch (erro) {
+      return 'padrao';
+    }
+    if (Tema.DESTAQUES.some((d) => d.id === salvo)) return salvo;
+    if (/^#[0-9a-f]{6}$/i.test(salvo || '')) return salvo.toLowerCase();
+    return 'padrao';
+  }
+
+  corDoDestaque(valor) {
+    const achado = Tema.DESTAQUES.find((d) => d.id === valor);
+    if (achado) return achado.cor;
+    return /^#[0-9a-f]{6}$/i.test(valor || '') ? valor : null;
+  }
+
+  // Texto branco ou escuro, o que tiver mais contraste em cima da cor (luminância relativa WCAG).
+  corDoTexto(hex) {
+    const canal = (i) => {
+      const v = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    };
+    const lum = 0.2126 * canal(1) + 0.7152 * canal(3) + 0.0722 * canal(5);
+    return 1.05 / (lum + 0.05) >= (lum + 0.05) / 0.0555 ? '#ffffff' : '#0b0f19';
+  }
+
+  // Troca as variáveis de cor direto no <html>; 'padrao' tira tudo e volta ao visual original.
+  aplicarDestaque(valor) {
+    const raiz = document.documentElement;
+    const cor = this.corDoDestaque(valor);
+    const vars = ['--destaque', '--destaque-hover', '--destaque-texto', '--verde', '--verde-hover', '--foco', '--claro-anel'];
+    if (!cor) {
+      raiz.removeAttribute('data-destaque');
+      vars.forEach((v) => raiz.style.removeProperty(v));
+      return;
+    }
+    raiz.setAttribute('data-destaque', valor);
+    const hover = 'color-mix(in srgb, ' + cor + ' 82%, #000)';
+    const anel = 'color-mix(in srgb, ' + cor + ' 32%, transparent)';
+    raiz.style.setProperty('--destaque', cor);
+    raiz.style.setProperty('--destaque-hover', hover);
+    raiz.style.setProperty('--destaque-texto', this.corDoTexto(cor));
+    raiz.style.setProperty('--verde', cor);
+    raiz.style.setProperty('--verde-hover', hover);
+    raiz.style.setProperty('--foco', cor);
+    raiz.style.setProperty('--claro-anel', anel);
+  }
+
+  definirDestaque(valor) {
+    this.aplicarDestaque(valor);
+    try {
+      if (valor === 'padrao') localStorage.removeItem(this.chaveDestaque);
+      else localStorage.setItem(this.chaveDestaque, valor);
+    } catch (erro) {
+      // Sem localStorage a cor vale só até recarregar a página.
+    }
+    document.dispatchEvent(new CustomEvent('dispatch:aparencia'));
+  }
+
+  // ---- tema claro/escuro ----
+
+  definirTema(novoTema) {
+    // Marca a troca por um instante para o CSS (movimento.css) suavizar as cores.
+    const raiz = document.documentElement;
+    raiz.classList.add('tema-trocando');
+    setTimeout(() => raiz.classList.remove('tema-trocando'), 350);
+    this.aplicar(novoTema);
+    try {
+      localStorage.setItem(this.chave, novoTema);
+    } catch (erro) {
+      // Ignora erro caso o navegador bloqueie o localStorage (ex.: aba anônima restrita).
+    }
+    document.dispatchEvent(new CustomEvent('dispatch:aparencia'));
   }
 
   // O botão "Modo escuro" já está no menu da conta (app.html); aqui só ligamos o clique e o estado.
@@ -18,21 +112,13 @@ class Tema {
     };
 
     botao.addEventListener('click', () => {
-      // Marca a troca por um instante para o CSS (movimento.css) suavizar as cores.
-      const raiz = document.documentElement;
-      raiz.classList.add('tema-trocando');
-      setTimeout(() => raiz.classList.remove('tema-trocando'), 350);
       const novoTema =
         document.documentElement.getAttribute('data-tema') === 'escuro' ? 'claro' : 'escuro';
-      this.aplicar(novoTema);
-      try {
-        localStorage.setItem(this.chave, novoTema);
-      } catch (erro) {
-        // Ignora erro caso o navegador bloqueie o localStorage (ex.: aba anônima restrita).
-      }
-      atualizar();
+      this.definirTema(novoTema);
     });
 
+    // Atualiza o interruptor também quando o tema muda pela tela de Personalização.
+    document.addEventListener('dispatch:aparencia', atualizar);
     atualizar();
   }
 
@@ -63,4 +149,5 @@ class Tema {
   }
 }
 
-new Tema();
+// A tela de Configurações usa esta instância (window.dispatchTema) para trocar tema e cor de destaque.
+window.dispatchTema = new Tema();
