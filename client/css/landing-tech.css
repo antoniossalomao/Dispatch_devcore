@@ -520,3 +520,12 @@ dialog { border-radius: 20px; background: var(--card); border-color: var(--line-
 .hero-ctas .btn.solido svg { width: 18px; stroke-width: 1.5; transition: transform 0.35s var(--curva); }
 .hero-ctas .btn.solido:hover svg { transform: translateX(4px); }
 @media (prefers-reduced-motion: reduce) { .hm-icone { animation: none; } }
+
+
+/* botão "Acessar Dispatch" do cabeçalho: mesmo estilo discreto do botão da abertura */
+.acesso, header.solido .acesso {
+  min-height: 38px; padding: 0 18px; border: 0; border-radius: 10px;
+  background: #edece6; color: #0a0a09; box-shadow: none; font-weight: 500; letter-spacing: -0.005em;
+  transition: background 0.3s, transform 0.3s var(--curva);
+}
+.acesso:hover, header.solido .acesso:hover { background: #fff; color: #0a0a09; transform: translateY(-1px); }
