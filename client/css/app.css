@@ -235,7 +235,7 @@
   }
   .botao-paleta :is(kbd, span) { display: none; }
   .cmdk-overlay { padding-top: max(16px, env(safe-area-inset-top)); }
-  .cmdk { max-height: calc(100dvh - 32px); }
+  .cmdk { max-height: calc(var(--alt-tela-d, 100dvh) - 32px); }
   .cmdk-fechar { width: 44px; height: 44px; }
   .cmdk-input { font-size: 16px; }
   .cmdk-rodape { display: none; }
@@ -276,12 +276,38 @@
   font-size: 12px;
   line-height: 20px;
 }
+/* link do rodapé do cartão: botão discreto com seta (sem sublinhado), que ganha fundo no hover */
 .bloco-rodape a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  margin: -6px -6px -6px 0; /* a seta fica alinhada com o espaçamento do cartão */
+  padding: 0 10px 0 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
   color: var(--claro-texto);
-  text-underline-offset: 4px;
-  text-decoration-color: var(--borda-forte);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
-.bloco-rodape a:hover { text-decoration-color: currentColor; }
+.bloco-rodape a::after {
+  content: '';
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.bloco-rodape a:hover {
+  background-color: var(--claro-suave);
+  border-color: var(--claro-borda);
+}
+.bloco-rodape a:hover::after { transform: translateX(3px); }
+.bloco-rodape a:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
 .unidade-resumo .unidade-nome { min-width: 0; overflow-wrap: anywhere; }
 .unidade-resumo .unidade-cidade { display: block; margin: 4px 0 0; }
 .unidade-resumo .barra-fundo { height: 8px; margin-bottom: 8px; border-radius: 4px; }

@@ -35,7 +35,7 @@
   right: 0;
   top: calc(100% + 8px);
   width: 400px;
-  max-height: min(480px, calc(100dvh - 88px));
+  max-height: min(480px, calc(var(--alt-tela-d, 100dvh) - 88px));
   overflow-y: auto;
   background-color: var(--claro-cartao);
   border: 1px solid var(--claro-borda);
@@ -170,8 +170,8 @@
 
 
 .chat-painel {
-  width: min(330px, calc(100vw - 32px));
-  height: min(420px, calc(100vh - 112px));
+  width: min(330px, calc(var(--larg-tela, 100vw) - 32px));
+  height: min(420px, calc(var(--alt-tela, 100vh) - 112px));
   display: flex;
   flex-direction: column;
   background-color: var(--claro-cartao);
@@ -304,7 +304,7 @@ body.sem-rolagem {
 }
 
 .chat-painel {
-  width: min(330px, calc(100vw - 44px));
+  width: min(330px, calc(var(--larg-tela, 100vw) - 44px));
 }
 
 @media (max-width: 780px) {

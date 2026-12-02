@@ -2,7 +2,7 @@
 /* esse css tbm é usado por colaboradores e configuracoes (menu, topo, cartão e tabela) */
 
 .painel-corpo {
-  min-height: 100vh;
+  min-height: var(--alt-tela, 100vh);
   display: flex;
   background-color: var(--claro-fundo);
   color: var(--claro-texto);
@@ -24,7 +24,7 @@
   border-right: 1px solid var(--dc-linha);
   position: sticky;
   top: 0;
-  height: 100vh; /* o menu fica parado enquanto a pagina rola */
+  height: var(--alt-tela, 100vh); /* o menu fica parado enquanto a pagina rola */
   overflow-y: auto;
 }
 

@@ -15,7 +15,7 @@
 .ia-chat {
   display: flex;
   flex-direction: column;
-  height: clamp(460px, calc(100dvh - 190px), 900px);
+  height: clamp(460px, calc(var(--alt-tela-d, 100dvh) - 190px), 900px);
   max-width: 920px;
   margin: 0 auto;
   background-color: var(--claro-cartao);
@@ -166,7 +166,7 @@
   cursor: progress;
 }
 
-/* avatar da IA */
+/* avatar da IA: o mesmo disco escuro com o logo do botão flutuante */
 .ia-avatar {
   flex: none;
   display: grid;
@@ -174,17 +174,22 @@
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background-color: var(--verde);
-  color: var(--dc-creme);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  background: #0f1114;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.ia-avatar img {
+  display: block;
+  width: 68%;
+  height: 68%;
+  object-fit: contain;
+  pointer-events: none;
 }
 
 .ia-avatar-grande {
-  width: 48px;
-  height: 48px;
-  font-size: 15px;
+  width: 52px;
+  height: 52px;
 }
 
 /* mensagens */
@@ -394,7 +399,7 @@
 }
 
 @media (max-width: 640px) {
-  .ia-chat { height: clamp(420px, calc(100dvh - 160px), 900px); border-radius: 10px; }
+  .ia-chat { height: clamp(420px, calc(var(--alt-tela-d, 100dvh) - 160px), 900px); border-radius: 10px; }
   .ia-mensagens { padding: 16px 12px; }
   .ia-aviso { display: none; }
 }
