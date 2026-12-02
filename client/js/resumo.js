@@ -32,16 +32,11 @@ export default class TelaResumo {
     this.botaoTentar = document.getElementById('resumo-tentar');
     this.botaoTentar.addEventListener('click', () => this.carregarPainel());
 
-    // Cards novos do redesign: resumo em texto, gráfico de tendência e distribuição da frota.
-    this.resumoIaTexto = document.getElementById('resumo-ia-texto');
-    this.botaoResumoIa = document.getElementById('botao-resumo-ia-painel');
+    // Cards novos do redesign: gráfico de tendência e distribuição da frota.
     this.graficoOcupacao = document.getElementById('grafico-ocupacao');
     this.graficoOcupacaoPico = document.getElementById('grafico-ocupacao-pico');
     this.graficoFrota = document.getElementById('grafico-frota');
     this.graficoFrotaTotal = document.getElementById('grafico-frota-total');
-    if (this.botaoResumoIa) {
-      this.botaoResumoIa.addEventListener('click', () => this.gerarSinteseIa());
-    }
 
     this.movimentacoesAtuais = [];
     this.filtroCategoria = 'todos';
@@ -258,50 +253,6 @@ export default class TelaResumo {
       caixa.appendChild(disponibilidade);
       this.listaAloj.appendChild(caixa);
     });
-  }
-
-  desenharResumoIa(dados) {
-    if (!this.resumoIaTexto) return;
-    const pctFrota = this.porcentagem(dados.veiculosEmUso, dados.totalVeiculos);
-    const pctLeitos = this.porcentagem(dados.leitosOcupados, dados.totalLeitos);
-    const qtdAlertas = (dados.alertas || []).length;
-
-    const partes = [
-      'Frota com ' + pctFrota + '% em uso (' + dados.veiculosDisponiveis + ' disponíveis' +
-        (dados.veiculosManutencao > 0 ? ', ' + dados.veiculosManutencao + ' em oficina' : '') + ').',
-      'Alojamentos operando a ' + pctLeitos + '% da capacidade (' + dados.vagasDisponiveis + ' leitos livres).'
-    ];
-    if (qtdAlertas > 0) {
-      partes.push(qtdAlertas + (qtdAlertas === 1 ? ' alerta aberto exige conferência.' : ' alertas abertos exigem conferência.'));
-    } else {
-      partes.push('Nenhuma pendência crítica aberta no momento.');
-    }
-    this.resumoIaTexto.textContent = partes.join(' ');
-  }
-
-  async gerarSinteseIa() {
-    if (!this.botaoResumoIa || !this.resumoIaTexto) return;
-    this.botaoResumoIa.disabled = true;
-    const textoOriginal = this.botaoResumoIa.textContent;
-    this.botaoResumoIa.textContent = 'Analisando...';
-
-    const hoje = new Date();
-    const inicio = new Date(hoje.getTime() - 30 * 86400000);
-    const fmt = (d) => d.toISOString().slice(0, 10);
-
-    const resposta = await chamarApi('/api/ia/resumo', {
-      metodo: 'POST',
-      corpo: { de: fmt(inicio), ate: fmt(hoje) }
-    });
-
-    this.botaoResumoIa.disabled = false;
-    this.botaoResumoIa.textContent = textoOriginal;
-
-    if (resposta.ok && resposta.dados && resposta.dados.resposta) {
-      this.resumoIaTexto.textContent = resposta.dados.resposta;
-    } else {
-      this.mostrarAviso((resposta.dados && resposta.dados.erro) || 'IA indisponível no momento.');
-    }
   }
 
   // Linha suave que nunca passa dos pontos (interpolação monotônica), para a curva não "inventar" picos.
@@ -556,7 +507,6 @@ export default class TelaResumo {
 
       this.numVagas.textContent = dados.vagasDisponiveis;
       this.ocupacao.textContent = dados.leitosOcupados + ' de ' + dados.totalLeitos + ' leitos ocupados (' + pctOcupacao + '%)';
-      this.desenharResumoIa(dados);
       this.desenharGraficoOcupacao(dados.serieOcupacao);
       this.desenharGraficoFrota(dados);
       this.movimentacoesAtuais = dados.movimentacoes || [];
