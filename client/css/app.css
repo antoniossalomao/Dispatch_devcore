@@ -335,25 +335,28 @@
   .bloco-rodape a { display: inline-flex; align-items: center; min-height: 44px; }
 }
 
-/* Barra de ferramentas no corpo da página: busca e ações da tela, abaixo do topo fixo.
-   Ações à esquerda, campo de busca ocupando o espaço que sobra e a Busca global sempre no fim da linha. */
+/* Barra de ferramentas no corpo da página: busca e ações da tela, abaixo do topo fixo, tudo alinhado à esquerda.
+   Os dois campos de busca têm o mesmo tamanho médio. */
 .barra-ferramentas {
   display: flex;
   align-items: center;
+  justify-content: flex-start;
   flex-wrap: wrap;
   gap: 12px;
   padding: 20px 32px 0;
 }
 .barra-ferramentas > :is(.btn-primario, .btn-secundario, .btn-fantasma, .botao-paleta, .busca-caixa, select, input) {
-  height: 44px;
+  height: 40px;
   font-size: 14px;
 }
-.barra-ferramentas > :is(.btn-primario, .btn-secundario, .btn-fantasma) { padding-inline: 20px; }
-.barra-ferramentas > .busca-caixa { flex: 1 1 320px; width: auto; min-width: 240px; max-width: none; }
+.barra-ferramentas > :is(.btn-primario, .btn-secundario, .btn-fantasma) { padding-inline: 18px; }
+.barra-ferramentas > .busca-caixa,
+.barra-ferramentas > .botao-paleta { flex: 0 1 280px; width: 280px; min-width: 200px; }
 .barra-ferramentas > .busca-caixa input { font-size: 14px; }
-.barra-ferramentas > .botao-paleta { margin-left: auto; padding-inline: 16px; font-size: 14px; }
+.barra-ferramentas > .botao-paleta { padding-inline: 14px; justify-content: flex-start; }
 .barra-ferramentas.periodo-filtro > :is(select, input) { min-width: 150px; }
 @media (max-width: 780px) {
   .barra-ferramentas { padding: 12px 16px 0; }
-  .barra-ferramentas > .busca-caixa { max-width: none; }
+  .barra-ferramentas > .busca-caixa,
+  .barra-ferramentas > .botao-paleta { flex: 1 1 100%; width: auto; }
 }
