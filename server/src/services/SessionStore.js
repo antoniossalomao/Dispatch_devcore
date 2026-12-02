@@ -79,6 +79,17 @@ class SqliteSessionStore extends session.Store {
   }
 
   touch(sid, sess, cb) {
+    // O express-session chama touch em TODA requisição. Gravar no banco a cada uma é caro (no Azure o banco fica num
+    // disco de rede) e quase sempre grava o mesmo valor. Regrava no máximo 1 vez a cada 5 minutos por sessão.
+    const agora = Date.now();
+    if (!this.ultimoToque) this.ultimoToque = new Map();
+    const anterior = this.ultimoToque.get(sid);
+    if (anterior && agora - anterior < 300000) {
+      if (cb) cb(null);
+      return;
+    }
+    this.ultimoToque.set(sid, agora);
+    if (this.ultimoToque.size > 5000) this.ultimoToque.clear();
     try {
       const expiraEm =
         sess && sess.cookie && sess.cookie.expires

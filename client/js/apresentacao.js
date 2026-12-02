@@ -239,7 +239,7 @@ class TelaApresentacao {
   configurarGloboPeca() {
     const canvas = document.getElementById('globo-pecas');
     if (!canvas || typeof GloboMapa === 'undefined') return;
-    const globo = new GloboMapa(canvas, this.reduzirMovimento, { cor: [127, 167, 255], tema: 'escuro', raioAlvo: 1, duracao: 5 });
+    const globo = new GloboMapa(canvas, this.reduzirMovimento, { cor: [127, 167, 255], tema: 'escuro', raioAlvo: 1, duracao: 5, dprMax: 1, fps: 30, pontosRetos: true });
     const cidades = [
       'Marília', 'Pompéia', 'Assis', 'Ourinhos', 'Manaus', 'Belém', 'Porto Velho', 'Palmas', 'Fortaleza', 'Recife', 'Salvador',
       'Cuiabá', 'Goiânia', 'Belo Horizonte', 'Porto Alegre', 'Teresina', 'São Luís', 'Natal', 'João Pessoa', 'Maceió', 'Aracaju',

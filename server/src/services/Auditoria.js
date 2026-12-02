@@ -67,8 +67,29 @@ class Auditoria {
     }
   }
 
+  // Mesmo resultado de verificarIntegridadeLog, mas reaproveita uma conferência recente. Percorrer milhares de linhas
+  // recalculando SHA-256 a cada varredura de avisos pesa; adulteração é detectada em até `maxIdadeMs` (padrão 10 min).
+  // Se a última conferência achou problema, confere de novo sempre (para o aviso sumir assim que for corrigido).
+  verificarIntegridadeLogEmCache(maxIdadeMs) {
+    const limite = maxIdadeMs === undefined ? 600000 : maxIdadeMs;
+    const agora = Date.now();
+    if (this.cacheIntegridade && this.cacheIntegridade.resultado.integro && agora - this.cacheIntegridade.em < limite) {
+      return this.cacheIntegridade.resultado;
+    }
+    const resultado = this.verificarIntegridadeLog();
+    this.cacheIntegridade = { resultado: resultado, em: agora };
+    return resultado;
+  }
+
   // Recalcula linha por linha do começo ao fim para confirmar que ninguém apagou ou alterou registros.
+  // Conferência completa (sempre recalcula). Todo resultado fica guardado para a versão em cache usar depois.
   verificarIntegridadeLog() {
+    const resultado = this.calcularIntegridade();
+    this.cacheIntegridade = { resultado: resultado, em: Date.now() };
+    return resultado;
+  }
+
+  calcularIntegridade() {
     const linhas = db.prepare('SELECT * FROM log_auditoria ORDER BY id ASC').all();
     let esperadoAnterior = 'INICIO';
 
