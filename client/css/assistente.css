@@ -15,8 +15,8 @@
 .ia-chat {
   display: flex;
   flex-direction: column;
-  height: clamp(460px, calc(var(--alt-tela-d, 100dvh) - 190px), 900px);
-  max-width: 920px;
+  height: clamp(520px, calc(var(--alt-tela-d, 100dvh) - 130px), 1100px);
+  max-width: 1280px;
   margin: 0 auto;
   background-color: var(--claro-cartao);
   border: 1px solid var(--claro-borda);
@@ -99,7 +99,7 @@
 .ia-boas-vindas {
   margin: auto;
   width: 100%;
-  max-width: 720px;
+  max-width: 860px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -220,7 +220,7 @@
 }
 
 .ia-balao {
-  max-width: min(640px, 100%);
+  max-width: min(820px, 100%);
   padding: 10px 14px;
   border-radius: 14px;
   font-size: 14px;
