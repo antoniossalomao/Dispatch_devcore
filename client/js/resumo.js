@@ -197,7 +197,18 @@ export default class TelaResumo {
       return;
     }
 
-    lista.forEach((alojamento) => {
+    // Com muitas unidades o cartão ficaria enorme: mostra as 4 mais cheias e o link leva a todas.
+    const limite = 4;
+    const maisCheias = lista
+      .slice()
+      .sort((a, b) => this.porcentagem(b.ocupados, b.total) - this.porcentagem(a.ocupados, a.total))
+      .slice(0, limite);
+    const linkTodas = document.getElementById('resumo-ver-alojamentos');
+    if (linkTodas) {
+      linkTodas.textContent = lista.length > limite ? 'Ver todos os ' + lista.length + ' alojamentos' : 'Gerenciar alojamentos';
+    }
+
+    maisCheias.forEach((alojamento) => {
       const porcentagem = this.porcentagem(alojamento.ocupados, alojamento.total);
       const caixa = document.createElement('div');
       caixa.className = 'unidade-resumo';

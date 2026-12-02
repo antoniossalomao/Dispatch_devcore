@@ -122,14 +122,40 @@
   -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 62%, transparent 100%);
   mask-image: radial-gradient(circle at 50% 50%, #000 62%, transparent 100%);
 }
+/* pontos das unidades: acendem em sequência e emitem dois anéis que se espalham (como um sinal) */
 .mapa-ponto {
-  position: absolute; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: #e3b765;
-  box-shadow: 0 0 0 3px rgba(227, 183, 101, 0.18);
+  position: absolute; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%;
+  color: #e3b765; background: currentColor; box-shadow: 0 0 6px 1px color-mix(in srgb, currentColor 55%, transparent);
+  animation: mapa-surgir 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: var(--entrada, 0s);
+}
+.mapa-ponto::before, .mapa-ponto::after {
+  content: ''; position: absolute; inset: -1px; border: 1px solid currentColor; border-radius: 50%; opacity: 0;
+  animation: mapa-anel 2.8s ease-out infinite; animation-delay: calc(var(--entrada, 0s) + var(--pulso, 0s) + 0.6s);
+}
+.mapa-ponto::after { animation-delay: calc(var(--entrada, 0s) + var(--pulso, 0s) + 2s); }
+/* varredura de radar passando sobre o mapa (recortada pela máscara do quadro) */
+.mapa-quadro::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: conic-gradient(from 0deg, transparent 0 78%, color-mix(in srgb, #e3b765 16%, transparent) 96%, transparent 100%);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 38%, transparent 66%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 38%, transparent 66%);
+  animation: mapa-varredura 7s linear infinite;
+}
+.mapa-operacao:hover .mapa-quadro::after { animation-duration: 3.5s; }
+@keyframes mapa-surgir { from { opacity: 0; transform: scale(0); } }
+@keyframes mapa-anel { 0% { opacity: 0.65; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(4.2); } }
+@keyframes mapa-varredura { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .mapa-ponto, .mapa-ponto::before, .mapa-ponto::after, .mapa-quadro::after { animation: none; }
+  .mapa-ponto::before, .mapa-ponto::after { display: none; }
+  .mapa-quadro::after { display: none; }
 }
 .mapa-legenda { display: block; margin-top: 8px; font-size: 11.5px; text-align: center; color: var(--op-secundario); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 :root[data-tema='claro'] .mapa-quadro { background-image: url("../assets/mapa-brasil-light.svg"); }
 :root[data-tema='claro'] .mapa-legenda { color: var(--claro-texto-fraco); }
-:root[data-tema='claro'] .mapa-ponto { background: #b69346; box-shadow: 0 0 0 3px rgba(182, 147, 70, 0.2); }
+:root[data-tema='claro'] .mapa-ponto { color: #b69346; }
+:root[data-tema='claro'] .mapa-quadro::after { background: conic-gradient(from 0deg, transparent 0 78%, color-mix(in srgb, #b69346 24%, transparent) 96%, transparent 100%); }
 :root[data-tema='claro'] .mapa-operacao:hover { background-color: color-mix(in srgb, var(--claro-texto) 4%, transparent); }
 /* em janela baixa ou no celular o menu não tem espaço para o mapa */
 @media (max-height: 820px), (max-width: 780px) { .mapa-operacao { display: none !important; } }

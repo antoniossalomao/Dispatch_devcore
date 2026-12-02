@@ -27,7 +27,11 @@ class MapaOperacao {
       'curitiba': [-25.43, -49.27], 'florianopolis': [-27.6, -48.55], 'porto alegre': [-30.03, -51.23],
       'rio de janeiro': [-22.91, -43.17], 'belo horizonte': [-19.92, -43.94], 'uberlandia': [-18.92, -48.28],
       'brasilia': [-15.79, -47.88], 'goiania': [-16.69, -49.26], 'campo grande': [-20.46, -54.62], 'cuiaba': [-15.6, -56.1],
-      'salvador': [-12.97, -38.5], 'recife': [-8.05, -34.88], 'fortaleza': [-3.73, -38.52], 'vitoria': [-20.32, -40.34]
+      'salvador': [-12.97, -38.5], 'recife': [-8.05, -34.88], 'fortaleza': [-3.73, -38.52], 'vitoria': [-20.32, -40.34],
+      'manaus': [-3.12, -60.02], 'belem': [-1.46, -48.5], 'porto velho': [-8.76, -63.9], 'palmas': [-10.18, -48.33],
+      'sao luis': [-2.53, -44.3], 'teresina': [-5.09, -42.8], 'natal': [-5.79, -35.21], 'joao pessoa': [-7.12, -34.86],
+      'maceio': [-9.67, -35.74], 'aracaju': [-10.91, -37.07], 'rio branco': [-9.97, -67.81], 'boa vista': [2.82, -60.67],
+      'macapa': [0.03, -51.07], 'imperatriz': [-5.52, -47.48], 'foz do iguacu': [-25.52, -54.58], 'dourados': [-22.22, -54.81]
     };
     this.timer = null;
     this.carregar();
@@ -81,7 +85,10 @@ class MapaOperacao {
         ponto.className = 'mapa-ponto';
         ponto.style.left = esquerda.toFixed(1) + '%';
         ponto.style.top = topo.toFixed(1) + '%';
-        ponto.style.animationDelay = (vistas.size * 0.35).toFixed(2) + 's';
+        // --entrada: cada ponto "acende" um depois do outro; --pulso: os anéis não pulsam todos juntos.
+        ponto.style.setProperty('--entrada', (vistas.size * 0.09).toFixed(2) + 's');
+        ponto.style.setProperty('--pulso', ((vistas.size * 0.7) % 2.8).toFixed(2) + 's');
+        ponto.title = alojamento.nome + ' · ' + String(alojamento.cidade).split('/')[0].trim();
         this.quadro.appendChild(ponto);
       });
       const cidades = Array.from(new Set(lista.map((a) => String(a.cidade).split('/')[0].trim())));

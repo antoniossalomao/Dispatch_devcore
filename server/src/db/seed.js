@@ -1,7 +1,8 @@
 // Carrega os dados de demonstração da Construtora Aguapeí (Marília/SP), usados na apresentação.
 // Tudo aqui é fictício: empresa, pessoas, documentos, placas e telefones.
 //
-// Cenário: a construtora tem 4 obras na região e um alojamento perto de cada uma.
+// Cenário: a construtora tem 4 obras na região de Marília e um alojamento perto de cada uma, mais 11 frentes
+// de expansão espalhadas pelo Brasil (cada uma com alojamento e equipe própria, só para povoar o mapa).
 //   - Residencial Vale do Aguapeí (Marília)      → República Centro (Marília)
 //   - Duplicação SP-294, lote 2 (Pompéia)          → Alojamento Pompéia
 //   - Centro de Distribuição Assis (Assis)        → Alojamento Assis
@@ -75,6 +76,46 @@ class CargaExemplos {
       ['Alojamento Assis', 'Assis', 'Vila Operária', 'Rua Floriano Peixoto, 1290', 4, [['Q1', 16, 'BBC'], ['Q2', 14, 'BB']]],
       ['Alojamento Ourinhos', 'Ourinhos', 'Jardim Europa', 'Rua Paris, 57', 5, [['Q1', 12, 'CCCC']]]
     ];
+
+    // Expansão pelo Brasil: [cidade, UF, bairro, rua]. Cada frente ganha uma obra, um alojamento (7 leitos, dentro
+    // da NR-24) e 4 colaboradores; o responsável é um dos encarregados/engenheiros da equipe de Marília.
+    const frentes = [
+      ['Manaus', 'AM', 'Distrito Industrial', 'Av. Torquato Tapajós, 1200'],
+      ['Belém', 'PA', 'Marco', 'Tv. Perebebuí, 640'],
+      ['Porto Velho', 'RO', 'Areal', 'Rua Dom Pedro II, 315'],
+      ['Palmas', 'TO', 'Plano Diretor Sul', 'Quadra 603 Sul, Alameda 12'],
+      ['Fortaleza', 'CE', 'Messejana', 'Av. Frei Cirilo, 2310'],
+      ['Recife', 'PE', 'Ipsep', 'Rua Padre Roma, 88'],
+      ['Salvador', 'BA', 'Pirajá', 'Estrada Velha do Aeroporto, 450'],
+      ['Cuiabá', 'MT', 'Coxipó', 'Av. Fernando Corrêa da Costa, 970'],
+      ['Goiânia', 'GO', 'Setor Campinas', 'Rua 24, 215'],
+      ['Belo Horizonte', 'MG', 'Barreiro', 'Rua Rio Pomba, 130'],
+      ['Porto Alegre', 'RS', 'Sarandi', 'Av. Assis Brasil, 3500']
+    ];
+    const nomes = ['Aldo', 'Bruno', 'Caio', 'Davi', 'Elias', 'Fabrício', 'Gabriel', 'Heitor', 'Igor', 'João', 'Kleber', 'Lucas'];
+    const sobrenomes = ['Almeida', 'Barbosa', 'Cardoso', 'Duarte', 'Esteves', 'Farias', 'Guedes', 'Holanda', 'Inácio', 'Jardim', 'Lacerda', 'Moura', 'Neves', 'Oliveira', 'Pacheco'];
+    const cargos = ['Pedreiro', 'Servente', 'Carpinteiro de Formas', 'Armador', 'Eletricista Predial', 'Encanador', 'Pintor', 'Soldador'];
+    const responsaveis = [2, 3, 4, 5];
+    this.chavesObra = ['vale', 'rodovia', 'assis', 'ourinhos'];
+    this.chavesExpansao = new Set();
+    let seq = 0;
+    frentes.forEach((f, i) => {
+      const chave = 'f' + (i + 1);
+      this.chavesObra.push(chave);
+      this.chavesExpansao.add(chave);
+      this.obras[chave] = 'Frente de obra · ' + f[0] + '/' + f[1];
+      this.alojamentos.push([
+        'Alojamento ' + f[0], f[0] + '/' + f[1], f[2], f[3], responsaveis[i % responsaveis.length],
+        [['Q1', 9, 'CCC'], ['Q2', 9, 'BB']]
+      ]);
+      for (let k = 0; k < 4; k++) {
+        const n = seq++;
+        this.equipe.push([
+          nomes[(n * 5 + 1) % nomes.length] + ' ' + sobrenomes[(n * 7 + 2) % sobrenomes.length],
+          'AG-' + (201 + n), cargos[(n * 3 + k) % cargos.length], chave, null, null
+        ]);
+      }
+    });
 
     // Frota: [placa, modelo, lugares, CNH exigida, km inicial, dias até licenciamento, dias até seguro]
     this.frota = [
@@ -254,7 +295,7 @@ class CargaExemplos {
   // Cada alojamento recebe primeiro quem trabalha na obra da mesma cidade.
   criarEstadias(pessoas, alojIds, leitos) {
     const obraDoAlojamento = {};
-    ['vale', 'rodovia', 'assis', 'ourinhos'].forEach((obra, i) => {
+    this.chavesObra.forEach((obra, i) => {
       obraDoAlojamento[alojIds[i]] = obra;
     });
     const inserir = db.prepare('INSERT INTO estadia (pessoa_id, leito_id, inicio, fim) VALUES (?, ?, ?, ?)');
@@ -265,7 +306,7 @@ class CargaExemplos {
       const daObra = pessoas.filter(
         (p) => p.obra === obraDoAlojamento[leito.aloj] && this.estaLivre('e' + p.id, ini, fim)
       );
-      if (daObra.length > 0) return daObra;
+      if (daObra.length > 0 || this.chavesExpansao.has(obraDoAlojamento[leito.aloj])) return daObra;
       return pessoas.filter((p) => p.obra !== 'sede' && this.estaLivre('e' + p.id, ini, fim));
     };
 

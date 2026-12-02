@@ -18,8 +18,8 @@ test('banco de apresentação sai completo e sem conflitos', () => {
     const db = new DatabaseSync(arquivo);
     const contar = (sql) => db.prepare(sql).all().length;
 
-    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM pessoa').get().n, 28);
-    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM alojamento').get().n, 4);
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM pessoa').get().n, 72);
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM alojamento').get().n, 15);
     assert.equal(db.prepare('SELECT COUNT(*) AS n FROM veiculo').get().n, 10);
     assert.ok(db.prepare('SELECT COUNT(*) AS n FROM uso_veiculo').get().n > 100);
     assert.ok(db.prepare('SELECT COUNT(*) AS n FROM estadia WHERE fim IS NULL').get().n > 0);
