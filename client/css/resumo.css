@@ -758,57 +758,14 @@
 .cartao-kpi-link:active { background-color: color-mix(in srgb, var(--claro-texto) 6%, transparent) !important; }
 
 
-/* ===== cards novos do Resumo (vindos do redesign): resumo da IA, tendência de ocupação e distribuição da frota ===== */
-/* card Resumo da IA na coluna lateral */
-.ia-cabecalho-titulo {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.ia-ponto-ativo {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background-color: #8bb79f;
-}
-
-.ia-ver-detalhes {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--claro-texto-fraco);
-  text-decoration: none;
-}
-
-.ia-ver-detalhes:hover {
-  text-decoration: underline;
-}
-
-.ia-card-corpo {
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.ia-card-texto {
-  font-size: 13px;
-  line-height: 1.55;
-  color: var(--claro-texto-fraco);
-}
-
-.ia-card-acoes {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
+/* ===== cards novos do Resumo (vindos do redesign): tendência de ocupação e distribuição da frota ===== */
 /* faixa inferior de gráficos operacionais */
 .grade-graficos {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr) 320px; /* mesmas colunas e espaçamento da grade de cima: bordas alinhadas */
+  gap: 24px;
   margin-top: 20px;
+  align-items: stretch;
 }
 
 .grafico-area {
@@ -878,17 +835,6 @@
   flex: 1;
 }
 
-.coluna-lateral .bloco-ia-resumo {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-
-.coluna-lateral .bloco-ia-resumo .ia-card-corpo {
-  flex: 1;
-  justify-content: space-between;
-}
-
 @media (max-width: 1140px) {
   .grade-graficos { grid-template-columns: 1fr; }
 }
@@ -935,3 +881,59 @@
 .frota-valor { font-weight: 500; font-variant-numeric: tabular-nums; text-align: right; }
 
 .frota-pct { color: var(--claro-texto-fraco); font-variant-numeric: tabular-nums; text-align: right; }
+
+/* alinhamento das grades: cartões de uma mesma linha com a mesma altura e conteúdo preenchendo o cartão */
+.grade-graficos > .bloco,
+.coluna-lateral > .bloco {
+  display: flex;
+  flex-direction: column;
+}
+
+.coluna-lateral {
+  min-width: 0;
+}
+
+.coluna-lateral > .bloco {
+  flex: 1;
+}
+
+.coluna-lateral > .bloco .bloco-rodape {
+  margin-top: auto; /* "Gerenciar alojamentos" sempre no pé do cartão */
+}
+
+.grade-graficos .grafico-area {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.grade-graficos .grafico-area > svg {
+  width: 100%;
+}
+
+.grade-graficos #grafico-frota {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  padding: 16px 20px 20px;
+}
+
+.grade-graficos .bloco-cabecalho .kpi-complemento {
+  white-space: nowrap;
+}
+
+/* "Movimentações recentes" não estica a linha: quem manda na altura é o cartão ao lado (coluna lateral);
+   se sobrar linha, a tabela rola dentro do cartão em vez de empurrar a grade. */
+@media (min-width: 1141px) {
+  .grade-operacional > .bloco:first-child {
+    height: 0;
+    min-height: 100%;
+  }
+
+  .grade-operacional > .bloco:first-child .tabela-area {
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
