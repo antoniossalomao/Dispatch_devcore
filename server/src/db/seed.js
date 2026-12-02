@@ -98,11 +98,13 @@ class CargaExemplos {
     const responsaveis = [2, 3, 4, 5];
     this.chavesObra = ['vale', 'rodovia', 'assis', 'ourinhos'];
     this.chavesExpansao = new Set();
+    this.frentesInfo = [];
     let seq = 0;
     frentes.forEach((f, i) => {
       const chave = 'f' + (i + 1);
       this.chavesObra.push(chave);
       this.chavesExpansao.add(chave);
+      this.frentesInfo.push({ chave: chave, cidade: f[0], uf: f[1] });
       this.obras[chave] = 'Frente de obra · ' + f[0] + '/' + f[1];
       this.alojamentos.push([
         'Alojamento ' + f[0], f[0] + '/' + f[1], f[2], f[3], responsaveis[i % responsaveis.length],
@@ -131,6 +133,73 @@ class CargaExemplos {
       ['JTK-2N57', 'Ford Cargo 2429 Basculante', 2, 'C', 156700, 130, 100]
     ];
 
+    // ----- operação "de alguns meses": mais gente, mais carros, mais histórico -----
+    // Um motorista (CNH B) por frente de obra e mais 8 colaboradores nas obras de Marília.
+    const motoristasFrente = [
+      ['Reinaldo Sampaio', 620], ['Edvaldo Pinheiro', 340], ['Osmar Teles', 910], ['Cleber Magalhães', 75],
+      ['Wagner Furtado', 450], ['Nilton Brandão', 20], ['Jurandir Cabral', 700], ['Hélio Menezes', 380],
+      ['Adilson Prates', 540], ['Marcos Vinícius Leal', 150], ['Evaristo Dornelles', 260]
+    ];
+    this.frentesInfo.forEach((f, i) => {
+      this.equipe.push([motoristasFrente[i][0], 'AG-' + (301 + i), 'Motorista', f.chave, 'B', motoristasFrente[i][1]]);
+    });
+    const baseExtra = [
+      ['Jonas Pereira', 'Servente', 'vale'], ['Bruna Salles', 'Técnica de Edificações', 'rodovia'],
+      ['Matheus Antunes', 'Pedreiro', 'assis'], ['Priscila Nunes', 'Auxiliar de Escritório', 'ourinhos'],
+      ['Otávio Brandão', 'Servente', 'rodovia'], ['Karina Lopes', 'Almoxarife', 'vale'],
+      ['Vitor Hugo Dantas', 'Eletricista de Força', 'assis'], ['Simone Aguiar', 'Auxiliar Administrativa', 'ourinhos']
+    ];
+    baseExtra.forEach((b, i) => this.equipe.push([b[0], 'AG-' + (321 + i), b[1], b[2], null, null]));
+
+    // Mais carros: 3 em Marília e 1 picape em cada frente. [placa, modelo, lugares, CNH, km, dias lic., dias seguro, obra, destinos]
+    this.frota.push(
+      ['RVK-3C58', 'Toyota Hilux CD', 5, 'B', 41200, 175, 130, null, null],
+      ['FTQ-7D20', 'Fiat Fiorino', 2, 'B', 52300, 85, 55, null, null],
+      ['GHX-1B46', 'Volkswagen Amarok', 5, 'B', 36800, 300, 240, null, null]
+    );
+    const picapes = ['Toyota Hilux CD', 'Fiat Strada Endurance', 'Volkswagen Amarok', 'Ford Ranger', 'Chevrolet S10', 'Mitsubishi L200'];
+    const placas = ['NAM-2E10', 'OPB-4F77', 'NRC-8A31', 'QTL-5H92', 'PMF-6C14', 'RBE-9G25', 'SAL-3J68', 'NTM-7K03', 'PGO-1M59', 'QBH-4N86', 'IRS-8P12'];
+    this.frentesInfo.forEach((f, i) => {
+      const modelo = picapes[i % picapes.length];
+      this.frota.push([
+        placas[i], modelo, modelo.indexOf('Strada') !== -1 ? 2 : 5, 'B', 8000 + ((i * 7919) % 42000), 40 + ((i * 53) % 300), 25 + ((i * 41) % 280), f.chave,
+        [
+          this.obras[f.chave], 'Almoxarifado · ' + f.cidade, 'Fornecedor de materiais · ' + f.cidade,
+          'Posto de combustível · ' + f.cidade, 'Concreteira · ' + f.cidade
+        ]
+      ]);
+    });
+
+    // Modelos de ocorrência: [tipo, descrição, solução]
+    this.modelosOcorrencia = [
+      ['manutencao', 'Chuveiro do banheiro sem aquecimento', 'Resistência trocada'],
+      ['manutencao', 'Vazamento na torneira da cozinha', 'Vedação trocada'],
+      ['manutencao', 'Ar-condicionado do Q1 não gela', 'Limpeza e recarga de gás'],
+      ['manutencao', 'Lâmpada queimada no corredor', 'Lâmpada de LED instalada'],
+      ['manutencao', 'Fechadura da porta principal emperrando', 'Fechadura substituída'],
+      ['manutencao', 'Geladeira da cozinha parou de gelar', 'Termostato trocado'],
+      ['manutencao', 'Infiltração no teto do Q2 depois da chuva', 'Telhado revisado e calha desentupida'],
+      ['manutencao', 'Descarga do banheiro vazando', 'Kit de reparo da caixa acoplada trocado'],
+      ['manutencao', 'Tomada do Q1 soltando faísca', 'Tomada e fiação trocadas pelo eletricista'],
+      ['manutencao', 'Ventilador de teto fazendo barulho', 'Rolamento lubrificado e hélice recolocada'],
+      ['manutencao', 'Falta de água pela manhã', 'Boia da caixa d’água regulada'],
+      ['reclamacao', 'Barulho depois das 22h no Q2', 'Conversa com os envolvidos e reforço das regras da casa'],
+      ['reclamacao', 'Banheiro sem limpeza no fim de semana', 'Escala de limpeza refeita'],
+      ['reclamacao', 'Falta de colchão novo em uma cama', 'Colchão substituído'],
+      ['reclamacao', 'Cozinha com pouco espaço para guardar marmita', 'Prateleira extra instalada'],
+      ['conflito', 'Discussão por causa do uso da máquina de lavar', 'Escala de uso combinada com o encarregado'],
+      ['conflito', 'Desentendimento por troca de turno no banheiro', 'Horários redistribuídos'],
+      ['regra', 'Entrada de visitante após as 22h sem aviso', 'Advertência verbal e registro'],
+      ['regra', 'Bebida alcoólica encontrada no quarto', 'Advertência formal e comunicado ao encarregado'],
+      ['regra', 'Cigarro dentro do quarto', 'Orientação e sinalização de área para fumantes'],
+      ['outro', 'Pedido de mais um armário no Q2', 'Armário de aço instalado'],
+      ['outro', 'Solicitação de ponto de carregador extra', 'Régua de tomadas instalada'],
+      ['outro', 'Pedido de filtro de água novo', 'Filtro instalado']
+    ];
+
+    this.eventos = []; // histórico de auditoria montado durante a carga e gravado em ordem cronológica
+    this.atores = [];
+
     this.destinos = [
       this.obras.vale,
       this.obras.rodovia,
@@ -149,6 +218,17 @@ class CargaExemplos {
       ['Rodrigo Albuquerque', 'rodrigo.albuquerque@construtora-aguapei.com.br', '14997302815', 'operador'],
       ['Helena Castro', 'helena.castro@construtora-aguapei.com.br', '14996127790', 'admin']
     ];
+
+    // Usuários extras do sistema (operadores por região) além dos três da apresentação.
+    this.usuarios.push(
+      ['Tatiane Rocha', 'tatiane.rocha@construtora-aguapei.com.br', '11998761234', 'operador'],
+      ['Gilberto Moura', 'gilberto.moura@construtora-aguapei.com.br', '92991234567', 'operador'],
+      ['Cíntia Vasconcelos', 'cintia.vasconcelos@construtora-aguapei.com.br', '85997650021', 'operador'],
+      ['Felipe Andrade', 'felipe.andrade@construtora-aguapei.com.br', '71996543210', 'operador'],
+      ['Larissa Quintela', 'larissa.quintela@construtora-aguapei.com.br', '51999124578', 'operador'],
+      ['Mauro Seixas', 'mauro.seixas@construtora-aguapei.com.br', '31998873344', 'admin']
+    );
+
   }
 
   /* ===== sorteio com semente fixa (sempre os mesmos dados) ===== */
@@ -208,6 +288,39 @@ class CargaExemplos {
     this.ocupacao[chave].push([ini, fim]);
   }
 
+  // Anota um fato para o histórico de auditoria; tudo é gravado em ordem de data no fim da carga.
+  evento(ms, acao, tabela, registroId, resumo, antes, depois) {
+    this.eventos.push({
+      ms: ms,
+      acao: acao,
+      tabela: tabela,
+      registroId: registroId,
+      resumo: resumo,
+      antes: antes || null,
+      depois: depois || null,
+      ator: this.escolherDaLista(this.atores)
+    });
+  }
+
+  gravarHistorico() {
+    this.eventos
+      .filter((e) => e.ms <= this.agora)
+      .sort((a, b) => a.ms - b.ms)
+      .forEach((e) => {
+        auditoria.registrarLog({
+          usuarioId: e.ator.id,
+          acao: e.acao,
+          tabela: e.tabela,
+          registroId: e.registroId,
+          resumo: e.resumo,
+          antes: e.antes,
+          depois: e.depois,
+          quando: this.formatarDataHora(e.ms)
+        });
+      });
+    return this.eventos.length;
+  }
+
   cnhServePara(cnh, exigida) {
     const categorias = cnh.replace(/[^A-E]/g, '');
     if (exigida === 'B') return /[BCDE]/.test(categorias);
@@ -246,8 +359,12 @@ class CargaExemplos {
         item[4],
         item[5] === null ? null : this.dataEmDias(item[5])
       );
+      const id = Number(resultado.lastInsertRowid);
+      this.evento(this.inicio - 2 * this.msDia + indice * 90000, 'criou', 'pessoa', id, 'Cadastrou o colaborador ' + item[0], null, {
+        nome: item[0], matricula: item[1], cargo: item[2], obra: this.obras[item[3]]
+      });
       return {
-        id: Number(resultado.lastInsertRowid),
+        id: id,
         nome: item[0],
         obra: item[3],
         cnh: item[4],
@@ -270,6 +387,9 @@ class CargaExemplos {
         inserirAloj.run(aloj[0], pessoas[aloj[4]].id, aloj[1], aloj[3], aloj[2]).lastInsertRowid
       );
       ids.push(alojId);
+      this.evento(this.inicio - 2 * this.msDia + ids.length * 120000, 'criou', 'alojamento', alojId, 'Cadastrou o alojamento ' + aloj[0] + ' (' + aloj[1] + ')', null, {
+        nome: aloj[0], cidade: aloj[1]
+      });
 
       aloj[5].forEach((quarto) => {
         const quartoId = Number(inserirQuarto.run(alojId, quarto[0], quarto[1]).lastInsertRowid);
@@ -277,7 +397,7 @@ class CargaExemplos {
         const criarLeito = (tipo) => {
           const codigo = quarto[0] + '-' + this.doisDigitos(numero++);
           const leitoId = Number(inserirLeito.run(quartoId, codigo, tipo).lastInsertRowid);
-          leitos.push({ id: leitoId, aloj: alojId });
+          leitos.push({ id: leitoId, aloj: alojId, codigo: codigo, alojNome: aloj[0] });
         };
         quarto[2].split('').forEach((letra) => {
           if (letra === 'C') {
@@ -320,7 +440,12 @@ class CargaExemplos {
         if (candidatos.length === 0) break;
         const escolhido = this.escolherDaLista(candidatos);
         this.marcarOcupado('e' + escolhido.id, tempo, fim);
-        inserir.run(escolhido.id, leito.id, this.formatarDataHora(tempo), this.formatarDataHora(fim));
+        const estadiaId = Number(
+          inserir.run(escolhido.id, leito.id, this.formatarDataHora(tempo), this.formatarDataHora(fim)).lastInsertRowid
+        );
+        const onde = escolhido.nome + ' no leito ' + leito.codigo + ' (' + leito.alojNome + ')';
+        this.evento(tempo, 'criou', 'estadia', estadiaId, 'Alojou ' + onde, null, { inicio: this.formatarDataHora(tempo) });
+        this.evento(fim, 'alterou', 'estadia', estadiaId, 'Registrou a saída de ' + onde, { fim: null }, { fim: this.formatarDataHora(fim) });
         ultimoFim[leito.id] = fim;
         ultimaSaidaDaPessoa[escolhido.id] = Math.max(ultimaSaidaDaPessoa[escolhido.id] || 0, fim);
         tempo = fim + this.entre(0, 10) * this.msDia;
@@ -341,7 +466,10 @@ class CargaExemplos {
       const ini = Math.min(podeEntrar + this.entre(1, 5) * this.msDia, this.agora - 2 * this.msDia);
       if (ini <= podeEntrar || !this.estaLivre('e' + escolhido.id, ini, this.futuro)) return;
       this.marcarOcupado('e' + escolhido.id, ini, this.futuro);
-      inserir.run(escolhido.id, leito.id, this.formatarDataHora(ini), null);
+      const estadiaId = Number(inserir.run(escolhido.id, leito.id, this.formatarDataHora(ini), null).lastInsertRowid);
+      this.evento(ini, 'criou', 'estadia', estadiaId, 'Alojou ' + escolhido.nome + ' no leito ' + leito.codigo + ' (' + leito.alojNome + ')', null, {
+        inicio: this.formatarDataHora(ini)
+      });
       ocupadosAgora++;
     });
     return ocupadosAgora;
@@ -363,18 +491,58 @@ class CargaExemplos {
       [1, null, 'manutencao', 'Janela do Q1 não fecha direito', 9, null, null],
       [2, null, 'manutencao', 'Fiação exposta perto do tanque', 2, null, null]
     ];
+    const registrar = (alojIdx, pessoaId, tipo, descricao, abertaMs, resolvidaMs, solucao) => {
+      const id = Number(
+        inserir.run(
+          alojIds[alojIdx],
+          pessoaId,
+          tipo,
+          descricao,
+          this.formatarDataHora(abertaMs),
+          resolvidaMs === null ? null : this.formatarDataHora(resolvidaMs),
+          solucao
+        ).lastInsertRowid
+      );
+      this.evento(abertaMs, 'criou', 'ocorrencia', id, 'Abriu ocorrência: ' + descricao, null, { tipo: tipo });
+      if (resolvidaMs !== null) {
+        this.evento(resolvidaMs, 'alterou', 'ocorrencia', id, 'Resolveu ocorrência: ' + descricao, { resolvida_em: null }, { solucao: solucao });
+      }
+    };
     lista.forEach((o) => {
-      inserir.run(
-        alojIds[o[0]],
+      registrar(
+        o[0],
         o[1] === null ? null : pessoas[o[1]].id,
         o[2],
         o[3],
-        this.diasAtras(o[4]),
-        o[5] === null ? null : this.diasAtras(o[5]),
+        this.agora - o[4] * this.msDia,
+        o[5] === null ? null : this.agora - o[5] * this.msDia,
         o[6]
       );
     });
-    return lista.length;
+
+    // Seis meses de rotina nos alojamentos: dezenas de ocorrências já resolvidas e algumas ainda abertas.
+    let total = lista.length;
+    const sortear = (aberta) => {
+      const i = this.entre(0, alojIds.length - 1);
+      const modelo = this.escolherDaLista(this.modelosOcorrencia);
+      const envolvidos = pessoas.filter((p) => p.obra === this.chavesObra[i]);
+      const pessoa = modelo[0] !== 'manutencao' && envolvidos.length > 0 ? this.escolherDaLista(envolvidos) : null;
+      return { i: i, modelo: modelo, pessoaId: pessoa ? pessoa.id : null };
+    };
+    for (let n = 0; n < 90; n++) {
+      const o = sortear(false);
+      const dias = this.entre(8, 175) + this.sortearNumero();
+      const duracao = 0.2 + this.sortearNumero() * (o.modelo[0] === 'manutencao' ? 8 : 3);
+      registrar(o.i, o.pessoaId, o.modelo[0], o.modelo[1], this.agora - dias * this.msDia, this.agora - (dias - duracao) * this.msDia, o.modelo[2]);
+      total++;
+    }
+    // abertas agora: cinco recentes e duas paradas há semanas (para o alerta de ocorrência antiga)
+    [2, 4, 6, 9, 13, 24, 37].forEach((dias) => {
+      const o = sortear(true);
+      registrar(o.i, o.pessoaId, o.modelo[0], o.modelo[1], this.agora - (dias + this.sortearNumero()) * this.msDia, null, null);
+      total++;
+    });
+    return total;
   }
 
   criarFrota() {
@@ -385,7 +553,13 @@ class CargaExemplos {
       const id = Number(
         inserir.run(v[0], v[1], v[2], v[3], v[4], this.dataEmDias(v[5]), this.dataEmDias(v[6])).lastInsertRowid
       );
-      return { id: id, modelo: v[1], lugares: v[2], cat: v[3], km: v[4] };
+      this.evento(this.inicio - 2 * this.msDia + 600000, 'criou', 'veiculo', id, 'Cadastrou o veículo ' + v[1] + ' ' + v[0], null, {
+        placa: v[0], modelo: v[1]
+      });
+      return {
+        id: id, placa: v[0], modelo: v[1], lugares: v[2], cat: v[3], km: v[4], kmInicial: v[4],
+        obra: v[7] || null, destinos: v[8] || null
+      };
     });
   }
 
@@ -401,16 +575,24 @@ class CargaExemplos {
       let tempo = this.inicio + this.entre(0, 5) * this.msDia;
       let km = veiculo.km;
       let viagensDoVeiculo = 0;
+      // cada frente usa o próprio carro e a própria equipe; os carros de Marília só circulam pela equipe de Marília
+      const doGrupo = (p) => (veiculo.obra ? p.obra === veiculo.obra : !this.chavesExpansao.has(p.obra));
 
       while (tempo < this.agora - 2 * this.msDia) {
         const fim = tempo + this.entre(2, 30) * this.msHora;
         if (fim > this.agora - this.msDia) break;
 
+        // carro na oficina não sai: pula para depois da manutenção
+        if (!this.estaLivre('m' + veiculo.id, tempo, fim)) {
+          tempo = fim + this.msDia;
+          continue;
+        }
+
         // só dirige quem tem a categoria certa e estava com a CNH válida na data
         const aptos = motoristas.filter((p) => {
           const cnhValidaNaData =
             p.validade === null || this.formatarDataHora(fim).slice(0, 10) <= this.dataEmDias(p.validade);
-          return this.cnhServePara(p.cnh, veiculo.cat) && cnhValidaNaData && this.estaLivre('v' + p.id, tempo, fim);
+          return doGrupo(p) && this.cnhServePara(p.cnh, veiculo.cat) && cnhValidaNaData && this.estaLivre('v' + p.id, tempo, fim);
         });
         if (aptos.length === 0) {
           tempo = fim + this.msDia;
@@ -423,11 +605,12 @@ class CargaExemplos {
         const kmVolta = kmSaida + this.entre(20, 380);
         this.marcarOcupado('v' + motorista.id, tempo, fim);
 
+        const destino = this.escolherDaLista(veiculo.destinos || this.destinos);
         const usoId = Number(
           inserirUso.run(
             veiculo.id,
             motorista.id,
-            this.escolherDaLista(this.destinos),
+            destino,
             this.formatarDataHora(tempo),
             this.formatarDataHora(fim),
             kmSaida,
@@ -435,11 +618,19 @@ class CargaExemplos {
           ).lastInsertRowid
         );
 
+        const carro = veiculo.modelo + ' ' + veiculo.placa;
+        this.evento(tempo, 'criou', 'uso_veiculo', usoId, 'Registrou a saída de ' + carro + ' com ' + motorista.nome + ' para ' + destino, null, {
+          km_saida: kmSaida
+        });
+        this.evento(fim, 'alterou', 'uso_veiculo', usoId, 'Registrou o retorno de ' + carro + ' (' + (kmVolta - kmSaida) + ' km rodados)', { retorno: null }, {
+          km_retorno: kmVolta
+        });
+
         const quantosPassageiros = Math.min(veiculo.lugares - 1, this.entre(0, veiculo.lugares > 5 ? 8 : 3));
         const jaNoCarro = {};
         for (let i = 0; i < quantosPassageiros; i++) {
           const livres = pessoas.filter(
-            (p) => p.id !== motorista.id && !jaNoCarro[p.id] && this.estaLivre('v' + p.id, tempo, fim)
+            (p) => doGrupo(p) && p.id !== motorista.id && !jaNoCarro[p.id] && this.estaLivre('v' + p.id, tempo, fim)
           );
           if (livres.length === 0) break;
           const passageiro = this.escolherDaLista(livres);
@@ -476,34 +667,136 @@ class CargaExemplos {
     saidaAgora(veiculos[0], 3, 0, this.obras.vale, [25]);
     saidaAgora(veiculos[3], 5, 3, this.obras.rodovia, [9, 22]);
     saidaAgora(veiculos[6], 20, 6, this.obras.rodovia, [20, 26]);
+    // e quatro carros das frentes que estão na rua agora, com o motorista da própria frente
+    [[13, 2], [16, 4], [20, 1], [22, 6]].forEach(([vi, horas]) => {
+      const v = veiculos[vi];
+      const idxMot = pessoas.findIndex((p) => p.obra === v.obra && p.cnh);
+      const idxPass = pessoas.findIndex((p) => p.obra === v.obra && !p.cnh);
+      saidaAgora(v, horas, idxMot, v.destinos[1 + (vi % 3)], idxPass >= 0 ? [idxPass] : []);
+    });
     return total;
   }
 
-  criarManutencoes(veiculos) {
-    const inserir = db.prepare(
-      'INSERT INTO manutencao (veiculo_id, tipo, descricao, inicio, fim, km) VALUES (?, ?, ?, ?, ?, ?)'
-    );
+  // Planeja as manutenções ANTES das viagens, para o carro não aparecer rodando enquanto está na oficina.
+  planejarManutencoes(veiculos) {
+    const dia = this.msDia;
+    this.planoManutencao = [];
+    const adicionar = (v, tipo, descricao, iniMs, fimMs) => {
+      this.planoManutencao.push({ veiculo: v, tipo: tipo, descricao: descricao, ini: iniMs, fim: fimMs });
+      this.marcarOcupado('m' + v.id, iniMs, fimMs === null ? this.futuro : fimMs);
+    };
+
     // [veículo, tipo, descrição, começou há (dias), terminou há (dias ou null = ainda na oficina)]
-    const lista = [
+    [
       [0, 'preventiva', 'Revisão dos 60 mil km', 140, 139],
       [1, 'corretiva', 'Troca de pastilhas e discos de freio', 100, 98],
       [6, 'preventiva', 'Troca de óleo, filtros e correia', 75, 74],
       [8, 'corretiva', 'Reparo no sistema de embreagem', 52, 47],
       [9, 'preventiva', 'Revisão do basculante e lubrificação', 30, 29],
       [5, 'corretiva', 'Alternador com defeito', 25, 22],
-      [7, 'corretiva', 'Troca do kit de suspensão dianteira', 8, null]
-    ];
-    lista.forEach((m) => {
-      inserir.run(
-        veiculos[m[0]].id,
-        m[1],
-        m[2],
-        this.diasAtras(m[3]),
-        m[4] === null ? null : this.diasAtras(m[4]),
-        veiculos[m[0]].km
-      );
+      [7, 'corretiva', 'Troca do kit de suspensão dianteira', 8, null],
+      [12, 'corretiva', 'Troca do conjunto de embreagem e volante', 5, null],
+      [19, 'corretiva', 'Reparo na caixa de direção', 11, null]
+    ].forEach((m) => {
+      adicionar(veiculos[m[0]], m[1], m[2], this.agora - m[3] * dia, m[4] === null ? null : this.agora - m[4] * dia);
     });
-    return lista.length;
+
+    const preventivas = [
+      'Revisão programada', 'Troca de óleo e filtros', 'Alinhamento e balanceamento', 'Troca de pneus', 'Revisão do sistema de freios'
+    ];
+    const corretivas = [
+      'Troca de pastilhas de freio', 'Reparo no ar-condicionado', 'Substituição da bateria', 'Reparo elétrico no painel',
+      'Troca de amortecedores', 'Vazamento no radiador', 'Troca da correia dentada', 'Reparo no sistema de arrefecimento'
+    ];
+    veiculos.forEach((v) => {
+      const quantas = this.entre(2, 4);
+      for (let k = 0; k < quantas; k++) {
+        for (let tentativa = 0; tentativa < 12; tentativa++) {
+          const preventiva = this.sortearNumero() < 0.55;
+          const iniMs = this.agora - this.entre(12, 170) * dia - this.entre(0, 8) * this.msHora;
+          const fimMs = iniMs + (preventiva ? this.entre(1, 2) : this.entre(2, 6)) * dia;
+          if (fimMs > this.agora - 3 * dia || !this.estaLivre('m' + v.id, iniMs - dia, fimMs + dia)) continue;
+          adicionar(v, preventiva ? 'preventiva' : 'corretiva', this.escolherDaLista(preventiva ? preventivas : corretivas), iniMs, fimMs);
+          break;
+        }
+      }
+    });
+  }
+
+  criarManutencoes(veiculos) {
+    const inserir = db.prepare(
+      'INSERT INTO manutencao (veiculo_id, tipo, descricao, inicio, fim, km) VALUES (?, ?, ?, ?, ?, ?)'
+    );
+    this.planoManutencao
+      .sort((a, b) => a.ini - b.ini)
+      .forEach((m) => {
+        const v = m.veiculo;
+        // km aproximado na data: proporcional ao que o carro rodou nos 6 meses de histórico
+        const fracao = Math.max(0, Math.min(1, (m.ini - this.inicio) / (this.agora - this.inicio)));
+        const km = Math.round(v.kmInicial + (v.km - v.kmInicial) * fracao);
+        const id = Number(
+          inserir.run(v.id, m.tipo, m.descricao, this.formatarDataHora(m.ini), m.fim === null ? null : this.formatarDataHora(m.fim), km)
+            .lastInsertRowid
+        );
+        this.evento(m.ini, 'criou', 'manutencao', id, 'Registrou a entrada de ' + v.modelo + ' ' + v.placa + ' na oficina: ' + m.descricao, null, {
+          tipo: m.tipo
+        });
+        if (m.fim !== null) {
+          this.evento(m.fim, 'alterou', 'manutencao', id, 'Registrou a saída de ' + v.modelo + ' ' + v.placa + ' da oficina', { fim: null }, {
+            fim: this.formatarDataHora(m.fim)
+          });
+        }
+      });
+    return this.planoManutencao.length;
+  }
+
+  // Avisos do sino que já foram lidos ao longo dos meses (os de hoje são gerados pelo próprio sistema).
+  criarNotificacoes(pessoas, veiculos, alojamentos) {
+    const inserir = db.prepare(
+      'INSERT INTO notificacao (tipo, severidade, mensagem, tabela, registro_id, criada_em, lida, enviada_telegram) VALUES (?, ?, ?, ?, ?, ?, 1, ?)'
+    );
+    const motoristas = pessoas.filter((p) => p.cnh);
+    const modelos = [
+      () => {
+        const p = this.escolherDaLista(motoristas);
+        return ['cnh_vencendo', 'atencao', 'A CNH de ' + p.nome + ' vence em ' + this.entre(5, 30) + ' dias.', 'pessoa', p.id];
+      },
+      () => {
+        const v = this.escolherDaLista(veiculos);
+        return ['km_sem_registro', 'critico', v.modelo + ' ' + v.placa + ' rodou ' + this.entre(20, 90) + ' km sem registro de uso.', 'veiculo', v.id];
+      },
+      () => {
+        const v = this.escolherDaLista(veiculos);
+        return ['nao_voltou', 'critico', v.modelo + ' ' + v.placa + ' não voltou no prazo (saiu há ' + this.entre(14, 40) + ' h).', 'veiculo', v.id];
+      },
+      () => {
+        const i = this.entre(0, alojamentos.ids.length - 1);
+        return ['alojamento_lotado', 'atencao', this.alojamentos[i][0] + ' está sem vagas.', 'alojamento', alojamentos.ids[i]];
+      },
+      () => {
+        const i = this.entre(0, alojamentos.ids.length - 1);
+        return ['ocorrencia_antiga', 'atencao', 'Há ocorrência aberta há ' + this.entre(8, 20) + ' dias em ' + this.alojamentos[i][0] + '.', 'alojamento', alojamentos.ids[i]];
+      },
+      () => {
+        const v = this.escolherDaLista(veiculos);
+        return ['oficina_longa', 'atencao', v.modelo + ' ' + v.placa + ' está na oficina há ' + this.entre(7, 15) + ' dias.', 'veiculo', v.id];
+      },
+      () => {
+        const v = this.escolherDaLista(veiculos);
+        return ['licenciamento_vencendo', 'atencao', 'O licenciamento de ' + v.modelo + ' ' + v.placa + ' vence em ' + this.entre(5, 30) + ' dias.', 'veiculo', v.id];
+      },
+      () => {
+        const v = this.escolherDaLista(veiculos);
+        return ['seguro_vencendo', 'atencao', 'O seguro de ' + v.modelo + ' ' + v.placa + ' vence em ' + this.entre(5, 30) + ' dias.', 'veiculo', v.id];
+      }
+    ];
+    const total = 48;
+    for (let n = 0; n < total; n++) {
+      const [tipo, severidade, mensagem, tabela, registroId] = modelos[n % modelos.length]();
+      const quando = this.agora - (this.entre(2, 175) + this.sortearNumero()) * this.msDia;
+      inserir.run(tipo, severidade, mensagem, tabela, registroId, this.formatarDataHora(quando), severidade === 'critico' ? 1 : 0);
+    }
+    return total;
   }
 
   criarUsuarios() {
@@ -516,7 +809,8 @@ class CargaExemplos {
       const login = u[1].split('@')[0];
       const jaExiste = db.prepare('SELECT 1 FROM usuario WHERE login = ? OR email = ?').get(login, u[1]);
       if (jaExiste) return;
-      inserir.run(u[0], login, senhaHash, u[3], u[1], this.gerarCpf(318475620 + i * 1371), u[2]);
+      const id = Number(inserir.run(u[0], login, senhaHash, u[3], u[1], this.gerarCpf(318475620 + i * 1371), u[2]).lastInsertRowid);
+      this.atores.push({ id: id });
       criados++;
     });
     // O admin do criar-banco também ganha e-mail, para entrar pelo e-mail na apresentação.
@@ -541,14 +835,18 @@ class CargaExemplos {
     // Transação: se algo falhar no meio, nada fica gravado pela metade.
     db.exec('BEGIN');
     try {
+      this.atores = [{ id: admin.id }];
+      const usuarios = this.criarUsuarios();
       const pessoas = this.criarEquipe();
       const alojamentos = this.criarAlojamentos(pessoas);
       const alojadosAgora = this.criarEstadias(pessoas, alojamentos.ids, alojamentos.leitos);
       const ocorrencias = this.criarOcorrencias(pessoas, alojamentos.ids);
       const veiculos = this.criarFrota();
+      this.planejarManutencoes(veiculos);
       const viagens = this.criarViagens(pessoas, veiculos);
       const manutencoes = this.criarManutencoes(veiculos);
-      const usuarios = this.criarUsuarios();
+      const notificacoes = this.criarNotificacoes(pessoas, veiculos, alojamentos);
+      const eventos = this.gravarHistorico();
 
       const resumo = {
         colaboradores: pessoas.length,
@@ -559,23 +857,10 @@ class CargaExemplos {
         veiculos: veiculos.length,
         viagens: viagens,
         manutencoes: manutencoes,
-        usuarios: usuarios
+        usuarios: usuarios,
+        notificacoes: notificacoes,
+        eventos: eventos
       };
-
-      auditoria.registrarLog({
-        usuarioId: admin.id,
-        acao: 'criou',
-        tabela: 'pessoa',
-        registroId: pessoas[0].id,
-        resumo:
-          'Carregou os dados de demonstração da Construtora Aguapeí: ' +
-          resumo.colaboradores +
-          ' colaboradores, ' +
-          resumo.alojamentos +
-          ' alojamentos, ' +
-          resumo.veiculos +
-          ' veículos e 6 meses de histórico'
-      });
 
       db.exec('COMMIT');
       return resumo;
@@ -595,7 +880,7 @@ class CargaExemplos {
           ' leitos (' + r.alojadosAgora + ' ocupados agora), ' + r.ocorrencias + ' ocorrências'
       );
       console.log('- ' + r.veiculos + ' veículos, ' + r.viagens + ' viagens, ' + r.manutencoes + ' manutenções');
-      console.log('- ' + r.usuarios + ' usuários extras (senha Aguapei@2026)');
+      console.log('- ' + r.usuarios + ' usuários extras (senha Aguapei@2026), ' + r.notificacoes + ' avisos antigos e ' + r.eventos + ' registros de auditoria');
     } catch (erro) {
       console.log('Não foi possível carregar os dados: ' + erro.message);
       process.exit(1);

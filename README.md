@@ -59,7 +59,7 @@ Precisa do **Node.js 22.13+** (ou 24+).
 cd server
 npm install
 npm run criar-banco
-npm run seed   # opcional: dados da Construtora Aguapeí (72 colaboradores, 15 alojamentos espalhados pelo Brasil, 10 veículos e 6 meses de histórico)
+npm run seed   # opcional: dados da Construtora Aguapeí (91 colaboradores, 15 alojamentos espalhados pelo Brasil, 24 veículos e 6 meses de histórico: ~1.400 viagens, ~80 manutenções, ~100 ocorrências e ~3.800 registros de auditoria)
 # ou, para gerar um banco novo só para a apresentação:
 # npm run banco:apresentacao   (cria server/data/apresentacao.db já populado)
 npm start

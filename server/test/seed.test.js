@@ -18,10 +18,17 @@ test('banco de apresentação sai completo e sem conflitos', () => {
     const db = new DatabaseSync(arquivo);
     const contar = (sql) => db.prepare(sql).all().length;
 
-    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM pessoa').get().n, 72);
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM pessoa').get().n, 91);
     assert.equal(db.prepare('SELECT COUNT(*) AS n FROM alojamento').get().n, 15);
-    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM veiculo').get().n, 10);
-    assert.ok(db.prepare('SELECT COUNT(*) AS n FROM uso_veiculo').get().n > 100);
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM veiculo').get().n, 24);
+    assert.ok(db.prepare('SELECT COUNT(*) AS n FROM uso_veiculo').get().n > 1000);
+    // operação de alguns meses: bastante coisa registrada em cada área
+    assert.ok(db.prepare('SELECT COUNT(*) AS n FROM manutencao').get().n > 60);
+    assert.ok(db.prepare('SELECT COUNT(*) AS n FROM ocorrencia').get().n > 80);
+    assert.ok(db.prepare('SELECT COUNT(*) AS n FROM estadia').get().n > 250);
+    assert.ok(db.prepare('SELECT COUNT(*) AS n FROM notificacao').get().n > 30);
+    assert.ok(db.prepare('SELECT COUNT(*) AS n FROM usuario').get().n >= 9);
+    assert.ok(db.prepare('SELECT COUNT(*) AS n FROM log_auditoria').get().n > 3000);
     assert.ok(db.prepare('SELECT COUNT(*) AS n FROM estadia WHERE fim IS NULL').get().n > 0);
 
     // NR-24: até 8 leitos por quarto e área mínima por cama (3 m²) e beliche (4,5 m²)
@@ -47,6 +54,13 @@ test('banco de apresentação sai completo e sem conflitos', () => {
     assert.equal(sobreposto('estadia', 'leito_id', 'inicio', 'fim'), 0);
     assert.equal(sobreposto('uso_veiculo', 'motorista_id', 'saida', 'retorno'), 0);
     assert.equal(sobreposto('uso_veiculo', 'veiculo_id', 'saida', 'retorno'), 0);
+    // carro na oficina não aparece rodando
+    assert.equal(
+      contar(
+        "SELECT u.id FROM uso_veiculo u JOIN manutencao m ON m.veiculo_id = u.veiculo_id AND u.saida < COALESCE(m.fim, '9999') AND m.inicio < COALESCE(u.retorno, '9999')"
+      ),
+      0
+    );
     assert.equal(
       contar('SELECT u.id FROM uso_veiculo u JOIN pessoa p ON p.id = u.motorista_id WHERE p.cnh_categorias IS NULL'),
       0
@@ -57,6 +71,14 @@ test('banco de apresentação sai completo e sem conflitos', () => {
     assert.equal(helena.perfil, 'admin');
     assert.match(helena.documento, /^\d{11}$/);
     db.close();
+
+    // o histórico de auditoria retroativo continua com a cadeia de hashes íntegra
+    const resultado = execFileSync(
+      process.execPath,
+      ['-e', "console.log(JSON.stringify(require('./src/services/Auditoria').verificarIntegridadeLog()))"],
+      { cwd: path.join(__dirname, '..'), env: Object.assign({}, process.env, { DB_CAMINHO: arquivo }), stdio: ['ignore', 'pipe', 'ignore'] }
+    );
+    assert.equal(JSON.parse(resultado.toString().trim().split('\n').pop()).integro, true);
   } finally {
     fs.rmSync(pasta, { recursive: true, force: true });
   }
