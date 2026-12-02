@@ -242,12 +242,12 @@
 }
 
 /* Com filtros no topo, o gatilho fica compacto e continua disponível. */
-.topo-direita.periodo-filtro .botao-paleta,
-.topo-direita:has(.busca-caixa) .botao-paleta {
+.barra-ferramentas.periodo-filtro .botao-paleta,
+.barra-ferramentas:has(.busca-caixa) .botao-paleta {
   padding-inline: 8px;
 }
-.topo-direita.periodo-filtro .botao-paleta kbd,
-.topo-direita:has(.busca-caixa) .botao-paleta kbd { display: none; }
+.barra-ferramentas.periodo-filtro .botao-paleta kbd,
+.barra-ferramentas:has(.busca-caixa) .botao-paleta kbd { display: none; }
 
 /* O conteúdo recebe foco por programa a cada troca de tela (para leitor de tela e teclado começarem
    por ele). Sem isto, o navegador desenha um contorno em volta da área toda. */
@@ -333,4 +333,18 @@
 .recurso-falha p { color: var(--claro-texto-fraco); }
 @media (max-width: 780px) {
   .bloco-rodape a { display: inline-flex; align-items: center; min-height: 44px; }
+}
+
+/* Barra de ferramentas no corpo da página: busca e ações da tela, abaixo do topo fixo. */
+.barra-ferramentas {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px 32px 0;
+}
+@media (max-width: 780px) {
+  .barra-ferramentas { padding: 12px 16px 0; }
+  .barra-ferramentas > .busca-caixa { flex: 1; min-width: 0; width: auto; height: 44px; }
 }
