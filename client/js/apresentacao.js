@@ -686,9 +686,7 @@ class TelaApresentacao {
     // na abertura, o texto sobe e some enquanto o fundo desce mais devagar
     const quantoSaiuDoHero = Math.min(1, y / window.innerHeight);
     if (quantoSaiuDoHero < 1) {
-      this.fundoHero.style.transform = 'translateY(' + (y * 0.22).toFixed(1) + 'px)';
-      this.textoHero.style.opacity = (1 - Math.min(1, quantoSaiuDoHero * 1.6)).toFixed(3);
-      this.textoHero.style.transform = 'translateY(' + (-y * 0.18).toFixed(1) + 'px)';
+      this.fundoHero.style.transform = 'translateY(' + (y * 0.12).toFixed(1) + 'px)';
       this.setaHero.style.opacity = (1 - Math.min(1, quantoSaiuDoHero * 3)).toFixed(3);
     }
     this.aplicarParallax();
