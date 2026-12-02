@@ -281,7 +281,7 @@ class Notificacoes {
       });
 
     // 8. Integridade do histórico de auditoria
-    const integridade = auditoria.verificarIntegridadeLog();
+    const integridade = auditoria.verificarIntegridadeLogEmCache();
     if (!integridade.integro) {
       this.criar(
         novos,

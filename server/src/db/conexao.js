@@ -29,6 +29,14 @@ class ConexaoBanco {
     // Se dois pedidos tentarem gravar ao mesmo tempo, espera até 5 segundos antes de dar erro de ocupado.
     db.exec('PRAGMA busy_timeout = 5000');
 
+    // Desempenho (principalmente no Azure, onde o arquivo fica em disco de rede):
+    // - cache_size negativo = KB: 32 MB de cache guardam o banco inteiro na memória e evitam reler o disco;
+    // - synchronous NORMAL: menos esperas de gravação no disco (o risco só existe em queda de energia no meio de uma gravação);
+    // - temp_store em memória: ordenações e índices temporários não vão para o disco.
+    db.exec('PRAGMA cache_size = -32000');
+    db.exec('PRAGMA synchronous = NORMAL');
+    db.exec('PRAGMA temp_store = MEMORY');
+
     return db;
   }
 }

@@ -113,9 +113,13 @@ class GloboMapa {
     // a abertura só começa com a página parada de carregar (gráficos e tabelas): assim ela não engasga
     const comecar = () => {
       this.inicio = performance.now();
+      let pular = false;
       const quadro = (agora) => {
+        const t = (agora - this.inicio) / 1000;
+        // depois da abertura o movimento é lento: 30 quadros por segundo bastam e gastam metade do processador
+        pular = t > this.duracao + 1 ? !pular : false;
         // o mapa some em janelas baixas (display:none): não gasta processador à toa
-        if (this.canvas.offsetParent !== null && !document.hidden) this.desenhar((agora - this.inicio) / 1000);
+        if (!pular && this.canvas.offsetParent !== null && !document.hidden) this.desenhar(t);
         requestAnimationFrame(quadro);
       };
       requestAnimationFrame(quadro);
