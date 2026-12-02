@@ -85,8 +85,7 @@ class MapaOperacao {
         this.quadro.appendChild(ponto);
       });
       const cidades = Array.from(new Set(lista.map((a) => String(a.cidade).split('/')[0].trim())));
-      this.legenda.textContent =
-        lista.length + (lista.length === 1 ? ' unidade' : ' unidades') + ' · ' + cidades.slice(0, 4).join(', ');
+      this.legenda.textContent = lista.length + (lista.length === 1 ? ' unidade em operação' : ' unidades em operação');
       this.legenda.title = cidades.join(', ');
       this.caixa.hidden = false;
     } catch (erro) {

@@ -455,7 +455,7 @@
 /* a linha liga um ponto ao próximo; o texto fica afastado dela */
 .timeline-item {
   position: relative;
-  padding: 0 0 22px 30px;
+  padding: 0 0 24px 32px;
   display: flex;
   flex-direction: column;
   gap: 4px;
