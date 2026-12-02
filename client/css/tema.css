@@ -485,7 +485,7 @@ body.painel-corpo {
     align-items: baseline;
   }
 
-  .topo-direita .busca-caixa {
+  .barra-ferramentas .busca-caixa {
     flex: 1;
     min-width: 0;
     height: 44px;
@@ -532,7 +532,7 @@ body.painel-corpo {
   gap: 12px;
 }
 
-.topo-direita > .busca-caixa {
+.barra-ferramentas > .busca-caixa {
   width: 240px;
 }
 
@@ -660,7 +660,7 @@ body.painel-corpo {
     width: 100%;
   }
 
-  .topo-direita > .busca-caixa {
+  .barra-ferramentas > .busca-caixa {
     min-width: 200px;
   }
 
