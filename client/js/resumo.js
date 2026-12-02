@@ -327,6 +327,29 @@ export default class TelaResumo {
       this.ctx.sinal.addEventListener('abort', () => this.observadorGrafico.disconnect());
     }
     this.renderizarGraficoOcupacao();
+    this.desenharResumoOcupacao(pontos);
+  }
+
+  // Números de apoio ao gráfico, calculados da mesma série (sem nova chamada à API).
+  desenharResumoOcupacao(pontos) {
+    const caixa = document.getElementById('ocupacao-resumo');
+    if (!caixa) return;
+    const hoje = pontos[pontos.length - 1].pct;
+    const media = Math.round(pontos.reduce((t, p) => t + p.pct, 0) / pontos.length);
+    const minimo = Math.min(...pontos.map((p) => p.pct));
+    const pico = Math.max(...pontos.map((p) => p.pct));
+    const ref = pontos[Math.max(0, pontos.length - 8)].pct;
+    const delta = hoje - ref;
+    const sinal = delta > 0 ? '+' : delta < 0 ? '−' : '';
+    const itens = [
+      ['Hoje', hoje + '%'],
+      ['Média de 14 dias', media + '%'],
+      ['Vs. 7 dias atrás', sinal + Math.abs(delta) + ' p.p.'],
+      ['Mínima / máxima', minimo + '% / ' + pico + '%']
+    ];
+    caixa.innerHTML = itens
+      .map((i) => '<div class="ocup-item"><span class="ocup-rotulo">' + i[0] + '</span><strong class="ocup-valor">' + i[1] + '</strong></div>')
+      .join('');
   }
 
   renderizarGraficoOcupacao() {
@@ -375,10 +398,10 @@ export default class TelaResumo {
 
     area.innerHTML =
       '<svg class="graf-svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="Ocupação dos alojamentos nos últimos 14 dias; hoje ' + rotuloUltimo + '">' +
-      '<defs><linearGradient id="graf-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="currentColor" stop-opacity="0.14"/><stop offset="100%" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>' +
+      '<defs><linearGradient id="graf-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--destaque)" stop-opacity="0.28"/><stop offset="100%" stop-color="var(--destaque)" stop-opacity="0"/></linearGradient></defs>' +
       grade + rotulos +
       '<path d="' + areaPath + '" fill="url(#graf-area)"/>' +
-      '<path d="' + linha + '" fill="none" stroke="currentColor" stroke-opacity="0.75" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="' + linha + '" fill="none" stroke="var(--destaque)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
       '<line class="graf-guia" x1="0" y1="' + padT + '" x2="0" y2="' + base + '" visibility="hidden"/>' +
       '<circle class="graf-ponto-hover" r="3.5" visibility="hidden"/>' +
       '<circle class="graf-destaque" cx="' + ultimo.x.toFixed(1) + '" cy="' + ultimo.y.toFixed(1) + '" r="4"/>' +
