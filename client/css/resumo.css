@@ -382,7 +382,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 320px;
   gap: 24px;
-  align-items: start;
+  align-items: stretch; /* a tabela acompanha a altura da coluna lateral (sem faixa vazia embaixo) */
 }
 
 .bloco {
@@ -925,3 +925,6 @@
 }
 
 
+
+/* data e hora numa linha só (antes quebrava em "29/11" e "21:41") */
+.celula-horario { white-space: nowrap; }

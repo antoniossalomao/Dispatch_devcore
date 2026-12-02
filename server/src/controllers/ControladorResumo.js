@@ -216,7 +216,7 @@ class ControladorResumo {
           'FROM uso_veiculo u ' +
           'JOIN pessoa p ON p.id = u.motorista_id ' +
           'JOIN veiculo v ON v.id = u.veiculo_id ' +
-          'ORDER BY data_ordem DESC LIMIT 6'
+          'ORDER BY data_ordem DESC LIMIT 10'
       )
       .all();
 
