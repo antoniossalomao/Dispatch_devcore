@@ -44,26 +44,26 @@
   /* tema claro operacional */
   --claro-fundo: #f4f5f6;
   --claro-cartao: #ffffff;
-  --claro-texto: #202328;
-  --claro-texto-fraco: #5c626a;
-  --claro-borda: #e0e3e7;
-  --claro-suave: #eceef1; /* fundo de aba, hover de linha etc */
+  --claro-texto: #111418;
+  --claro-texto-fraco: #3f454d;
+  --claro-borda: #cdd2d8;
+  --claro-suave: #e5e8ec; /* fundo de aba, hover de linha etc */
   --claro-anel: rgba(100, 116, 139, 0.25); /* brilho em volta do campo com foco */
   --vermelho: #a84f49;
-  --borda-forte: #929aa4;
+  --borda-forte: #7a828d;
 
   /* estados nas telas claras: fundo, borda e texto */
   --ok-claro-fundo: #f1f6f3;
   --ok-claro-borda: #d3e4da;
-  --ok-claro-texto: #3d6a52;
+  --ok-claro-texto: #24523b;
   --erro-claro-fundo: #f9f1f0;
   --erro-claro-borda: #ecd2cf;
-  --erro-claro-texto: #8e403b;
+  --erro-claro-texto: #7a2a25;
   --atencao-claro-fundo: #faf6ea;
   --atencao-claro-borda: #ebdfbc;
-  --atencao-claro-texto: #7a5f29;
+  --atencao-claro-texto: #624812;
   --info-claro-fundo: #f4f1e9;
-  --info-claro-texto: #65501d;
+  --info-claro-texto: #50400f;
   --superficie-2: #f8f9fa; /* cabecalhos e rodapes */
   --raio: 8px;
   --sombra-leve: 0 1px 2px rgba(15, 23, 42, 0.05);
