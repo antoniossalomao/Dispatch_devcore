@@ -145,10 +145,7 @@ async function etapa(nome, executar) {
     await page.locator('#resumo-tentar').click();
     await page.waitForFunction(() => document.getElementById('num-veiculos-uso').textContent !== '—');
     assert(await page.locator('#resumo-falha').isHidden());
-    await page.locator('#campo-busca').fill('nenhum-registro');
-    assert((await page.locator('#resumo-contagem').textContent()).startsWith('0 '));
-    await page.locator('.ui-limpar-busca').click();
-    // Ao limpar a busca voltam todas as movimentações recentes (o número depende dos dados de teste, no máximo 10).
+    // O Resumo não tem mais campo de busca: a Busca global (Ctrl+K) fica no topo. Mostra as movimentações recentes (o número depende dos dados de teste, no máximo 10).
     const linhas = await page.locator('#lista-movimentacoes tr:not(.linha-esqueleto)').count();
     assert(linhas >= 1 && linhas <= 10, 'linhas da tabela: ' + linhas);
     assert((await page.locator('#resumo-contagem').textContent()).startsWith(linhas + ' '));

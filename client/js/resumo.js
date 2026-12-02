@@ -64,7 +64,7 @@ export default class TelaResumo {
       });
     });
 
-    this.campoBusca.addEventListener('input', this.aplicarFiltros.bind(this));
+    if (this.campoBusca) this.campoBusca.addEventListener('input', this.aplicarFiltros.bind(this));
 
     this.linksEmBreve.forEach((link) => {
       link.addEventListener('click', (evento) => {
@@ -109,7 +109,7 @@ export default class TelaResumo {
   }
 
   aplicarFiltros() {
-    const termo = this.campoBusca.value.trim().toLowerCase();
+    const termo = this.campoBusca ? this.campoBusca.value.trim().toLowerCase() : '';
     const filtradas = this.movimentacoesAtuais.filter((item) => {
       if (this.filtroCategoria !== 'todos' && item.categoria !== this.filtroCategoria) {
         return false;
