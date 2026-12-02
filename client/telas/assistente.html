@@ -3,12 +3,7 @@
         <h1 class="topo-titulo">Assistente IA</h1>
         <span class="topo-data">Consultas sobre os dados, resumo do período e suporte operacional</span>
 </template>
-<template data-parte="acoes" data-classe="periodo-filtro">
-        <label class="campo-label" for="ia-de">De</label>
-        <input type="date" id="ia-de" class="config-input campo-data periodo-data">
-        <label class="campo-label" for="ia-ate">Até</label>
-        <input type="date" id="ia-ate" class="config-input campo-data periodo-data">
-</template>
+<template data-parte="acoes" data-classe=""></template>
 <template data-parte="conteudo" data-classe="conteudo conteudo-chat-ia">
 
       <section class="ia-chat" aria-label="Conversa com o Assistente IA">
@@ -27,7 +22,7 @@
           <div id="ia-boas-vindas" class="ia-boas-vindas">
             <span class="ia-avatar ia-avatar-grande" aria-hidden="true"><img src="assets/devcore-ia-icone.svg" alt=""></span>
             <h2 id="ia-boas-titulo" class="ia-boas-titulo">Como posso ajudar na operação?</h2>
-            <p id="ia-boas-texto" class="ia-boas-texto">Recebo só os números agregados do período selecionado (nunca nomes pessoais).</p>
+            <p id="ia-boas-texto" class="ia-boas-texto">Recebo só os números agregados dos últimos 30 dias (nunca nomes pessoais).</p>
             <div id="ia-sugestoes-grade" class="ia-sugestoes-grade"></div>
           </div>
         </div>

@@ -174,3 +174,15 @@
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+/* detalhe do alojamento: card central (igual às janelas de edição). O menu lateral fica de fora do fundo escuro
+   para o globo continuar visível enquanto dá zoom na cidade do alojamento. */
+.modal-card-aloj {
+  max-width: 760px;
+  height: min(780px, calc(var(--alt-tela-d, 100dvh) - 32px));
+}
+.modal-card-aloj .gaveta-corpo { background-color: var(--claro-fundo); }
+.modal-card-aloj .quarto-card { background-color: var(--claro-cartao); }
+@media (min-width: 781px) {
+  .modal-sobre-conteudo { left: 256px; }
+}

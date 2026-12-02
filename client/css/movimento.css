@@ -76,12 +76,6 @@
   /* interruptores e caixas de seleção deslizam em vez de pular */
   .chave-trilho, .chave-trilho::before, .chave-trilho::after { transition: background-color 0.2s var(--ease), transform 0.2s var(--ease); }
 
-  /* troca de tema: cores mudam suavemente em vez de piscar */
-  :root.tema-trocando *, :root.tema-trocando *::before, :root.tema-trocando *::after {
-    transition: background-color 0.28s var(--ease), color 0.28s var(--ease), border-color 0.28s var(--ease),
-      fill 0.28s var(--ease), stroke 0.28s var(--ease), box-shadow 0.28s var(--ease) !important;
-  }
-
   /* modal, gaveta e toast: mesma curva e saída mais discreta */
   .toast { animation: mv-subir 0.3s var(--ease); }
 }
