@@ -230,18 +230,6 @@ export default class TelaRelatorios {
     document
       .getElementById('form-dirigindo')
       .addEventListener('submit', this.consultarCondutor.bind(this));
-
-    document.getElementById('form-ia').addEventListener('submit', (evento) => {
-      evento.preventDefault();
-      this.perguntarIa('/api/ia/perguntar', {
-        pergunta: document.getElementById('ia-pergunta').value
-      });
-    });
-
-    document.getElementById('botao-resumo-ia').addEventListener('click', () => {
-      this.perguntarIa('/api/ia/resumo', {});
-    });
-
   }
 
   async consultarCondutor(evento) {
@@ -554,7 +542,11 @@ export default class TelaRelatorios {
     this.campoDe.value = this.paraInputData(inicio);
 
     const aba = window.location.hash.replace('#', '');
-    if (['ocupacao', 'frota', 'gargalos', 'dirigindo', 'ia'].indexOf(aba) !== -1) {
+    if (aba === 'ia') {
+      this.ctx.ir('assistente');
+      return;
+    }
+    if (['ocupacao', 'frota', 'gargalos', 'dirigindo'].indexOf(aba) !== -1) {
       this.mostrarAba(aba);
     }
     this.carregarTudo();

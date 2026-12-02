@@ -18,7 +18,6 @@
         <button type="button" class="aba-item rel-aba" data-aba="frota">Uso da frota</button>
         <button type="button" class="aba-item rel-aba" data-aba="gargalos">Gargalos</button>
         <button type="button" class="aba-item rel-aba" data-aba="dirigindo">Quem estava dirigindo</button>
-        <button type="button" class="aba-item rel-aba" data-aba="ia">Perguntar à IA</button>
       </div>
 
       <section id="aba-ocupacao" class="bloco rel-secao">
@@ -57,22 +56,6 @@
             <button type="submit" class="btn-primario">Consultar</button>
           </form>
           <div id="dir-resultado" class="resultado-caixa" hidden></div>
-        </div>
-      </section>
-
-      <section id="aba-ia" class="bloco rel-secao" hidden>
-        <div class="bloco-cabecalho"><h2 class="bloco-titulo">Pergunte sobre os dados</h2></div>
-        <div class="rel-corpo">
-          <p class="campo-dica">A IA recebe só números do período selecionado (nunca nomes de colaboradores).</p>
-          <form id="form-ia" class="form-linha">
-            <div class="campo-grupo campo-grande">
-              <label for="ia-pergunta" class="campo-label">Pergunta</label>
-              <input type="text" id="ia-pergunta" class="config-input" maxlength="500" placeholder="Ex: Qual veículo ficou mais ocioso no período?" required name="ia-pergunta" autocomplete="off">
-            </div>
-            <button type="submit" class="btn-primario">Perguntar</button>
-            <button type="button" id="botao-resumo-ia" class="btn-secundario">Resumir o período</button>
-          </form>
-          <div id="ia-resultado" class="resultado-caixa" hidden></div>
         </div>
       </section>
 </template>

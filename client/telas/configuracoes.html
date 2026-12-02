@@ -59,17 +59,6 @@
           </div>
         </button>
 
-        <button type="button" class="config-nav-item" data-aba="auditoria" data-admin>
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-            <polyline points="9 12 11 14 15 10"/>
-          </svg>
-          <div>
-            <span class="nav-item-titulo">Auditoria</span>
-            <span class="nav-item-sub">Histórico, filtros e integridade</span>
-          </div>
-        </button>
-
         <button type="button" class="config-nav-item" data-aba="conta">
           <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
@@ -501,45 +490,6 @@
           </div>
 
         </div>
-
-        <section id="painel-auditoria" class="config-secao" data-admin hidden aria-labelledby="titulo-auditoria">
-          <div class="bloco-cabecalho auditoria-cabecalho">
-            <div>
-              <h2 id="titulo-auditoria" class="bloco-titulo">Auditoria</h2>
-              <p class="bloco-subtitulo">Quem alterou o quê, quando e como estava antes</p>
-            </div>
-            <button type="button" id="botao-verificar" class="btn-secundario">Verificar integridade</button>
-          </div>
-
-
-      <div id="aud-integridade" class="resultado-caixa" hidden></div>
-
-      <section class="bloco">
-        <div class="bloco-cabecalho">
-          <div class="colab-filtros-topo">
-            <div class="busca-caixa busca-larga">
-              <input type="text" id="aud-busca" placeholder="Buscar no histórico" aria-label="Buscar por descrição ou usuário" name="aud-busca" autocomplete="off">
-            </div>
-            <select id="aud-tabela" class="config-select select-curto" name="aud-tabela"><option value="">Todas as tabelas</option></select>
-            <select id="aud-acao" class="config-select select-curto" name="aud-acao">
-              <option value="">Todas as ações</option>
-              <option value="criou">Criou</option>
-              <option value="alterou">Alterou</option>
-              <option value="arquivou">Arquivou</option>
-            </select>
-          </div>
-          <span id="aud-total" class="kpi-complemento"></span>
-        </div>
-        <div class="tabela-area">
-          <table class="tabela">
-            <thead><tr><th>Quando</th><th>Usuário</th><th>Ação</th><th>Descrição</th><th>Antes → Depois</th></tr></thead>
-            <tbody id="aud-lista"></tbody>
-          </table>
-        </div>
-      </section>
-
-
-        </section>
 
         <!-- 5. MINHA CONTA -->
         <div id="painel-conta" class="config-secao" hidden>

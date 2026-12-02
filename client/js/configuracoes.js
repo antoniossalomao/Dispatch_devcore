@@ -19,7 +19,6 @@ export default class TelaConfiguracoes {
       alertas: document.getElementById('painel-alertas'),
       usuarios: document.getElementById('painel-usuarios'),
       banco: document.getElementById('painel-banco'),
-      auditoria: document.getElementById('painel-auditoria'),
       conta: document.getElementById('painel-conta')
     };
 
@@ -389,6 +388,10 @@ export default class TelaConfiguracoes {
   }
 
   abrirAbaConfig(alvo) {
+    if (alvo === 'auditoria') {
+      this.ctx.ir('auditoria');
+      return;
+    }
     // Aceita somente os nomes das abas que existem na tela (ignora qualquer valor estranho no #hash da URL).
     const abasValidas = Object.keys(this.paineis);
     if (!abasValidas.includes(alvo)) alvo = this.somenteConta ? 'conta' : 'regras';
@@ -409,7 +412,6 @@ export default class TelaConfiguracoes {
       this.paineis[chave].hidden = chave !== alvo;
     });
 
-    // Avisa a classe TelaAuditoria (no arquivo auditoria.js) quando a aba de auditoria for aberta.
     document.dispatchEvent(new CustomEvent('dispatch:config-aba', { detail: alvo }));
   }
 
@@ -783,6 +785,7 @@ export default class TelaConfiguracoes {
     this.somenteConta = true;
   }
 
+
   async carregarDados() {
     try {
       const sessao = await this.ctx.sessao();
@@ -829,6 +832,7 @@ export default class TelaConfiguracoes {
 
       this.abrirAbaConfig(window.location.hash.slice(1));
     } catch (erro) {
+      this.marcarSaudeIndisponivel('Sem conexão com o servidor');
       this.mostrarToast('Sem conexão com o servidor.', 'erro');
     }
   }
