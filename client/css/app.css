@@ -356,3 +356,80 @@
 
 /* sem ações na tela (ex.: Resumo), a barra some */
 .barra-ferramentas:not(:has(*)) { display: none; }
+
+/* ===== seletor personalizado (js/seletor.js): botão igual ao campo e lista própria, nos dois temas ===== */
+.sel { position: relative; display: block; min-width: 0; }
+.sel.select-curto { display: inline-block; }
+.sel-nativo {
+  position: absolute !important;
+  inset: 0 auto auto 0;
+  width: 1px; height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.sel-botao {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  font-size: 14px;
+  background-image: none !important;
+  position: relative;
+}
+.sel-botao::after {
+  content: '';
+  position: absolute;
+  right: 13px;
+  top: 50%;
+  width: 7px; height: 7px;
+  border-right: 1.6px solid var(--claro-texto-fraco);
+  border-bottom: 1.6px solid var(--claro-texto-fraco);
+  transform: translateY(-70%) rotate(45deg);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sel-aberto .sel-botao::after { transform: translateY(-30%) rotate(-135deg); }
+.sel-aberto .sel-botao { border-color: var(--foco); box-shadow: 0 0 0 3px var(--claro-anel); }
+.sel-texto { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sel-texto.sel-vazio { color: var(--claro-texto-fraco); }
+
+.sel-lista {
+  position: fixed;
+  z-index: 400;
+  overflow-y: auto;
+  padding: 6px;
+  background: var(--claro-cartao);
+  border: 1px solid var(--claro-borda);
+  border-radius: 12px;
+  box-shadow: 0 14px 36px rgba(9, 15, 12, 0.22), 0 0 0 1px rgba(128, 128, 128, 0.08);
+  transform-origin: top center;
+  animation: sel-abrir 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sel-lista.sel-em-cima { transform-origin: bottom center; }
+@keyframes sel-abrir {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.sel-opcao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--claro-texto);
+  cursor: pointer;
+}
+.sel-opcao + .sel-opcao { margin-top: 1px; }
+.sel-ativa { background: var(--claro-suave); }
+.sel-check { flex: none; opacity: 0; color: var(--destaque, var(--foco)); }
+.sel-marcada { font-weight: 500; }
+.sel-marcada .sel-check { opacity: 1; }
+.sel-desativada { opacity: 0.45; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) {
+  .sel-lista { animation: none; }
+  .sel-botao::after { transition: none; }
+}
