@@ -318,6 +318,9 @@
 }
 
 .kpi-rotulo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-size: 13px;
   font-weight: 500;
   color: var(--claro-texto-fraco);
@@ -707,12 +710,12 @@
 .cartao-kpi-link { position: relative; display: block; color: inherit; text-decoration: none; cursor: pointer; }
 .cartao-kpi-link::after {
   content: ''; position: absolute; left: 24px; right: 24px; bottom: 0; height: 2px; border-radius: 2px 2px 0 0;
-  background: var(--claro-texto); opacity: 0; transform: scaleX(0.15); transform-origin: left center;
+  background: var(--destaque, #2f6fde); opacity: 0; transform: scaleX(0.15); transform-origin: left center;
   transition: opacity 0.25s ease, transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 @media (hover: hover) {
   .cartao-kpi-link:hover { background-color: color-mix(in srgb, var(--claro-texto) 3.5%, transparent) !important; }
-  .cartao-kpi-link:hover::after { opacity: 0.32; transform: none; }
+  .cartao-kpi-link:hover::after { opacity: 0.9; transform: none; }
 }
 .cartao-kpi-link:focus-visible { outline: 2px solid var(--foco); outline-offset: -2px; }
 .cartao-kpi-link:active { background-color: color-mix(in srgb, var(--claro-texto) 6%, transparent) !important; }
@@ -916,3 +919,5 @@
 .ocup-rotulo { font-size: 13px; color: var(--claro-texto-fraco); }
 .ocup-valor { font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--claro-texto); }
 .grade-graficos .ocupacao-resumo { flex: 1; }
+
+.kpi-icone { flex: none; color: var(--destaque, var(--claro-texto-fraco)); opacity: 0.9; }
