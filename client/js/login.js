@@ -12,31 +12,6 @@ class TelaLogin {
     this.configurarEventos();
     this.verificarGoogle();
     this.mostrarRetornoGoogle();
-    this.iniciarGlobo();
-  }
-
-  // Globo animado no fundo da lateral: o mundo gira e fecha no Brasil, com algumas unidades de exemplo acendendo.
-  iniciarGlobo() {
-    const canvas = document.getElementById('login-globo');
-    if (!canvas || typeof GloboMapa === 'undefined') return;
-    const reduzir = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const globo = new GloboMapa(canvas, reduzir, { tema: 'escuro', raioAlvo: 0.95, duracao: 5.2 });
-    const cidades = [
-      ['marilia', 'Marília'], ['manaus', 'Manaus'], ['belem', 'Belém'], ['fortaleza', 'Fortaleza'], ['recife', 'Recife'],
-      ['salvador', 'Salvador'], ['cuiaba', 'Cuiabá'], ['goiania', 'Goiânia'], ['belo horizonte', 'Belo Horizonte'],
-      ['porto alegre', 'Porto Alegre'], ['curitiba', 'Curitiba'], ['campo grande', 'Campo Grande'], ['brasilia', 'Brasília'],
-      ['rio de janeiro', 'Rio de Janeiro'], ['porto velho', 'Porto Velho'], ['palmas', 'Palmas']
-    ];
-    globo.definirUnidades(
-      cidades.map(([chave, nome]) => ({ chave: chave, nome: nome, lat: GloboMapa.CIDADES[chave][0], lon: GloboMapa.CIDADES[chave][1] }))
-    );
-    fetch('assets/mundo-pontos.json')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((dados) => {
-        if (dados) globo.carregarTerra(dados);
-        globo.iniciar();
-      })
-      .catch(() => {});
   }
 
   // O botão do Google só aparece quando o servidor tem GOOGLE_CLIENT_ID e GOOGLE_CLIENT_SECRET.
