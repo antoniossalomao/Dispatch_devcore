@@ -196,7 +196,7 @@ class RecursosCompartilhados {
       '<div class="chat-msgs" role="log" aria-label="Mensagens de ajuda" aria-live="polite"><div class="chat-msg chat-bot">Pergunte sobre cadastros, alojamentos e frota, ou peça para eu abrir uma tela ou criar um relatório. Por exemplo: “abre a frota” ou “gera um relatório do mês”.</div></div>' +
       '<form class="chat-form"><input type="text" name="duvida" maxlength="500" aria-label="Sua dúvida" placeholder="Sua dúvida…" autocomplete="off"><button type="submit">Enviar</button></form>' +
       '</section>' +
-      '<button type="button" class="chat-botao" title="Ajuda" aria-label="Abrir ajuda" aria-expanded="false" aria-controls="painel-ajuda">?</button>';
+      '<button type="button" class="chat-botao" title="Assistente DevCore IA" aria-label="Abrir assistente DevCore IA" aria-expanded="false" aria-controls="painel-ajuda"><img src="assets/devcore-ia-icone.svg" alt="" class="chat-botao-logo" width="36" height="36"></button>';
     document.body.appendChild(this.chat);
 
     this.painelChat = this.chat.querySelector('.chat-painel');

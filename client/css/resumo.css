@@ -38,7 +38,7 @@
 
 .menu-logo {
   font-size: 20px;
-  font-weight: 600;
+  font-weight: 500;
   color: #fff;
   letter-spacing: 0;
 }
@@ -112,7 +112,7 @@
   background-color: var(--op-elevado);
   color: var(--dc-creme);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -126,7 +126,7 @@
 
 .usuario-nome {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--dc-creme);
   white-space: nowrap;
   overflow: hidden;
@@ -155,7 +155,7 @@
 
 .botao-sair:hover {
   background-color: #2a1414;
-  color: #f87171;
+  color: #e0918c;
 }
 
 
@@ -192,7 +192,7 @@
 
 .topo-titulo {
   font-size: 17px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0;
   color: var(--claro-texto);
 }
@@ -278,8 +278,8 @@
   position: absolute;
   top: 7px;
   right: 8px;
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background-color: #a78339;
   border: 1.5px solid #fff;
@@ -332,7 +332,7 @@
 
 .kpi-numero {
   font-size: 30px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0;
   color: var(--claro-texto);
   line-height: 1;
@@ -382,7 +382,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 320px;
   gap: 24px;
-  align-items: start;
+  align-items: stretch; /* a tabela acompanha a altura da coluna lateral (sem faixa vazia embaixo) */
 }
 
 .bloco {
@@ -409,7 +409,7 @@
 
 .bloco-titulo {
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0;
   color: var(--claro-texto);
 }
@@ -574,7 +574,7 @@
 }
 
 .status-problema .status-ponto {
-  background-color: #ef4444;
+  background-color: #c27a76;
 }
 
 .status-concluido {
@@ -663,7 +663,7 @@
 
 .alerta-titulo {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--claro-texto);
 }
 
@@ -756,3 +756,182 @@
 }
 .cartao-kpi-link:focus-visible { outline: 2px solid var(--foco); outline-offset: -2px; }
 .cartao-kpi-link:active { background-color: color-mix(in srgb, var(--claro-texto) 6%, transparent) !important; }
+
+
+/* ===== cards novos do Resumo (vindos do redesign): resumo da IA, tendência de ocupação e distribuição da frota ===== */
+/* card Resumo da IA na coluna lateral */
+.ia-cabecalho-titulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ia-ponto-ativo {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #8bb79f;
+}
+
+.ia-ver-detalhes {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--claro-texto-fraco);
+  text-decoration: none;
+}
+
+.ia-ver-detalhes:hover {
+  text-decoration: underline;
+}
+
+.ia-card-corpo {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ia-card-texto {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--claro-texto-fraco);
+}
+
+.ia-card-acoes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* faixa inferior de gráficos operacionais */
+.grade-graficos {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.grafico-area {
+  position: relative; /* a dica do gráfico flutua dentro dela */
+  padding: 16px 20px 20px;
+}
+
+/* gráficos do Resumo: grade em fio fino, rótulos discretos e um único ponto de destaque (o valor de hoje) */
+.graf-svg {
+  display: block;
+  color: var(--claro-texto);
+  --destaque: #e3b765;
+  overflow: visible;
+}
+
+:root[data-tema='claro'] .graf-svg { --destaque: #b69346; }
+
+.graf-grade { stroke: var(--claro-texto); stroke-opacity: 0.09; stroke-dasharray: 3 4; }
+
+.graf-guia { stroke: var(--claro-texto); stroke-opacity: 0.22; stroke-width: 1; }
+
+.graf-ponto-hover { fill: var(--claro-cartao); stroke: var(--claro-texto); stroke-opacity: 0.75; stroke-width: 1.5; }
+
+.graf-destaque { fill: var(--destaque); stroke: var(--claro-cartao); stroke-width: 2; }
+
+.graf-valor { fill: var(--claro-texto); font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; }
+
+.graf-dica {
+  position: absolute;
+  z-index: 2;
+  padding: 6px 10px;
+  border: 1px solid var(--claro-borda);
+  border-radius: 8px;
+  background: var(--claro-cartao);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+  color: var(--claro-texto);
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.graf-dica[hidden] { display: none; }
+
+
+.graf-eixo {
+  fill: var(--claro-texto-fraco);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+
+
+
+
+
+
+
+
+
+
+.grade-operacional > .bloco {
+  display: flex;
+  flex-direction: column;
+}
+
+.grade-operacional > .bloco .tabela-area {
+  flex: 1;
+}
+
+.coluna-lateral .bloco-ia-resumo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.coluna-lateral .bloco-ia-resumo .ia-card-corpo {
+  flex: 1;
+  justify-content: space-between;
+}
+
+@media (max-width: 1140px) {
+  .grade-graficos { grid-template-columns: 1fr; }
+}
+
+
+
+/* data e hora numa linha só (antes quebrava em "29/11" e "21:41") */
+.celula-horario { white-space: nowrap; }
+
+/* assinatura do produto: o ponto dourado de "unidade ativa" (o mesmo do mapa) ao lado do nome do alojamento */
+.ponto-unidade { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: #e3b765; vertical-align: 1px; }
+:root[data-tema='claro'] .ponto-unidade { background: #b69346; }
+
+
+/* distribuição da frota: uma barra só, em fatias, e a lista com números alinhados */
+#grafico-frota { padding: 24px 20px 20px; display: flex; flex-direction: column; gap: 20px; }
+
+.frota-barra { display: flex; gap: 2px; height: 12px; }
+
+.frota-seg { flex-basis: 0; min-width: 6px; border-radius: 4px; }
+
+.frota-disp { background: #86b39b; }
+.frota-uso { background: color-mix(in srgb, var(--claro-texto) 42%, transparent); }
+.frota-manut { background: #cf8b87; }
+
+.frota-lista { list-style: none; display: grid; gap: 0; }
+
+.frota-lista li {
+  display: grid;
+  grid-template-columns: 8px 1fr auto 48px;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  border-top: 1px solid var(--claro-borda);
+  font-size: 14px;
+}
+
+.frota-lista li:first-child { border-top: none; }
+
+.frota-ponto { width: 8px; height: 8px; border-radius: 50%; }
+
+.frota-rotulo { color: var(--claro-texto-fraco); }
+
+.frota-valor { font-weight: 500; font-variant-numeric: tabular-nums; text-align: right; }
+
+.frota-pct { color: var(--claro-texto-fraco); font-variant-numeric: tabular-nums; text-align: right; }

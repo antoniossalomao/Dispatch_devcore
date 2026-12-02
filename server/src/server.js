@@ -310,11 +310,14 @@ class Servidor {
     // Recarregar /frota ou colar o link dela abre direto na Frota, sem passar pelo Resumo.
     const telasDoSistema = [
       'resumo',
+      'movimentacoes',
+      'assistente',
       'colaboradores',
       'alojamentos',
       'frota',
-      'movimentacoes',
       'relatorios',
+      'alertas',
+      'auditoria',
       'configuracoes'
     ];
     const casca = path.join(this.pastaClient, 'app.html');

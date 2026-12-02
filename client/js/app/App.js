@@ -11,10 +11,20 @@ import { PaletaDeComandos } from './PaletaDeComandos.js';
 
 const TELAS = {
   resumo: { modulos: ['resumo'], titulo: 'Visão geral', descricao: 'Resumo operacional do dia' },
+  movimentacoes: {
+    modulos: ['movimentacoes'],
+    titulo: 'Movimentações',
+    descricao: 'Entradas, saídas, retiradas e devoluções'
+  },
+  assistente: {
+    modulos: ['assistente'],
+    titulo: 'Assistente IA',
+    descricao: 'Consultas sobre dados, resumo do período e suporte'
+  },
   colaboradores: {
     modulos: ['colaboradores'],
     titulo: 'Colaboradores',
-    descricao: 'Equipe, habilitações e histórico'
+    descricao: 'Cadastro, CNH e histórico da equipe'
   },
   alojamentos: {
     modulos: ['alojamentos'],
@@ -22,17 +32,23 @@ const TELAS = {
     descricao: 'Quartos, leitos e ocorrências'
   },
   frota: { modulos: ['frota'], titulo: 'Frota', descricao: 'Veículos, saídas, voltas e manutenções' },
-  movimentacoes: {
-    modulos: ['movimentacoes'],
-    titulo: 'Movimentações',
-    descricao: 'Entradas, saídas, retiradas e devoluções'
-  },
   relatorios: { modulos: ['relatorios'], titulo: 'Relatórios', descricao: 'Indicadores por período' },
-  // A auditoria vem primeiro porque ela precisa estar ouvindo antes de Configurações abrir a aba.
+  alertas: {
+    modulos: ['alertas'],
+    titulo: 'Alertas e pendências',
+    descricao: 'CNH, documentos, ocorrências e devoluções atrasadas'
+  },
+  auditoria: {
+    modulos: ['auditoria'],
+    titulo: 'Auditoria',
+    descricao: 'Histórico de alterações e integridade SHA-256',
+    somenteAdmin: true
+  },
+  // O operador também entra aqui, mas só vê "Minha conta" (o resto da tela é do administrador).
   configuracoes: {
-    modulos: ['auditoria', 'configuracoes'],
+    modulos: ['configuracoes'],
     titulo: 'Configurações',
-    descricao: 'Regras, usuários e auditoria'
+    descricao: 'Regras da operação, integrações e usuários'
   }
 };
 
@@ -61,6 +77,7 @@ class App {
     this.controlador = null;
     this.acoesAtuais = [];
     this.pedido = 0;
+    this.ehAdmin = false;
     this.movimentoReduzido = window.matchMedia('(prefers-reduced-motion: reduce)');
     this.sessao = this.criarSessao();
 
@@ -84,7 +101,8 @@ class App {
   }
 
   async executarAcaoIA(acao) {
-    const tela = acao.tipo === 'relatorio' ? 'relatorios' : acao.tela;
+    let tela = acao.tipo === 'relatorio' ? 'relatorios' : acao.tela;
+    if (tela === 'configuracoes' && acao.aba === 'auditoria') tela = 'auditoria';
     if (!TELAS[tela]) return;
     const hash = tela === 'configuracoes' && acao.aba ? '#' + acao.aba : undefined;
     await this.roteador.ir(tela, hash);
@@ -145,7 +163,7 @@ class App {
   configurarPaleta() {
     const base = () => {
       const telas = Object.keys(TELAS)
-        .filter((rota) => rota !== 'configuracoes' || this.usuario?.perfil === 'admin')
+        .filter((rota) => !TELAS[rota].somenteAdmin || this.ehAdmin)
         .map((rota) => ({
         id: 'tela:' + rota,
         titulo: TELAS[rota].titulo,
@@ -262,8 +280,14 @@ class App {
       if (!pedido) {
         pedido = chamarApi('/api/auth/eu')
           .then((resposta) => {
-            if (resposta.ok) this.usuario = resposta.dados.usuario;
+            const usuario = resposta && resposta.ok && resposta.dados ? resposta.dados.usuario : null;
+            if (usuario) this.usuario = usuario;
             else pedido = null;
+            // O que é só de administrador (ex.: Auditoria no menu) fica escondido para os outros perfis.
+            this.ehAdmin = Boolean(usuario && usuario.perfil === 'admin');
+            document.querySelectorAll('[data-somente-admin]').forEach((elemento) => {
+              elemento.hidden = !this.ehAdmin;
+            });
             return resposta;
           })
           .catch((erro) => {

@@ -36,26 +36,11 @@
   .indicadores > :nth-child(3) { animation-delay: 120ms; }
   .indicadores > :nth-child(4) { animation-delay: 180ms; }
 
-  .tabela tbody tr { animation: mv-subir 0.4s var(--ease) backwards; }
-  .tabela tbody tr:nth-child(2) { animation-delay: 30ms; }
-  .tabela tbody tr:nth-child(3) { animation-delay: 60ms; }
-  .tabela tbody tr:nth-child(4) { animation-delay: 90ms; }
-  .tabela tbody tr:nth-child(5) { animation-delay: 120ms; }
-  .tabela tbody tr:nth-child(6) { animation-delay: 150ms; }
-  .tabela tbody tr:nth-child(n + 7) { animation-delay: 180ms; }
-
   /* barras de ocupação crescem a partir da esquerda */
   .barra-preenchimento, .aloj-barra-preench {
     transform-origin: left center;
     animation: mv-crescer-barra 0.8s var(--ease) 0.15s backwards;
   }
-
-  /* itens da linha do tempo entram em sequência */
-  .timeline-item { animation: mv-subir 0.4s var(--ease) backwards; }
-  .timeline-item:nth-child(2) { animation-delay: 40ms; }
-  .timeline-item:nth-child(3) { animation-delay: 80ms; }
-  .timeline-item:nth-child(4) { animation-delay: 120ms; }
-  .timeline-item:nth-child(n + 5) { animation-delay: 160ms; }
 
   /* ===== painéis flutuantes surgem do ponto de origem ===== */
   .menu-perfil:not([hidden]),
@@ -78,8 +63,6 @@
   .menu-item svg { transition: transform 0.22s var(--ease); }
   .menu-item:hover svg { transform: translateX(2px) scale(1.06); }
   .menu-item:active { transform: scale(0.98); }
-
-  .aba-item.ativa { animation: mv-surgir 0.2s var(--ease); }
 
   /* cartões de integração e de alojamento sobem um pouco ao passar o mouse */
   .integracao-card, .aloj-cartao, .quarto-card {

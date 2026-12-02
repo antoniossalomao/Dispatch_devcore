@@ -1,0 +1,78 @@
+<!-- Fragmento da tela "Alertas e pendências": a casca (app.html) encaixa cada parte no lugar certo. -->
+<template data-parte="cabecalho" data-titulo="Alertas e pendências">
+        <h1 class="topo-titulo">Alertas e pendências</h1>
+        <span class="topo-data">CNH, documentos, ocorrências e devoluções atrasadas</span>
+</template>
+<template data-parte="acoes" data-classe="">
+        <button type="button" id="botao-atualizar-alertas" class="btn-secundario">Atualizar</button>
+        <button type="button" id="botao-marcar-todas-alertas" class="btn-primario" disabled>Marcar todas como lidas</button>
+</template>
+<template data-parte="conteudo" data-classe="conteudo">
+
+      <section class="indicadores">
+        <div class="cartao-kpi">
+          <div class="kpi-topo"><span class="kpi-rotulo">Pendentes</span></div>
+          <div class="kpi-valor-linha">
+            <strong id="kpi-alertas-pendentes" class="kpi-numero">—</strong>
+            <span class="kpi-complemento">em aberto</span>
+          </div>
+          <p class="kpi-detalhe">Avisos que ainda exigem ação da equipe</p>
+        </div>
+
+        <div class="cartao-kpi">
+          <div class="kpi-topo"><span class="kpi-rotulo">Críticos</span></div>
+          <div class="kpi-valor-linha">
+            <strong id="kpi-alertas-criticos" class="kpi-numero">—</strong>
+            <span class="kpi-complemento">alta prioridade</span>
+          </div>
+          <p class="kpi-detalhe">Vencimentos, atrasos ou desvios graves</p>
+        </div>
+
+        <div class="cartao-kpi">
+          <div class="kpi-topo"><span class="kpi-rotulo">Atenção</span></div>
+          <div class="kpi-valor-linha">
+            <strong id="kpi-alertas-atencao" class="kpi-numero">—</strong>
+            <span class="kpi-complemento">preventivos</span>
+          </div>
+          <p class="kpi-detalhe">Prazos próximos e ocupação elevada</p>
+        </div>
+
+        <div class="cartao-kpi">
+          <div class="kpi-topo"><span class="kpi-rotulo">Lidos</span></div>
+          <div class="kpi-valor-linha">
+            <strong id="kpi-alertas-lidos" class="kpi-numero">—</strong>
+            <span class="kpi-complemento">no histórico</span>
+          </div>
+          <p class="kpi-detalhe">Avisos já conferidos e baixados</p>
+        </div>
+      </section>
+
+      <section class="bloco">
+        <div class="bloco-cabecalho">
+          <div class="colab-filtros-topo">
+            <div class="busca-caixa busca-larga">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <circle cx="11" cy="11" r="7"/>
+                <line x1="16.5" y1="16.5" x2="21" y2="21"/>
+              </svg>
+              <input type="text" id="alertas-busca" placeholder="Filtrar avisos por texto ou módulo" aria-label="Filtrar avisos por texto ou módulo">
+            </div>
+
+            <div class="filtro-abas" role="group" aria-label="Filtrar alertas">
+              <button type="button" class="aba-item alerta-aba ativa" data-filtro="pendentes">Pendentes</button>
+              <button type="button" class="aba-item alerta-aba" data-filtro="critico">Críticos</button>
+              <button type="button" class="aba-item alerta-aba" data-filtro="atencao">Atenção</button>
+              <button type="button" class="aba-item alerta-aba" data-filtro="todos">Todos</button>
+            </div>
+          </div>
+          <span id="alertas-contagem" class="kpi-complemento"></span>
+        </div>
+
+        <div id="alertas-lista" class="lista-alertas">
+          <p class="texto-vazio">Carregando pendências...</p>
+        </div>
+      </section>
+
+</template>
+<template data-parte="extras"><div id="toast-alertas" class="toast" hidden></div>
+</template>
