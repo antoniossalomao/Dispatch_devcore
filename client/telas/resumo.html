@@ -111,8 +111,51 @@
             <div class="bloco-rodape"><a href="alojamentos">Gerenciar alojamentos</a></div>
           </section>
 
+          <section class="bloco bloco-ia-resumo">
+            <div class="bloco-cabecalho bloco-cabecalho-simples">
+              <div class="ia-cabecalho-titulo">
+                <span class="ia-ponto-ativo" aria-hidden="true"></span>
+                <h2 class="bloco-titulo">Resumo da IA</h2>
+              </div>
+              <a href="assistente" class="ia-ver-detalhes">Ver detalhes →</a>
+            </div>
+            <div class="ia-card-corpo">
+              <p id="resumo-ia-texto" class="ia-card-texto">Analisando indicadores da operação...</p>
+              <div class="ia-card-acoes">
+                <button type="button" id="botao-resumo-ia-painel" class="btn-secundario btn-pequeno">Gerar síntese IA</button>
+              </div>
+            </div>
+          </section>
+
 
         </div>
+
+      </div>
+
+      <!-- faixa inferior de telemetria e gráficos operacionais -->
+      <div class="grade-graficos">
+
+        <section class="bloco">
+          <div class="bloco-cabecalho bloco-cabecalho-simples">
+            <div>
+              <h2 class="bloco-titulo">Tendência de ocupação</h2>
+              <p class="bloco-subtitulo">Taxa média de leitos ocupados nos últimos 14 dias</p>
+            </div>
+            <span id="grafico-ocupacao-pico" class="kpi-complemento">—</span>
+          </div>
+          <div id="grafico-ocupacao" class="grafico-area"></div>
+        </section>
+
+        <section class="bloco">
+          <div class="bloco-cabecalho bloco-cabecalho-simples">
+            <div>
+              <h2 class="bloco-titulo">Distribuição da frota</h2>
+              <p class="bloco-subtitulo">Situação operacional em tempo real</p>
+            </div>
+            <span id="grafico-frota-total" class="kpi-complemento">—</span>
+          </div>
+          <div id="grafico-frota" class="plateau-grade"></div>
+        </section>
 
       </div>
 </template>

@@ -37,7 +37,7 @@
 .menu-perfil-item svg { flex: none; }
 .menu-perfil-item:hover, .menu-perfil-item:focus-visible { background: var(--claro-suave); color: var(--claro-texto); }
 .menu-perfil .botao-sair { width: 100%; height: auto; justify-content: flex-start; border-radius: 8px; }
-.menu-perfil .botao-sair:hover { background: var(--claro-suave); color: #e5484d; }
+.menu-perfil .botao-sair:hover { background: var(--claro-suave); color: #d0807b; }
 
 /* interruptor do modo escuro */
 .menu-perfil .botao-tema { width: 100%; height: auto; justify-content: flex-start; border-radius: 8px; }
@@ -49,9 +49,14 @@
 /* ===== menu lateral: um pouco mais largo, linhas finas e item ativo translúcido =====
    O menu é escuro nos dois temas, então as cores aqui são brancas com transparência (não seguem o tema). */
 .menu-lateral { padding: 20px 14px 12px; border-right: 1px solid rgba(255, 255, 255, 0.06); }
-@media (min-width: 781px) { .menu-lateral { width: 256px; } } /* era 232px; no celular continua em largura total */
+@media (min-width: 781px) { .menu-lateral { width: 272px; } } /* era 232px; no celular continua em largura total */
 .menu-marca { padding: 0 8px 20px; margin-bottom: 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
-.menu-empresa { margin-top: 2px; line-height: 1.2; } /* nome da empresa colado no logo, alinhado ao texto "Dispatch" */
+/* marca em linha: logo "Dispatch" e, ao lado, o nome da empresa separado por um filete (como no redesign) */
+.menu-marca { flex-direction: row; align-items: center; padding-left: 4px; padding-right: 4px; }
+.menu-marca-link { display: flex; align-items: center; gap: 8px; min-width: 0; color: inherit; text-decoration: none; }
+.menu-logo { flex: none; }
+.menu-empresa { min-width: 0; margin: 0; padding-left: 8px; border-left: 1px solid rgba(255, 255, 255, 0.14); font-size: 12px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root[data-tema='claro'] .menu-empresa { border-left-color: var(--claro-borda); }
 .menu-secao { padding: 0 12px; margin-bottom: 8px; font-size: 13px; }
 .menu-lista { gap: 4px; }
 .menu-item { height: 38px; gap: 12px; padding: 0 12px; border-radius: 10px; font-size: 14px; }
@@ -100,3 +105,51 @@
   .perfil-gatilho { padding: 4px; }
   .menu-perfil { width: min(280px, calc(100vw - 32px)); }
 }
+
+
+/* ===== mapa das unidades (menu lateral): Brasil em pontos, com um ponto dourado em cada cidade de alojamento ===== */
+.menu-lateral { justify-content: flex-start; }
+.mapa-operacao {
+  display: block; margin: auto 6px 14px; padding: 8px 4px 10px; border-radius: 12px; color: inherit; text-decoration: none;
+  transition: background-color 0.25s ease;
+}
+.mapa-operacao[hidden] { display: none; }
+.mapa-operacao:not([hidden]) + .menu-rodape { margin-top: 0; }
+.mapa-operacao:hover { background-color: rgba(255, 255, 255, 0.04); }
+.mapa-quadro {
+  position: relative; display: block; width: min(100%, 184px); margin: 0 auto; aspect-ratio: 1 / 1;
+  background: url("../assets/mapa-brasil-dark.svg") center / 100% 100% no-repeat;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 62%, transparent 100%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 62%, transparent 100%);
+}
+.mapa-ponto {
+  position: absolute; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: #e3b765;
+  box-shadow: 0 0 0 3px rgba(227, 183, 101, 0.18);
+}
+.mapa-legenda { display: block; margin-top: 8px; font-size: 11.5px; text-align: center; color: var(--op-secundario); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root[data-tema='claro'] .mapa-quadro { background-image: url("../assets/mapa-brasil-light.svg"); }
+:root[data-tema='claro'] .mapa-legenda { color: var(--claro-texto-fraco); }
+:root[data-tema='claro'] .mapa-ponto { background: #b69346; box-shadow: 0 0 0 3px rgba(182, 147, 70, 0.2); }
+:root[data-tema='claro'] .mapa-operacao:hover { background-color: color-mix(in srgb, var(--claro-texto) 4%, transparent); }
+/* em janela baixa ou no celular o menu não tem espaço para o mapa */
+@media (max-height: 820px), (max-width: 780px) { .mapa-operacao { display: none !important; } }
+
+
+/* ===== barra do topo numa linha só (desktop): o título cede espaço e o subtítulo corta com reticências ===== */
+@media (min-width: 781px) {
+  /* a barra tem a mesma altura em todas as telas (antes, as telas com filtro de período ficavam mais altas) */
+  .topo, .topo:has(.periodo-filtro) { flex-wrap: nowrap; min-height: 56px; padding-block: 0; }
+  .topo-esquerda { flex: 1 1 0; min-width: 0; flex-wrap: nowrap; }
+  .topo-titulo { flex: none; white-space: nowrap; }
+  .topo-data { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .topo-direita { flex: 0 0 auto; flex-wrap: nowrap; max-width: none; }
+}
+/* em janela mais estreita, o botão da conta vira só o avatar (o nome continua lido por leitor de tela) */
+@media (min-width: 781px) and (max-width: 1240px) {
+  .perfil-gatilho { padding-right: 8px; }
+  .perfil-gatilho .usuario-dados { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+  .perfil-seta { display: none; }
+}
+
+/* ícones de linha: um tamanho (16px) e um traço (1,5) no topo, nas buscas e no menu */
+.botao-paleta svg, .botao-notif svg, .busca-caixa svg { width: 16px; height: 16px; stroke-width: 1.5; }

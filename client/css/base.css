@@ -25,10 +25,10 @@
   --texto-fraco: var(--op-secundario);
   --placeholder: var(--op-mudo);
   --azul: var(--dc-destaque);
-  --erro-fundo: #35110f;
-  --erro-texto: #ee6f68;
-  --sucesso-fundo: #0d2e1e;
-  --sucesso-texto: #6ee7b7;
+  --erro-fundo: #2a1e1e;
+  --erro-texto: #e0a09b;
+  --sucesso-fundo: #19261f;
+  --sucesso-texto: #a9d0bb;
   --sombra: rgba(0, 0, 0, 0.4);
 
   /* Nomes legados mantidos para compatibilidade dos módulos; controles neutros. */
@@ -44,19 +44,19 @@
   --claro-borda: #e0e3e7;
   --claro-suave: #eceef1; /* fundo de aba, hover de linha etc */
   --claro-anel: rgba(100, 116, 139, 0.25); /* brilho em volta do campo com foco */
-  --vermelho: #dc2626;
+  --vermelho: #a84f49;
   --borda-forte: #929aa4;
 
   /* estados nas telas claras: fundo, borda e texto */
-  --ok-claro-fundo: #f0fdf4;
-  --ok-claro-borda: #bbf7d0;
-  --ok-claro-texto: #166534;
-  --erro-claro-fundo: #fef2f2;
-  --erro-claro-borda: #fecaca;
-  --erro-claro-texto: #991b1b;
-  --atencao-claro-fundo: #fffbeb;
-  --atencao-claro-borda: #fde68a;
-  --atencao-claro-texto: #92400e;
+  --ok-claro-fundo: #f1f6f3;
+  --ok-claro-borda: #d3e4da;
+  --ok-claro-texto: #3d6a52;
+  --erro-claro-fundo: #f9f1f0;
+  --erro-claro-borda: #ecd2cf;
+  --erro-claro-texto: #8e403b;
+  --atencao-claro-fundo: #faf6ea;
+  --atencao-claro-borda: #ebdfbc;
+  --atencao-claro-texto: #7a5f29;
   --info-claro-fundo: #f4f1e9;
   --info-claro-texto: #65501d;
   --superficie-2: #f8f9fa; /* cabecalhos e rodapes */
@@ -168,7 +168,7 @@ button {
 }
 
 .btn-destrutivo:hover {
-  background-color: #b91c1c;
+  background-color: #9e4944;
 }
 
 .btn-pequeno {
@@ -369,7 +369,7 @@ button {
   background-color: var(--marinho);
   color: var(--dc-creme);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   display: flex;
   align-items: center;
   justify-content: center;

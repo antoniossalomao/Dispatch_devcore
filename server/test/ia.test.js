@@ -110,11 +110,11 @@ test('ferramentas da IA respeitam o perfil e só devolvem ações permitidas', (
   const admin = { id: 1, perfil: 'admin', nome: 'Admin' };
   const operador = { id: 2, perfil: 'operador', nome: 'Operador' };
 
-  // Operador pedindo auditoria cai só na própria conta.
-  const negada = ferramentas.executar('abrir_tela', { tela: 'configuracoes', aba: 'auditoria' }, operador, dependencias);
-  assert.equal(negada.acoes[0].aba, 'conta');
-  const permitida = ferramentas.executar('abrir_tela', { tela: 'configuracoes', aba: 'auditoria' }, admin, dependencias);
-  assert.equal(permitida.acoes[0].aba, 'auditoria');
+  // Auditoria é só do administrador; operador em Configurações cai só na própria conta.
+  assert.ok(ferramentas.executar('abrir_tela', { tela: 'auditoria' }, operador, dependencias).resultado.erro);
+  assert.equal(ferramentas.executar('abrir_tela', { tela: 'auditoria' }, admin, dependencias).acoes[0].tela, 'auditoria');
+  assert.equal(ferramentas.executar('abrir_tela', { tela: 'configuracoes', aba: 'usuarios' }, operador, dependencias).acoes[0].aba, 'conta');
+  assert.equal(ferramentas.executar('abrir_tela', { tela: 'configuracoes', aba: 'usuarios' }, admin, dependencias).acoes[0].aba, 'usuarios');
 
   // Tela inexistente e ferramenta desconhecida não geram ação.
   assert.ok(ferramentas.executar('abrir_tela', { tela: 'admin-secreto' }, admin, dependencias).resultado.erro);

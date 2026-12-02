@@ -29,12 +29,12 @@
   --verde-hover: #535c67;
   --sombra-1: none;
   --sombra-2: 0 10px 28px rgba(0, 0, 0, 0.5);
-  --ok-claro-fundo: #1c2923;
-  --ok-claro-borda: #344d40;
+  --ok-claro-fundo: #1b2420;
+  --ok-claro-borda: #33473d;
   --ok-claro-texto: #a6c5b4;
-  --erro-claro-fundo: #2c1517;
-  --erro-claro-borda: #6a2428;
-  --erro-claro-texto: #fca5a5;
+  --erro-claro-fundo: #2a1f20;
+  --erro-claro-borda: #5b3a3a;
+  --erro-claro-texto: #e0a6a2;
   --atencao-claro-fundo: #2c281f;
   --atencao-claro-borda: #554b36;
   --atencao-claro-texto: #d1bc8c;

@@ -1,0 +1,65 @@
+<!-- Fragmento da tela "Assistente IA": a casca (app.html) encaixa cada parte no lugar certo. -->
+<template data-parte="cabecalho" data-titulo="Assistente IA">
+        <h1 class="topo-titulo">Assistente IA</h1>
+        <span class="topo-data">Consultas sobre os dados, resumo do período e suporte operacional</span>
+</template>
+<template data-parte="acoes" data-classe="periodo-filtro">
+        <label class="campo-label" for="ia-de">De</label>
+        <input type="date" id="ia-de" class="config-input campo-data periodo-data">
+        <label class="campo-label" for="ia-ate">Até</label>
+        <input type="date" id="ia-ate" class="config-input campo-data periodo-data">
+</template>
+<template data-parte="conteudo" data-classe="conteudo">
+
+      <section class="bloco">
+        <div class="bloco-cabecalho">
+          <div>
+            <h2 class="bloco-titulo">Pergunte sobre os dados</h2>
+            <p class="bloco-subtitulo">A IA recebe apenas os números agregados do período selecionado (nunca nomes pessoais).</p>
+          </div>
+          <button type="button" id="botao-resumo-ia" class="btn-secundario">Resumir o período</button>
+        </div>
+
+        <div class="rel-corpo">
+          <div class="acoes-linha" role="group" aria-label="Sugestões de consulta">
+            <button type="button" class="btn-secundario btn-pequeno ia-sugestao" data-pergunta="Qual veículo ficou mais ocioso no período?">Veículo mais ocioso</button>
+            <button type="button" class="btn-secundario btn-pequeno ia-sugestao" data-pergunta="Qual alojamento teve a maior taxa de ocupação no período?">Alojamento mais ocupado</button>
+            <button type="button" class="btn-secundario btn-pequeno ia-sugestao" data-pergunta="Quais são os principais gargalos operacionais do período?">Principais gargalos</button>
+          </div>
+
+          <form id="form-ia" class="form-linha">
+            <div class="campo-grupo campo-grande">
+              <label for="ia-pergunta" class="campo-label">Pergunta sobre a operação</label>
+              <input type="text" id="ia-pergunta" class="config-input" maxlength="500" placeholder="Ex: Qual veículo rodou mais quilômetros nos últimos 30 dias?" required>
+            </div>
+            <button type="submit" class="btn-primario">Perguntar</button>
+          </form>
+
+          <div id="ia-resultado" class="resultado-caixa" hidden></div>
+        </div>
+      </section>
+
+      <section class="bloco gaveta-card-espacado">
+        <div class="bloco-cabecalho">
+          <div>
+            <h2 class="bloco-titulo">Suporte ao uso do sistema</h2>
+            <p class="bloco-subtitulo">Tire dúvidas sobre cadastros, regras de CNH, NR-24, frota e movimentações.</p>
+          </div>
+        </div>
+
+        <div class="rel-corpo">
+          <form id="form-suporte-ia" class="form-linha">
+            <div class="campo-grupo campo-grande">
+              <label for="ia-suporte-pergunta" class="campo-label">Dúvida operacional</label>
+              <input type="text" id="ia-suporte-pergunta" class="config-input" maxlength="500" placeholder="Ex: Como registrar a devolução de um veículo com quilometragem?" required>
+            </div>
+            <button type="submit" class="btn-primario">Enviar dúvida</button>
+          </form>
+
+          <div id="ia-suporte-resultado" class="resultado-caixa" hidden></div>
+        </div>
+      </section>
+
+</template>
+<template data-parte="extras"><div id="toast-ia" class="toast" hidden></div>
+</template>
