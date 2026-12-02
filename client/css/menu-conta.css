@@ -117,22 +117,24 @@
 .mapa-operacao:not([hidden]) + .menu-rodape { margin-top: 0; }
 .mapa-operacao:hover { background-color: rgba(255, 255, 255, 0.04); }
 .mapa-quadro {
-  position: relative; display: block; width: min(100%, 176px); margin: 0 auto; aspect-ratio: 170 / 200;
+  position: relative; display: block; width: min(100%, 184px); margin: 0 auto; aspect-ratio: 1 / 1;
   background: url("../assets/mapa-brasil-dark.svg") center / 100% 100% no-repeat;
-  -webkit-mask-image: radial-gradient(ellipse at 50% 52%, #000 52%, transparent 100%);
-  mask-image: radial-gradient(ellipse at 50% 52%, #000 52%, transparent 100%);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 62%, transparent 100%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 62%, transparent 100%);
 }
 .mapa-ponto {
-  position: absolute; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: #f5b83d;
-  box-shadow: 0 0 0 2px rgba(245, 184, 61, 0.25), 0 0 10px rgba(245, 184, 61, 0.65);
+  position: absolute; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: #e3b765;
+  box-shadow: 0 0 0 2px rgba(227, 183, 101, 0.16), 0 0 8px rgba(227, 183, 101, 0.4);
 }
 .mapa-legenda { display: block; margin-top: 8px; font-size: 11.5px; text-align: center; color: var(--op-secundario); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 :root[data-tema='claro'] .mapa-quadro { background-image: url("../assets/mapa-brasil-light.svg"); }
 :root[data-tema='claro'] .mapa-legenda { color: var(--claro-texto-fraco); }
+:root[data-tema='claro'] .mapa-ponto { background: #c58a1a; box-shadow: 0 0 0 2px rgba(197, 138, 26, 0.16), 0 0 8px rgba(197, 138, 26, 0.35); }
+:root[data-tema='claro'] .mapa-ponto::after { border-color: rgba(197, 138, 26, 0.55); }
 :root[data-tema='claro'] .mapa-operacao:hover { background-color: color-mix(in srgb, var(--claro-texto) 4%, transparent); }
 @media (prefers-reduced-motion: no-preference) {
   .mapa-ponto::after {
-    content: ''; position: absolute; inset: -5px; border-radius: 50%; border: 1px solid rgba(245, 184, 61, 0.7);
+    content: ''; position: absolute; inset: -5px; border-radius: 50%; border: 1px solid rgba(227, 183, 101, 0.55);
     animation: mapa-pulso 2.6s ease-out infinite; animation-delay: inherit;
   }
 }
