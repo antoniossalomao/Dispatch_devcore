@@ -117,7 +117,7 @@ nav a.l:hover, nav a.l.on { color: var(--fg); }
 .hp-janela {
   overflow: hidden; border: 1px solid var(--line-forte); border-radius: 16px; background: #111418;
   box-shadow: 0 40px 100px -30px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.03);
-  transform: rotateX(5deg); transform-origin: 50% 100%;
+  transform: rotateX(var(--tilt, 6deg)); transform-origin: 50% 100%; will-change: transform;
 }
 .hp-barra { display: flex; align-items: center; gap: 7px; padding: 11px 16px; border-bottom: 1px solid var(--line); background: #0e1114; }
 .hp-barra i { width: 10px; height: 10px; border-radius: 50%; background: rgba(255, 255, 255, 0.14); }
@@ -345,4 +345,94 @@ dialog { border-radius: 20px; background: var(--card); border-color: var(--line-
   .hp-linhagraf { stroke-dashoffset: 0; animation: none; }
   .hp-area { opacity: 1; animation: none; }
   .hp-unid i { width: var(--p); animation: none; }
+}
+
+
+/* ================= marca do Dispatch no meio da abertura ================= */
+.hero-marca { display: inline-flex; align-items: center; gap: 14px; margin-bottom: 30px; }
+.hm-icone {
+  position: relative; display: block; width: 56px; height: 56px; border-radius: 15px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 14px 40px -8px rgba(47, 111, 222, 0.8);
+  animation: hm-entrar 1s cubic-bezier(0.34, 1.56, 0.64, 1) backwards, hm-brilho 4s ease-in-out 1.4s infinite;
+}
+.hm-icone::after { content: ''; position: absolute; inset: -1px; border-radius: 15px; border: 2px solid rgba(79, 140, 255, 0.7); opacity: 0; animation: hm-anel 3.2s ease-out 1.2s infinite; }
+.hm-icone svg { display: block; width: 100%; height: 100%; border-radius: 15px; }
+.hm-seta { stroke-dasharray: 36; stroke-dashoffset: 36; animation: hm-tracar 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.45s forwards; }
+.hm-nome { font-size: 30px; font-weight: 600; letter-spacing: -0.04em; line-height: 1; animation: subir 0.9s var(--curva) 0.3s backwards; }
+.hm-por {
+  align-self: center; padding: 3px 0 0 14px; border-left: 1px solid var(--line-forte); margin-left: 2px;
+  font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
+  animation: subir 0.9s var(--curva) 0.5s backwards;
+}
+@keyframes hm-entrar { from { opacity: 0; transform: scale(0.4) rotate(-14deg); } }
+@keyframes hm-tracar { to { stroke-dashoffset: 0; } }
+@keyframes hm-anel { 0% { opacity: 0.8; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(1.6); } }
+@keyframes hm-brilho { 50% { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2), 0 14px 56px -4px rgba(79, 140, 255, 1); } }
+
+/* ================= apresentação da DevCore ================= */
+.manifesto { position: relative; overflow: hidden; }
+.manifesto::before {
+  content: ''; position: absolute; left: 50%; top: 0; width: min(900px, 120vw); aspect-ratio: 2; transform: translateX(-50%);
+  background: radial-gradient(closest-side, rgba(47, 111, 222, 0.12), transparent); pointer-events: none;
+}
+.dc-marca { position: relative; display: grid; place-items: center; width: 260px; margin: 0 auto 36px; }
+.dc-marca img { position: relative; width: 100%; height: auto; opacity: 0.95; animation: dc-flutuar 7s ease-in-out infinite; }
+.dc-anel {
+  position: absolute; left: 50%; top: 36%; width: 164px; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
+  border: 1px solid rgba(79, 140, 255, 0.35); box-shadow: 0 0 60px rgba(47, 111, 222, 0.35), inset 0 0 40px rgba(47, 111, 222, 0.15);
+  animation: dc-girar 14s linear infinite;
+}
+.dc-anel::before { content: ''; position: absolute; left: 50%; top: -4px; width: 7px; height: 7px; margin-left: -3px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+@keyframes dc-flutuar { 50% { transform: translateY(-8px); } }
+@keyframes dc-girar { to { transform: translate(-50%, -50%) rotate(360deg); } }
+.manifesto .txt { position: relative; z-index: 1; }
+.dc-numeros {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; max-width: 760px; margin: 52px auto 0; padding: 0; list-style: none;
+  border: 1px solid var(--line); border-radius: 16px; background: var(--card); overflow: hidden;
+}
+.dc-numeros .num { padding: 26px 20px; border-right: 1px solid var(--line); text-align: center; }
+.dc-numeros .num:last-child { border-right: 0; }
+.dc-numeros .num b { font-size: clamp(34px, 4vw, 48px); font-weight: 600; letter-spacing: -0.04em; background: linear-gradient(180deg, #fff, #9db9ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.dc-numeros .num span { margin-top: 8px; font-size: 13px; letter-spacing: 0; line-height: 1.4; }
+@media (max-width: 640px) { .dc-numeros { grid-template-columns: 1fr; } .dc-numeros .num { border-right: 0; border-bottom: 1px solid var(--line); } .dc-numeros .num:last-child { border-bottom: 0; } .dc-marca { width: 200px; } .dc-anel { width: 126px; } }
+
+/* ================= animações mais ricas ================= */
+/* entrada dos blocos: sobe, desfoca e foca (em vez de só subir) */
+.js .rv { transform: translate3d(0, 34px, 0) scale(0.985); filter: blur(6px); transition: opacity 0.9s var(--curva), transform 1.1s var(--curva), filter 0.9s var(--curva); transition-delay: var(--d, 0s); }
+.js .rv.in { transform: none; filter: none; }
+.js .split .sw > span { transition-duration: 1s; }
+
+/* brilho que segue o mouse nos cartões */
+.frente, .peca, .plano, .sobre .pilares > div { --mx: 50%; --my: 0px; }
+.frente::before { background: radial-gradient(360px circle at var(--mx) var(--my), rgba(79, 140, 255, 0.2), transparent 70%); }
+.peca, .plano, .sobre .pilares > div { position: relative; }
+.peca::after, .plano::before, .sobre .pilares > div::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.35s;
+  background: radial-gradient(320px circle at var(--mx) var(--my), rgba(79, 140, 255, 0.13), transparent 70%);
+}
+.peca:hover::after, .plano:hover::before, .sobre .pilares > div:hover::after { opacity: 1; }
+.plano > * { position: relative; }
+
+/* fundo da abertura respira devagar; gradiente do título corre */
+.hf-brilho { animation: hf-respirar 9s ease-in-out infinite; }
+@keyframes hf-respirar { 50% { transform: translateX(-50%) scale(1.08) translateY(14px); opacity: 0.85; } }
+.t1 h1 em { background-size: 220% 100%; animation: hf-correr 7s ease-in-out infinite alternate; }
+@keyframes hf-correr { to { background-position: 100% 0; } }
+
+/* botão principal com brilho passando */
+.btn.solido { position: relative; overflow: hidden; }
+.btn.solido::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; transform: skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent); animation: btn-brilho 4.5s ease-in-out 2s infinite;
+}
+@keyframes btn-brilho { 0%, 60% { left: -60%; } 100% { left: 130%; } }
+
+/* faixa de frase: cada palavra entra e a luz de fundo anda */
+.faixa::before { animation: hf-respirar2 10s ease-in-out infinite; }
+@keyframes hf-respirar2 { 50% { transform: translate(-50%, -50%) scale(1.15); opacity: 0.8; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hm-icone, .hm-icone::after, .hm-nome, .hm-por, .dc-marca img, .dc-anel, .hf-brilho, .t1 h1 em, .btn.solido::after, .faixa::before { animation: none; }
+  .hm-seta { stroke-dashoffset: 0; animation: none; }
+  .js .rv { filter: none; }
 }
