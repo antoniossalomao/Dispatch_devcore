@@ -141,3 +141,20 @@
 @keyframes mapa-pulso { from { transform: scale(0.55); opacity: 0.9; } to { transform: scale(2.3); opacity: 0; } }
 /* em janela baixa ou no celular o menu não tem espaço para o mapa */
 @media (max-height: 820px), (max-width: 780px) { .mapa-operacao { display: none !important; } }
+
+
+/* ===== barra do topo numa linha só (desktop): o título cede espaço e o subtítulo corta com reticências ===== */
+@media (min-width: 781px) {
+  /* a barra tem a mesma altura em todas as telas (antes, as telas com filtro de período ficavam mais altas) */
+  .topo, .topo:has(.periodo-filtro) { flex-wrap: nowrap; min-height: 56px; padding-block: 0; }
+  .topo-esquerda { flex: 1 1 0; min-width: 0; flex-wrap: nowrap; }
+  .topo-titulo { flex: none; white-space: nowrap; }
+  .topo-data { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .topo-direita { flex: 0 0 auto; flex-wrap: nowrap; max-width: none; }
+}
+/* em janela mais estreita, o botão da conta vira só o avatar (o nome continua lido por leitor de tela) */
+@media (min-width: 781px) and (max-width: 1240px) {
+  .perfil-gatilho { padding-right: 8px; }
+  .perfil-gatilho .usuario-dados { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+  .perfil-seta { display: none; }
+}
