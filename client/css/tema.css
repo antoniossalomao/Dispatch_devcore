@@ -381,10 +381,6 @@ body.painel-corpo {
 }
 
 /* A cor acompanha o estado; texto e códigos não competem com os alertas. */
-.status-uso {
-  border-color: color-mix(in srgb, var(--dc-ouro) 32%, transparent);
-}
-
 .situacao-alojamento,
 .situacao-veiculo {
   color: var(--claro-texto-fraco);
