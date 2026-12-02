@@ -17,7 +17,7 @@ class MapaOperacao {
     if (!this.caixa || !this.quadro) return;
 
     // Recorte do mapa (mesmos números do viewBox de assets/mapa-brasil-*.svg).
-    this.recorte = { x: 350, y: 215, largura: 170, altura: 200 };
+    this.recorte = { x: 343, y: 241, largura: 150, altura: 150 };
     this.cidades = {
       'marilia': [-22.21, -49.95], 'pompeia': [-22.11, -50.17], 'assis': [-22.66, -50.41], 'ourinhos': [-22.98, -49.87],
       'bauru': [-22.31, -49.06], 'garca': [-22.21, -49.65], 'tupa': [-21.93, -50.51], 'lins': [-21.67, -49.74],
