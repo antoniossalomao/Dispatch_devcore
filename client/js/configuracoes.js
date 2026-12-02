@@ -185,7 +185,25 @@ export default class TelaConfiguracoes {
       botao.addEventListener('click', () => tema.definirTema(botao.dataset.temaOpcao));
     });
 
+    // Zoom da interface: botões 80% a 125%.
+    const gradeZoom = document.getElementById('pers-zooms');
+    const nomeZoom = document.getElementById('pers-zoom-nome');
+    this.botoesZoom = [];
+    gradeZoom.replaceChildren();
+    for (const porcento of tema.constructor.ZOOMS) {
+      const botao = document.createElement('button');
+      botao.type = 'button';
+      botao.className = 'pers-zoom';
+      botao.setAttribute('role', 'radio');
+      botao.dataset.zoom = String(porcento);
+      botao.textContent = porcento + '%' + (porcento === tema.constructor.ZOOM_PADRAO ? ' · padrão' : '');
+      botao.addEventListener('click', () => tema.definirZoom(porcento));
+      gradeZoom.appendChild(botao);
+      this.botoesZoom.push(botao);
+    }
+
     document.getElementById('pers-restaurar').addEventListener('click', () => {
+      tema.definirZoom(tema.constructor.ZOOM_PADRAO);
       tema.definirDestaque(tema.constructor.PADRAO);
       tema.definirTema('escuro');
       this.mostrarToast('Personalização restaurada.', 'ok');
@@ -215,6 +233,13 @@ export default class TelaConfiguracoes {
         botao.setAttribute('aria-checked', marcado ? 'true' : 'false');
         botao.classList.toggle('ativa', marcado);
       });
+      const zoom = tema.zoomAtual();
+      this.botoesZoom.forEach((botao) => {
+        const marcado = Number(botao.dataset.zoom) === zoom;
+        botao.setAttribute('aria-checked', marcado ? 'true' : 'false');
+        botao.classList.toggle('ativa', marcado);
+      });
+      nomeZoom.textContent = zoom + '%';
       const achada = lista.find((d) => d.id === atual);
       nomeCor.textContent = achada ? achada.nome : 'Personalizada ' + atual.toUpperCase();
       if (!achada) campoLivre.value = atual;

@@ -4,6 +4,11 @@
 
 /* cores padrão do sistema */
 :root {
+  /* o js/tema.js troca --zoom (0.9 por padrão); estas alturas compensam o zoom para preencher a janela */
+  --zoom: 1;
+  --alt-tela: calc(100vh / var(--zoom));
+  --alt-tela-d: calc(100dvh / var(--zoom));
+  --larg-tela: calc(100vw / var(--zoom));
   --fs-11: 11px;
   --fs-12: 12px;
   --fs-13: 13px;

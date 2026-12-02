@@ -18,17 +18,17 @@ test('banco de apresentação sai completo e sem conflitos', () => {
     const db = new DatabaseSync(arquivo);
     const contar = (sql) => db.prepare(sql).all().length;
 
-    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM pessoa').get().n, 91);
-    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM alojamento').get().n, 15);
-    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM veiculo').get().n, 24);
-    assert.ok(db.prepare('SELECT COUNT(*) AS n FROM uso_veiculo').get().n > 1000);
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM pessoa').get().n, 171);
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM alojamento').get().n, 31);
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM veiculo').get().n, 40);
+    assert.ok(db.prepare('SELECT COUNT(*) AS n FROM uso_veiculo').get().n > 2000);
     // operação de alguns meses: bastante coisa registrada em cada área
-    assert.ok(db.prepare('SELECT COUNT(*) AS n FROM manutencao').get().n > 60);
-    assert.ok(db.prepare('SELECT COUNT(*) AS n FROM ocorrencia').get().n > 80);
-    assert.ok(db.prepare('SELECT COUNT(*) AS n FROM estadia').get().n > 250);
+    assert.ok(db.prepare('SELECT COUNT(*) AS n FROM manutencao').get().n > 100);
+    assert.ok(db.prepare('SELECT COUNT(*) AS n FROM ocorrencia').get().n > 120);
+    assert.ok(db.prepare('SELECT COUNT(*) AS n FROM estadia').get().n > 450);
     assert.ok(db.prepare('SELECT COUNT(*) AS n FROM notificacao').get().n > 30);
     assert.ok(db.prepare('SELECT COUNT(*) AS n FROM usuario').get().n >= 9);
-    assert.ok(db.prepare('SELECT COUNT(*) AS n FROM log_auditoria').get().n > 3000);
+    assert.ok(db.prepare('SELECT COUNT(*) AS n FROM log_auditoria').get().n > 5000);
     assert.ok(db.prepare('SELECT COUNT(*) AS n FROM estadia WHERE fim IS NULL').get().n > 0);
 
     // NR-24: até 8 leitos por quarto e área mínima por cama (3 m²) e beliche (4,5 m²)

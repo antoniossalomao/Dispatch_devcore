@@ -103,21 +103,21 @@
 @media (max-width: 780px) {
   .perfil-gatilho .usuario-dados, .perfil-seta { display: none; }
   .perfil-gatilho { padding: 4px; }
-  .menu-perfil { width: min(280px, calc(100vw - 32px)); }
+  .menu-perfil { width: min(280px, calc(var(--larg-tela, 100vw) - 32px)); }
 }
 
 
 /* ===== mapa das unidades (menu lateral): Brasil em pontos, com um ponto dourado em cada cidade de alojamento ===== */
 .menu-lateral { justify-content: flex-start; }
 .mapa-operacao {
-  display: block; margin: auto 6px 14px; padding: 8px 4px 10px; border-radius: 12px; color: inherit; text-decoration: none;
+  display: block; margin: auto 0 14px; padding: 8px 0 10px; border-radius: 12px; color: inherit; text-decoration: none;
   transition: background-color 0.25s ease;
 }
 .mapa-operacao[hidden] { display: none; }
 .mapa-operacao:not([hidden]) + .menu-rodape { margin-top: 0; }
 .mapa-operacao:hover { background-color: rgba(255, 255, 255, 0.04); }
 .mapa-quadro {
-  position: relative; display: block; width: min(100%, 184px); margin: 0 auto; aspect-ratio: 1 / 1;
+  position: relative; display: block; width: 100%; margin: 0 auto; aspect-ratio: 1 / 1;
   background: url("../assets/mapa-brasil-dark.svg") center / 100% 100% no-repeat;
   -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 62%, transparent 100%);
   mask-image: radial-gradient(circle at 50% 50%, #000 62%, transparent 100%);
@@ -125,6 +125,13 @@
 /* globo em canvas (js/mapa.js): ocupa o quadro todo; a imagem de fundo só aparece se o canvas não funcionar */
 .mapa-quadro.mapa-quadro-globo,
 :root[data-tema='claro'] .mapa-quadro.mapa-quadro-globo { background-image: none; }
+/* bordas esmaecidas nos quatro lados (máscara de gradiente): o mapa se dissolve no menu, sem recorte quadrado */
+.mapa-quadro-globo {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 22%, #000 78%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 22%, #000 78%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 22%, #000 78%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 22%, #000 78%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
 .mapa-globo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .mapa-legenda { display: block; margin-top: 8px; font-size: 11.5px; text-align: center; color: var(--op-secundario); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 :root[data-tema='claro'] .mapa-quadro { background-image: url("../assets/mapa-brasil-light.svg"); }
