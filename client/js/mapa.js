@@ -23,6 +23,13 @@ class MapaOperacao {
     this.globo = null;
     this.iniciarGlobo();
     this.carregar();
+    // Alojamento aberto na tela de Alojamentos: o globo dá zoom na cidade e some com os pontos.
+    document.addEventListener('dispatch:alojamento-foco', (evento) => {
+      if (!this.globo) return;
+      const cidade = evento.detail && evento.detail.cidade;
+      const coord = cidade ? this.cidades[this.normalizar(cidade)] : null;
+      this.globo.focar(coord ? { lat: coord[0], lon: coord[1] } : null);
+    });
     // Depois de qualquer gravação (novo alojamento, mudança de status...), atualiza os pontos.
     document.addEventListener('dispatch:requisicao-fim', (evento) => {
       if (evento.detail && evento.detail.metodo !== 'GET') {

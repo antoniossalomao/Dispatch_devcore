@@ -124,18 +124,37 @@ class Tema {
 
   // ---- tema claro/escuro ----
 
-  definirTema(novoTema) {
-    // Marca a troca por um instante para o CSS (movimento.css) suavizar as cores.
+  // origem = {x, y} do clique: o tema novo abre em círculo a partir dali (View Transitions, animado no compositor).
+  definirTema(novoTema, origem) {
     const raiz = document.documentElement;
-    raiz.classList.add('tema-trocando');
-    setTimeout(() => raiz.classList.remove('tema-trocando'), 350);
-    this.aplicar(novoTema);
-    try {
-      localStorage.setItem(this.chave, novoTema);
-    } catch (erro) {
-      // Ignora erro caso o navegador bloqueie o localStorage (ex.: aba anônima restrita).
+    const trocar = () => {
+      this.aplicar(novoTema);
+      try {
+        localStorage.setItem(this.chave, novoTema);
+      } catch (erro) {
+        // Ignora erro caso o navegador bloqueie o localStorage (ex.: aba anônima restrita).
+      }
+      document.dispatchEvent(new CustomEvent('dispatch:aparencia'));
+    };
+    const reduzir = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (typeof document.startViewTransition !== 'function' || reduzir || raiz.classList.contains('tema-vt')) {
+      trocar();
+      return;
     }
-    document.dispatchEvent(new CustomEvent('dispatch:aparencia'));
+    const x = origem && Number.isFinite(origem.x) ? origem.x : window.innerWidth / 2;
+    const y = origem && Number.isFinite(origem.y) ? origem.y : window.innerHeight / 2;
+    const raio = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    raiz.classList.add('tema-vt');
+    const transicao = document.startViewTransition(trocar);
+    transicao.ready
+      .then(() => {
+        raiz.animate(
+          { clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + raio + 'px at ' + x + 'px ' + y + 'px)'] },
+          { duration: 800, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', pseudoElement: '::view-transition-new(root)' }
+        );
+      })
+      .catch(() => {});
+    transicao.finished.catch(() => {}).finally(() => raiz.classList.remove('tema-vt'));
   }
 
   // O botão "Modo escuro" já está no menu da conta (app.html); aqui só ligamos o clique e o estado.
@@ -149,10 +168,16 @@ class Tema {
       botao.title = escuro ? 'Mudar para o tema claro' : 'Mudar para o tema escuro';
     };
 
-    botao.addEventListener('click', () => {
+    botao.addEventListener('click', (evento) => {
       const novoTema =
         document.documentElement.getAttribute('data-tema') === 'escuro' ? 'claro' : 'escuro';
-      this.definirTema(novoTema);
+      // clique de mouse: círculo nasce no ponteiro; teclado (clientX = 0): nasce no centro do botão
+      const caixa = botao.getBoundingClientRect();
+      const doMouse = evento.detail > 0 && (evento.clientX || evento.clientY);
+      this.definirTema(novoTema, {
+        x: doMouse ? evento.clientX : caixa.left + caixa.width / 2,
+        y: doMouse ? evento.clientY : caixa.top + caixa.height / 2
+      });
     });
 
     // Atualiza o interruptor também quando o tema muda pela tela de Personalização.
