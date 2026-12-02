@@ -529,3 +529,69 @@ dialog { border-radius: 20px; background: var(--card); border-color: var(--line-
   transition: background 0.3s, transform 0.3s var(--curva);
 }
 .acesso:hover, header.solido .acesso:hover { background: #fff; color: #0a0a09; transform: translateY(-1px); }
+
+
+/* ================= refino: menos "cara de IA" =================
+   Sem brilhos desfocados, degradês em texto, órbitas, avisos flutuando, cartões com luz que segue o mouse
+   nem ícones em quadradinhos coloridos. Fica o essencial: tipografia, linhas finas e o azul só onde é ação. */
+
+/* fundo da abertura: liso, com um clarão bem discreto no topo */
+.hf-brilho { width: min(900px, 120vw); filter: none; opacity: 0.55; animation: none; background: radial-gradient(closest-side, rgba(47, 111, 222, 0.16), transparent); }
+
+/* sem brilhos desfocados atrás das seções */
+.produto::before, .manifesto::before, .faixa::before, .contato .dentro::before, .contato .dentro::after, .hero-produto::before { display: none; }
+
+/* texto: sem degradê */
+.dc-numeros .num b { background: none; -webkit-text-fill-color: currentColor; color: var(--fg); }
+
+/* rótulos: texto comum em vez de mono em caixa alta com ponto brilhante */
+.eyebrow { gap: 0; margin-bottom: 16px; font-family: var(--f); font-size: 14px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--accent); }
+.eyebrow::before { display: none; }
+.pecas-rotulo { font-family: var(--f); font-size: 14px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+.pecas-rotulo span { display: none; }
+.label { font-family: var(--f); font-size: 14px; letter-spacing: 0; text-transform: none; }
+.nota { font-family: var(--f); font-size: 13.5px; }
+.t3, .hm-por { font-family: var(--f); text-transform: none; letter-spacing: 0.02em; }
+.hm-por { font-size: clamp(14px, 1.2vw, 16px); }
+.peca-rodape span, .peca-rodape code { font-family: var(--f); font-size: 13px; }
+.peca-rodape code { display: none; }
+
+/* a janela do produto fica reta, sem inclinação e sem avisos flutuando */
+.hp-janela { transform: none; box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.8); border-radius: 12px; }
+.hp-flutua { display: none; }
+
+/* cartões: sem luz que segue o mouse, cantos mais retos, borda que só acende de leve */
+.frente::before, .peca::after, .plano::before, .sobre .pilares > div::after { display: none; }
+.frente, .peca, .plano, .sobre .pilares > div, .dc-numeros, .hp-card, .hp-kpis { border-radius: 12px; }
+.frente:hover, .peca:hover, .plano:hover { transform: none; border-color: var(--line-forte); background: var(--card); }
+.frente { padding: 26px; }
+
+/* ícones: só o traço, sem quadradinho colorido */
+.frente-icone { width: auto; height: auto; margin-bottom: 18px; border: 0; background: none; border-radius: 0; color: var(--muted); }
+.frente-icone svg { width: 22px; height: 22px; }
+
+/* botões: cor chapada, sem degradê nem brilho passando */
+.btn.solido { background: var(--accent-forte); box-shadow: none; }
+.btn.solido:hover { background: #3a7bf0; transform: none; }
+.btn.solido::after { display: none; }
+.hero-ctas .btn.solido, .acesso { box-shadow: none; }
+.plano.destaque .btn { background: var(--accent-forte); }
+
+/* plano em destaque: borda e etiqueta, sem brilho azul embaixo */
+.plano.destaque { background: var(--card); border-color: rgba(79, 140, 255, 0.5); box-shadow: none; }
+.plano.destaque::after { border-radius: 6px; }
+.hero-meta svg, .plano li svg { stroke-width: 1.6; }
+
+/* convite final: painel simples */
+.contato .dentro { border-radius: 16px; background: var(--card); border-color: var(--line-forte); }
+
+/* apresentação da DevCore: logo parado, sem anel orbitando */
+.dc-marca img { animation: none; }
+.dc-anel { display: none; }
+
+/* entradas das seções: só subir e aparecer (sem desfoque) */
+.js .rv { filter: none; transform: translate3d(0, 24px, 0); transition: opacity 0.8s var(--curva), transform 0.9s var(--curva); transition-delay: var(--d, 0s); }
+.js .rv.in { transform: none; }
+
+/* aviso de rolagem sem a linha luminosa */
+.t3 i::after { display: none; }
