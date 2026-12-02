@@ -762,7 +762,7 @@
 /* faixa inferior de gráficos operacionais */
 .grade-graficos {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px; /* mesmas colunas e espaçamento da grade de cima: bordas alinhadas */
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 320px;
   gap: 24px;
   margin-top: 20px;
   align-items: stretch;
@@ -781,7 +781,7 @@
   overflow: visible;
 }
 
-:root[data-tema='claro'] .graf-svg { --destaque: #b69346; }
+:root[data-tema='claro'] .graf-svg { --destaque: #a07f2f; }
 
 .graf-grade { stroke: var(--claro-texto); stroke-opacity: 0.09; stroke-dasharray: 3 4; }
 
@@ -835,7 +835,7 @@
   flex: 1;
 }
 
-@media (max-width: 1140px) {
+@media (max-width: 1280px) {
   .grade-graficos { grid-template-columns: 1fr; }
 }
 
@@ -937,3 +937,24 @@
     overflow-y: auto;
   }
 }
+
+/* resumo numérico ao lado do gráfico de ocupação */
+.ocupacao-resumo {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  gap: 14px;
+  padding: 16px 20px 20px;
+}
+.ocup-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--claro-borda);
+}
+.ocup-item:last-child { border-bottom: none; padding-bottom: 0; }
+.ocup-rotulo { font-size: 13px; color: var(--claro-texto-fraco); }
+.ocup-valor { font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--claro-texto); }
+.grade-graficos .ocupacao-resumo { flex: 1; }
