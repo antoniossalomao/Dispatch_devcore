@@ -182,7 +182,7 @@ export default class TelaConfiguracoes {
     this.botoesCor.push(livre);
 
     botoesTema.forEach((botao) => {
-      botao.addEventListener('click', () => tema.definirTema(botao.dataset.temaOpcao));
+      botao.addEventListener('click', (evento) => tema.definirTema(botao.dataset.temaOpcao, evento.detail > 0 ? { x: evento.clientX, y: evento.clientY } : undefined));
     });
 
     // Zoom da interface: botões 80% a 125%.

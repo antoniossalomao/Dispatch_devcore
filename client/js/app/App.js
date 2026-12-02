@@ -460,13 +460,11 @@ class App {
 
     this.esquerda.replaceChildren(cabecalho.content.cloneNode(true));
 
-    // O topo é igual em todas as telas (título, sino e perfil); busca e ações da tela ficam no corpo.
+    // O topo é igual em todas as telas (título, Busca global, sino e perfil); busca e ações da tela ficam no corpo.
     this.ferramentas.className = ('barra-ferramentas ' + (acoes.dataset.classe || '')).trim();
-    // Os botões da tela entram antes da busca global (Ctrl+K), que é fixa.
-    const ancora = this.ferramentas.querySelector('#botao-paleta');
     const novasAcoes = acoes.content.cloneNode(true);
     this.acoesAtuais = Array.from(novasAcoes.childNodes);
-    this.ferramentas.insertBefore(novasAcoes, ancora);
+    this.ferramentas.appendChild(novasAcoes);
 
     this.principal.className = conteudo.dataset.classe || 'conteudo';
     this.principal.replaceChildren(conteudo.content.cloneNode(true));

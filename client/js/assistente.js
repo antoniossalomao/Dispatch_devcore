@@ -7,8 +7,8 @@ export default class TelaAssistente {
     this.perfilNome = document.getElementById('perfil-nome');
     this.perfilTipo = document.getElementById('perfil-tipo');
     this.blocoMenuAdmin = document.getElementById('bloco-menu-admin');
-    this.campoDe = document.getElementById('ia-de');
-    this.campoAte = document.getElementById('ia-ate');
+    // Sem filtros na tela: o assistente sempre consulta os últimos 30 dias.
+    this.periodo = this.calcularPeriodo();
     this.campoPergunta = document.getElementById('ia-pergunta');
     this.botaoEnviar = document.getElementById('ia-enviar');
     this.listaMensagens = document.getElementById('ia-mensagens');
@@ -29,7 +29,7 @@ export default class TelaAssistente {
   static SUGESTOES = {
     dados: {
       titulo: 'Como posso ajudar na operação?',
-      texto: 'Recebo só os números agregados do período selecionado (nunca nomes pessoais).',
+      texto: 'Recebo só os números agregados dos últimos 30 dias (nunca nomes pessoais).',
       itens: [
         { titulo: 'Veículo mais ocioso', pergunta: 'Qual veículo ficou mais ocioso no período?' },
         { titulo: 'Alojamento mais ocupado', pergunta: 'Qual alojamento teve a maior taxa de ocupação no período?' },
@@ -226,19 +226,8 @@ export default class TelaAssistente {
     if (this.aguardando) return;
 
     if (this.modo === 'dados') {
-      if (!this.campoDe.value || !this.campoAte.value || this.campoDe.value > this.campoAte.value) {
-        this.mostrarToast(
-          'Informe um período válido (a data inicial não pode ser depois da final).',
-          'erro'
-        );
-        if (this.campoPergunta.value === '' && url === '/api/ia/perguntar') {
-          this.campoPergunta.value = corpo.pergunta || '';
-          this.ajustarAlturaCampo();
-        }
-        return;
-      }
-      corpo.de = this.campoDe.value;
-      corpo.ate = this.campoAte.value;
+      corpo.de = this.periodo.de;
+      corpo.ate = this.periodo.ate;
     }
 
     this.adicionarMensagem('usuario', textoUsuario);
@@ -316,10 +305,11 @@ export default class TelaAssistente {
     if (sessao.dados.nomeEmpresa) {
       this.nomeEmpresaMenu.textContent = sessao.dados.nomeEmpresa;
     }
+  }
 
+  calcularPeriodo() {
     const hoje = new Date();
     const inicio = new Date(hoje.getTime() - 30 * 86400000);
-    this.campoAte.value = this.paraInputData(hoje);
-    this.campoDe.value = this.paraInputData(inicio);
+    return { de: this.paraInputData(inicio), ate: this.paraInputData(hoje) };
   }
 }

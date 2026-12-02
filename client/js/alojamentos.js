@@ -60,6 +60,10 @@ export default class TelaAlojamentos {
 
     this.seletorStatus.addEventListener('change', this.carregarAlojamentos.bind(this));
 
+    // Fechar por qualquer caminho (X, Esc, clique fora) devolve o globo ao normal; sair da tela também.
+    new MutationObserver(() => { if (this.gaveta.hidden) this.focarMapa(null); }).observe(this.gaveta, { attributes: true, attributeFilter: ['hidden'] });
+    this.ctx.sinal.addEventListener('abort', () => this.focarMapa(null));
+
     document.getElementById('fechar-gaveta').addEventListener('click', () => {
       this.gaveta.hidden = true;
       this.alojamentoAtual = null;
@@ -390,6 +394,12 @@ export default class TelaAlojamentos {
     this.alojamentoAtual = resposta.dados;
     this.desenharGaveta();
     this.gaveta.hidden = false;
+    this.focarMapa((this.alojamentoAtual.alojamento && this.alojamentoAtual.alojamento.cidade) || null);
+  }
+
+  // O globo do menu lateral dá zoom na cidade do alojamento aberto e esconde os pontos; null volta ao normal.
+  focarMapa(cidade) {
+    document.dispatchEvent(new CustomEvent('dispatch:alojamento-foco', { detail: { cidade: cidade } }));
   }
 
   desenharGaveta() {
