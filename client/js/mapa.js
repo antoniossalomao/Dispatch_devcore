@@ -1,8 +1,8 @@
 // Mapa do Brasil no menu lateral: um ponto dourado em cada cidade onde há alojamento ativo.
 // As posições vêm da latitude/longitude das cidades abaixo (projeção equiretangular do mapa de pontos);
 // cidade que não está na lista não ganha ponto, mas continua na contagem da legenda.
-// Globo em canvas: os pontos do mapa (assets/mapa-brasil-*.svg) viram terra numa esfera projetada em 3D.
-// Abertura: um globo pequeno gira e vai se aproximando do Brasil; depois as unidades acendem e o globo fica
+// Globo em canvas: pontos de terra do mundo todo (assets/mundo-pontos.json) numa esfera projetada em 3D.
+// Abertura: o globo gira mostrando os continentes e vai se aproximando do Brasil; depois as unidades acendem e o globo fica
 // balançando de leve, com brilho percorrendo a terra, anéis de pulso e uma varredura de radar.
 class GloboMapa {
   constructor(canvas, reduzirMovimento) {
@@ -16,24 +16,30 @@ class GloboMapa {
     this.inicio = null;
     this.tela = [];      // posição das unidades na tela (para o tooltip)
     // visão final (Brasil) e da abertura
-    this.alvo = { lon: -53 * Math.PI / 180, lat: -14 * Math.PI / 180, raio: 1.1 };
-    this.ini = { lon: 25 * Math.PI / 180, lat: 20 * Math.PI / 180, raio: 0.4 };
-    this.duracao = 3.4;
+    this.alvo = { lon: -53 * Math.PI / 180, lat: -14 * Math.PI / 180, raio: 0.8 };
+    this.ini = { lon: 150 * Math.PI / 180, lat: 22 * Math.PI / 180, raio: 0.42 };
+    this.duracao = 4.6;
     this.criarMalha();
     this.observar();
     canvas.addEventListener('mousemove', (e) => this.dica(e));
     canvas.addEventListener('mouseleave', () => (canvas.title = ''));
   }
 
-  // x,y do SVG (mesma projeção de MapaOperacao.posicao) -> radianos
-  carregarTerra(svg) {
-    const re = /M([\d.]+) ([\d.]+)h0/g;
-    let m;
+  // assets/mundo-pontos.json: terra do planeta em linhas de latitude; cada linha tem n pontos igualmente
+  // espaçados em longitude (n encolhe perto dos polos) e guarda só as sequências que caem em terra firme.
+  carregarTerra(dados) {
+    const passo = dados.p;
     this.terra = [];
-    while ((m = re.exec(svg))) {
-      const lon = (((parseFloat(m[1]) + 1) * 360) / 1200 - 180) * Math.PI / 180;
-      const lat = (80.4 - (parseFloat(m[2]) * 360) / 1200) * Math.PI / 180;
-      this.terra.push([lon, Math.sin(lat), Math.cos(lat)]);
+    for (const [j, runs] of dados.l) {
+      const lat = ((-90 + (j + 0.5) * passo) * Math.PI) / 180;
+      const sLat = Math.sin(lat);
+      const cLat = Math.cos(lat);
+      const n = Math.max(1, Math.round((360 * cLat) / passo));
+      for (let k = 0; k < runs.length; k += 2) {
+        for (let i = runs[k]; i < runs[k] + runs[k + 1]; i++) {
+          this.terra.push([(((-180 + ((i + 0.5) * 360) / n) * Math.PI) / 180), sLat, cLat]);
+        }
+      }
     }
   }
 
@@ -112,11 +118,14 @@ class GloboMapa {
       : { terra: [163, 170, 180], terraA: 0.8, malha: [163, 170, 180], ponto: [227, 183, 101], corpo: 'rgba(255,255,255,0.03)', borda: 'rgba(255,255,255,0.13)' };
 
     // câmera: abertura (globo girando e se aproximando) e depois balanço leve em volta do Brasil
-    const e = this.suave(Math.min(t / this.duracao, 1));
+    // giro em duas fases: o mundo gira quase inteiro e só então o zoom fecha no Brasil
+    const prog = Math.min(t / this.duracao, 1);
+    const e = this.suave(prog);
+    const zoom = this.suave(Math.max(0, (prog - 0.3) / 0.7));
     const idle = this.reduzir ? 0 : Math.max(0, t - this.duracao);
     const lon0 = this.ini.lon + (this.alvo.lon - this.ini.lon) * e + Math.sin(idle * 0.45) * 0.06;
     const lat0 = this.ini.lat + (this.alvo.lat - this.ini.lat) * e + Math.sin(idle * 0.3) * 0.025;
-    const R = (this.ini.raio + (this.alvo.raio - this.ini.raio) * e) * L;
+    const R = (this.ini.raio + (this.alvo.raio - this.ini.raio) * zoom) * L;
     const aparecer = Math.min(1, t / 0.5);
     const sLat0 = Math.sin(lat0);
     const cLat0 = Math.cos(lat0);
@@ -154,17 +163,24 @@ class GloboMapa {
       ctx.fillRect(q.x - 0.5, q.y - 0.5, 1, 1);
     }
 
-    // terra: brilho que percorre o mapa (só depois da abertura)
-    const raioPonto = Math.max(0.5, R * 0.0042);
-    ctx.fillStyle = 'rgb(' + cor.terra.join(',') + ')';
+    // terra: pontos agrupados em faixas de brilho (um desenho por faixa) e brilho que percorre o mundo
+    const raioPonto = Math.max(0.5, R * 0.0045);
+    const FAIXAS = 6;
+    const lotes = [];
+    for (let f = 0; f < FAIXAS; f++) lotes.push(new Path2D());
+    const brilhoOnda = this.reduzir ? 0 : t * 1.5;
     for (const [lon, sLat, cLat] of this.terra) {
       const q = projetar(lon, sLat, cLat);
-      if (q.v <= 0.02) continue;
-      const onda = this.reduzir ? 1 : 0.8 + 0.2 * Math.sin(t * 1.5 + (q.x + q.y) * 0.045);
-      ctx.globalAlpha = aparecer * cor.terraA * Math.min(1, q.v * 2.2) * onda;
-      ctx.beginPath();
-      ctx.arc(q.x, q.y, raioPonto, 0, Math.PI * 2);
-      ctx.fill();
+      if (q.v <= 0.02 || q.x < -4 || q.x > L + 4 || q.y < -4 || q.y > L + 4) continue;
+      const onda = this.reduzir ? 1 : 0.82 + 0.18 * Math.sin(brilhoOnda + (q.x + q.y) * 0.045);
+      const nivel = Math.min(FAIXAS - 1, Math.floor(Math.min(1, q.v * 2.2) * onda * FAIXAS));
+      lotes[nivel].moveTo(q.x + raioPonto, q.y);
+      lotes[nivel].arc(q.x, q.y, raioPonto, 0, Math.PI * 2);
+    }
+    ctx.fillStyle = 'rgb(' + cor.terra.join(',') + ')';
+    for (let f = 0; f < FAIXAS; f++) {
+      ctx.globalAlpha = aparecer * cor.terraA * ((f + 1) / FAIXAS);
+      ctx.fill(lotes[f]);
     }
 
     // varredura de radar: feixe girando, com a borda esmaecendo (desenhado à parte e fundido com um gradiente radial)
@@ -326,10 +342,10 @@ class MapaOperacao {
     this.quadro.classList.add('mapa-quadro-globo');
     const reduzir = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.globo = new GloboMapa(canvas, reduzir);
-    // os pontos de terra vêm do mesmo SVG do plano B (vira lista de lat/lon)
-    this.terraPronta = fetch('assets/mapa-brasil-dark.svg')
-      .then((r) => (r.ok ? r.text() : ''))
-      .then((svg) => this.globo.carregarTerra(svg))
+    // a terra do mundo todo vem de assets/mundo-pontos.json (gerado a partir do Natural Earth)
+    this.terraPronta = fetch('assets/mundo-pontos.json')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((dados) => dados && this.globo.carregarTerra(dados))
       .catch(() => {});
   }
 
