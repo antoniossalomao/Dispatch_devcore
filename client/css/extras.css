@@ -151,9 +151,10 @@
 .chat-botao {
   display: inline-flex; align-items: center; justify-content: center;
   width: 52px; height: 52px; padding: 0; border-radius: 50%; cursor: pointer;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  position: relative;
+  border: 1.5px solid color-mix(in srgb, var(--destaque, #2f6fde) 70%, transparent);
   background: #0f1114;
-  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.5), 0 0 0 4px color-mix(in srgb, var(--destaque, #2f6fde) 16%, transparent);
   transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease;
 }
 
@@ -161,7 +162,20 @@
 
 .chat-botao:hover {
   transform: translateY(-2px);
-  border-color: rgba(255, 255, 255, 0.32);
+  border-color: var(--destaque, #2f6fde);
+}
+
+/* pontinho de "online" na cor de destaque escolhida em Configurações */
+.chat-botao::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--destaque, #2f6fde);
+  border: 2px solid #0f1114;
 }
 
 .chat-botao:active { transform: scale(0.96); }
