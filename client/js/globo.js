@@ -73,7 +73,7 @@ class GloboMapa {
 
   // Zoom numa cidade (ponto = {lat, lon} em graus) com os pontos das unidades escondidos; null volta à visão normal.
   focar(ponto) {
-    if (ponto) this.foco = { lon: (ponto.lon * Math.PI) / 180, lat: (ponto.lat * Math.PI) / 180 };
+    if (ponto) this.foco = { chave: ponto.chave, lon: (ponto.lon * Math.PI) / 180, lat: (ponto.lat * Math.PI) / 180 };
     this.focoAlvo = ponto ? 1 : 0;
     if (this.reduzir) {
       this.f = this.focoAlvo;
@@ -347,8 +347,11 @@ class GloboMapa {
 
     // unidades: acendem em sequência e emitem dois anéis
     this.tela = [];
-    const ua = 1 - Math.min(1, s * 3); // os pontos somem logo no começo do zoom
+    const uaGeral = 1 - Math.min(1, s * 3); // os outros pontos somem logo no começo do zoom
     for (const u of this.unidades) {
+      // no zoom, só o ponto do alojamento selecionado continua aceso
+      const ehFoco = this.focoAlvo === 1 && this.foco && u.chave === this.foco.chave;
+      const ua = ehFoco ? 1 : uaGeral;
       const cosDl = u.cLon * cL0 + u.sLon * sL0;
       const v = sLat0 * u.sLat + cLat0 * u.cLat * cosDl;
       if (v <= 0.05) continue;
@@ -356,7 +359,7 @@ class GloboMapa {
       if (k === 0 || ua <= 0.02) continue;
       const x = cx + R * u.cLat * (u.sLon * cL0 - u.cLon * sL0);
       const y = cy - R * (cLat0 * u.sLat - sLat0 * u.cLat * cosDl);
-      const r = 2.3 * k * (1 + Math.sin(k * Math.PI) * 0.45); // estoura um pouco e assenta
+      const r = 2.3 * k * (1 + Math.sin(k * Math.PI) * 0.45) * (ehFoco ? 1 + s * 0.9 : 1); // estoura um pouco e assenta
       if (ua > 0.5) this.tela.push({ x: x, y: y, nome: u.nome });
       ctx.fillStyle = 'rgb(' + rgbU + ')';
       ctx.globalAlpha = 0.2 * ua;

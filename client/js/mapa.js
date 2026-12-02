@@ -28,7 +28,7 @@ class MapaOperacao {
       if (!this.globo) return;
       const cidade = evento.detail && evento.detail.cidade;
       const coord = cidade ? this.cidades[this.normalizar(cidade)] : null;
-      this.globo.focar(coord ? { lat: coord[0], lon: coord[1] } : null);
+      this.globo.focar(coord ? { chave: this.normalizar(cidade), lat: coord[0], lon: coord[1] } : null);
     });
     // Depois de qualquer gravação (novo alojamento, mudança de status...), atualiza os pontos.
     document.addEventListener('dispatch:requisicao-fim', (evento) => {
