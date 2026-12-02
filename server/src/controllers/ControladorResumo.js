@@ -262,7 +262,7 @@ class ControladorResumo {
         detalhe: aviso.mensagem
       }));
 
-    // Série de ocupação nos últimos 14 dias (7 pontos de amostragem a cada 2 dias) para o gráfico do resumo.
+    // Série de ocupação: um ponto por dia nos últimos 14 dias (hoje incluído), com leitos ocupados e total para a dica do gráfico.
     const serieOcupacao = [];
     const consultaDia = db.prepare(
       'SELECT COUNT(DISTINCT e.leito_id) AS total FROM estadia e ' +
@@ -272,14 +272,14 @@ class ControladorResumo {
         "WHERE a.ativo = 1 AND date(e.inicio) <= ? AND (e.fim IS NULL OR date(e.fim) >= ?)"
     );
     const agoraMs = Date.now();
-    for (let passo = 12; passo >= 0; passo -= 2) {
+    for (let passo = 13; passo >= 0; passo--) {
       const d = new Date(agoraMs - passo * 86400000);
       // Data local (o fuso do servidor é o de São Paulo): toISOString() usaria UTC e erraria o dia perto da meia-noite.
       const iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
       const ocup = consultaDia.get(iso, iso).total;
       const pct = totalLeitos > 0 ? Math.round((ocup / totalLeitos) * 100) : 0;
       const rotulo = String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
-      serieOcupacao.push({ dia: rotulo, pct: pct });
+      serieOcupacao.push({ dia: rotulo, pct: pct, ocupados: ocup, total: totalLeitos });
     }
 
     res.json({
