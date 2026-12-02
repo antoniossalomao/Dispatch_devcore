@@ -737,11 +737,9 @@
 .graf-svg {
   display: block;
   color: var(--claro-texto);
-  --destaque: #e3b765;
   overflow: visible;
 }
 
-:root[data-tema='claro'] .graf-svg { --destaque: #a07f2f; }
 
 .graf-grade { stroke: var(--claro-texto); stroke-opacity: 0.09; stroke-dasharray: 3 4; }
 
@@ -749,7 +747,7 @@
 
 .graf-ponto-hover { fill: var(--claro-cartao); stroke: var(--claro-texto); stroke-opacity: 0.75; stroke-width: 1.5; }
 
-.graf-destaque { fill: var(--destaque); stroke: var(--claro-cartao); stroke-width: 2; }
+.graf-destaque { fill: var(--destaque, #2f6fde); stroke: var(--claro-cartao); stroke-width: 2; }
 
 .graf-valor { fill: var(--claro-texto); font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; }
 
