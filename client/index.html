@@ -43,31 +43,34 @@
   </header>
 
   <main id="conteudo">
-    <!-- Abertura: proposta clara, ação principal e o produto logo na primeira dobra -->
+    <!-- Abertura: só a marca. O impacto vem do logo e do nome do Dispatch -->
     <div class="hero" id="topo">
       <div class="palco">
-        <div class="hero-fundo" id="hero-fundo" aria-hidden="true"><i class="hf-grade"></i><i class="hf-brilho"></i></div>
+        <div class="hero-fundo" id="hero-fundo" aria-hidden="true"><i class="hf-grade"></i><i class="hf-brilho"></i><i class="hf-orbita o1"></i><i class="hf-orbita o2"></i><i class="hf-orbita o3"></i></div>
         <div class="wrap hero-conteudo">
           <div class="t t1" id="t1">
-            <a class="hero-marca" href="#topo" aria-label="Dispatch, por DevCore" translate="no">
+            <h1 class="hero-marca" translate="no" aria-label="Dispatch, por DevCore">
               <span class="hm-icone" aria-hidden="true"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#edece6"/><path class="hm-seta" d="M10 10l6 6-6 6M16 10l6 6-6 6" fill="none" stroke="#0a0a09" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-              <span class="hm-nome">Dispatch</span>
-              <span class="hm-por">by DevCore</span>
-            </a>
-            <a class="hero-selo" href="#pecas"><span>Novo</span>Assistente IA dentro do Dispatch<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4 12.5 8l-4 4"/></svg></a>
-            <h1>Pessoas, alojamentos e frota.<br><em>Numa visão só.</em></h1>
-            <p class="hero-sub">O Dispatch mostra quem está onde, quem está com cada veículo e o que precisa de atenção, com rastreabilidade em cada alteração.</p>
+              <span class="hm-nome" aria-hidden="true">Dispatch</span>
+            </h1>
+            <p class="hm-por">by DevCore</p>
             <div class="hero-ctas">
               <a class="btn solido" href="login">Acessar o Dispatch <svg viewBox="0 0 18 10" aria-hidden="true"><path d="M0 5h17M12 1l5 4-5 4"/></svg></a>
-              <a class="btn" href="#pecas">Ver o sistema em ação</a>
             </div>
-            <ul class="hero-meta" aria-label="Destaques">
-              <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3L13 4.5"/></svg>Regras da NR&#8209;24</li>
-              <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3L13 4.5"/></svg>CNH e licenciamento</li>
-              <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3L13 4.5"/></svg>Auditoria encadeada</li>
-            </ul>
           </div>
+        </div>
+        <a class="t t3" id="t3" href="#produto"><span>Conheça o sistema</span><i aria-hidden="true"></i></a>
+      </div>
+    </div>
 
+    <!-- O sistema: proposta e prévia do produto -->
+    <section class="produto" id="produto" aria-labelledby="titulo-produto">
+      <div class="wrap">
+        <div class="cabeca centro">
+          <p class="eyebrow">O sistema</p>
+          <h2 id="titulo-produto">Pessoas, alojamentos e frota numa visão só</h2>
+          <p class="lede">O Dispatch mostra quem está onde, quem está com cada veículo e o que precisa de atenção, com rastreabilidade em cada alteração.</p>
+        </div>
           <div class="hero-produto" role="img" aria-label="Prévia da tela Resumo operacional do Dispatch, com indicadores de frota, alojamentos e ocupação">
             <div class="hp-janela" aria-hidden="true">
               <div class="hp-barra"><i></i><i></i><i></i><span>Dispatch · Resumo operacional</span></div>
@@ -102,10 +105,13 @@
             <div class="hp-flutua hp-f1" aria-hidden="true"><i></i><p><b>CNH vence em 20 dias</b><span>Reinaldo Sampaio · Motorista</span></p></div>
             <div class="hp-flutua hp-f2" aria-hidden="true"><i></i><p><b>Saída registrada</b><span>Hilux NAM&#8209;2E10 · Cuiabá</span></p></div>
           </div>
-        </div>
-        <a class="t t3" id="t3" href="#essencia" tabindex="-1" aria-hidden="true"><span>Conheça o DevCore</span></a>
+        <ul class="hero-meta" aria-label="Destaques">
+              <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3L13 4.5"/></svg>Regras da NR&#8209;24</li>
+              <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3L13 4.5"/></svg>CNH e licenciamento</li>
+              <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3L13 4.5"/></svg>Auditoria encadeada</li>
+            </ul>
       </div>
-    </div>
+    </section>
 
     <!-- Quem está por trás do Dispatch: apresentação da DevCore -->
     <section class="manifesto" id="essencia" aria-labelledby="titulo-manifesto">
