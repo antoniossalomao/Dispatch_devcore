@@ -213,6 +213,11 @@ export default class TelaResumo {
       const nome = document.createElement('span');
       nome.className = 'unidade-nome';
       nome.textContent = alojamento.nome;
+      // ponto dourado de "unidade ativa" (mesmo do mapa) antes do nome
+      const ponto = document.createElement('i');
+      ponto.className = 'ponto-unidade';
+      ponto.setAttribute('aria-hidden', 'true');
+      nome.prepend(ponto);
 
       if (alojamento.cidade) {
         const cidade = document.createElement('span');

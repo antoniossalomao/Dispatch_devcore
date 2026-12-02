@@ -38,7 +38,7 @@
 
 .menu-logo {
   font-size: 20px;
-  font-weight: 600;
+  font-weight: 500;
   color: #fff;
   letter-spacing: 0;
 }
@@ -112,7 +112,7 @@
   background-color: var(--op-elevado);
   color: var(--dc-creme);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -126,7 +126,7 @@
 
 .usuario-nome {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--dc-creme);
   white-space: nowrap;
   overflow: hidden;
@@ -155,7 +155,7 @@
 
 .botao-sair:hover {
   background-color: #2a1414;
-  color: #f87171;
+  color: #e0918c;
 }
 
 
@@ -192,7 +192,7 @@
 
 .topo-titulo {
   font-size: 17px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0;
   color: var(--claro-texto);
 }
@@ -278,8 +278,8 @@
   position: absolute;
   top: 7px;
   right: 8px;
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background-color: #a78339;
   border: 1.5px solid #fff;
@@ -332,7 +332,7 @@
 
 .kpi-numero {
   font-size: 30px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0;
   color: var(--claro-texto);
   line-height: 1;
@@ -409,7 +409,7 @@
 
 .bloco-titulo {
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0;
   color: var(--claro-texto);
 }
@@ -574,7 +574,7 @@
 }
 
 .status-problema .status-ponto {
-  background-color: #ef4444;
+  background-color: #c27a76;
 }
 
 .status-concluido {
@@ -663,7 +663,7 @@
 
 .alerta-titulo {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--claro-texto);
 }
 
@@ -767,11 +767,10 @@
 }
 
 .ia-ponto-ativo {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  background-color: #22c55e;
-  box-shadow: 0 0 8px rgba(34, 197, 94, 0.55);
+  background-color: #8bb79f;
 }
 
 .ia-ver-detalhes {
@@ -813,7 +812,7 @@
 }
 
 .grafico-area {
-  padding: 16px 20px 18px;
+  padding: 16px 20px 20px;
 }
 
 .graf-svg {
@@ -834,7 +833,7 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 14px;
-  padding: 18px 20px 0;
+  padding: 20px 20px 0;
   min-height: 196px;
   align-items: end;
 }
@@ -876,7 +875,7 @@
 
 .plateau-haste {
   width: 1px;
-  height: 18px;
+  height: 16px;
   border-left: 1px dashed var(--borda-forte);
   margin-left: 2px;
   margin-bottom: 4px;
@@ -884,20 +883,20 @@
 
 .plateau-bloco {
   width: 100%;
-  min-height: 18px;
+  min-height: 16px;
   border-top: 2px solid var(--claro-texto-fraco);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--claro-texto) 16%, transparent) 0%, color-mix(in srgb, var(--claro-texto) 2%, transparent) 100%);
+  background: color-mix(in srgb, var(--claro-texto) 12%, transparent);
   border-radius: 2px 2px 0 0;
 }
 
 .plateau-ok .plateau-bloco {
-  border-top-color: #22c55e;
-  background: linear-gradient(180deg, rgba(34, 197, 94, 0.24) 0%, rgba(34, 197, 94, 0.03) 100%);
+  border-top-color: #86b39b;
+  background: rgba(134, 179, 155, 0.2);
 }
 
 .plateau-erro .plateau-bloco {
-  border-top-color: #ef4444;
-  background: linear-gradient(180deg, rgba(239, 68, 68, 0.24) 0%, rgba(239, 68, 68, 0.03) 100%);
+  border-top-color: #cf8b87;
+  background: rgba(207, 139, 135, 0.2);
 }
 
 .grade-operacional > .bloco {
@@ -928,3 +927,7 @@
 
 /* data e hora numa linha só (antes quebrava em "29/11" e "21:41") */
 .celula-horario { white-space: nowrap; }
+
+/* assinatura do produto: o ponto dourado de "unidade ativa" (o mesmo do mapa) ao lado do nome do alojamento */
+.ponto-unidade { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: #e3b765; vertical-align: 1px; }
+:root[data-tema='claro'] .ponto-unidade { background: #b69346; }

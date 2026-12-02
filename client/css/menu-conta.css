@@ -37,7 +37,7 @@
 .menu-perfil-item svg { flex: none; }
 .menu-perfil-item:hover, .menu-perfil-item:focus-visible { background: var(--claro-suave); color: var(--claro-texto); }
 .menu-perfil .botao-sair { width: 100%; height: auto; justify-content: flex-start; border-radius: 8px; }
-.menu-perfil .botao-sair:hover { background: var(--claro-suave); color: #e5484d; }
+.menu-perfil .botao-sair:hover { background: var(--claro-suave); color: #d0807b; }
 
 /* interruptor do modo escuro */
 .menu-perfil .botao-tema { width: 100%; height: auto; justify-content: flex-start; border-radius: 8px; }
@@ -124,21 +124,13 @@
 }
 .mapa-ponto {
   position: absolute; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: #e3b765;
-  box-shadow: 0 0 0 2px rgba(227, 183, 101, 0.16), 0 0 8px rgba(227, 183, 101, 0.4);
+  box-shadow: 0 0 0 3px rgba(227, 183, 101, 0.18);
 }
 .mapa-legenda { display: block; margin-top: 8px; font-size: 11.5px; text-align: center; color: var(--op-secundario); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 :root[data-tema='claro'] .mapa-quadro { background-image: url("../assets/mapa-brasil-light.svg"); }
 :root[data-tema='claro'] .mapa-legenda { color: var(--claro-texto-fraco); }
-:root[data-tema='claro'] .mapa-ponto { background: #c58a1a; box-shadow: 0 0 0 2px rgba(197, 138, 26, 0.16), 0 0 8px rgba(197, 138, 26, 0.35); }
-:root[data-tema='claro'] .mapa-ponto::after { border-color: rgba(197, 138, 26, 0.55); }
+:root[data-tema='claro'] .mapa-ponto { background: #b69346; box-shadow: 0 0 0 3px rgba(182, 147, 70, 0.2); }
 :root[data-tema='claro'] .mapa-operacao:hover { background-color: color-mix(in srgb, var(--claro-texto) 4%, transparent); }
-@media (prefers-reduced-motion: no-preference) {
-  .mapa-ponto::after {
-    content: ''; position: absolute; inset: -5px; border-radius: 50%; border: 1px solid rgba(227, 183, 101, 0.55);
-    animation: mapa-pulso 2.6s ease-out infinite; animation-delay: inherit;
-  }
-}
-@keyframes mapa-pulso { from { transform: scale(0.55); opacity: 0.9; } to { transform: scale(2.3); opacity: 0; } }
 /* em janela baixa ou no celular o menu não tem espaço para o mapa */
 @media (max-height: 820px), (max-width: 780px) { .mapa-operacao { display: none !important; } }
 
@@ -158,3 +150,6 @@
   .perfil-gatilho .usuario-dados { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
   .perfil-seta { display: none; }
 }
+
+/* ícones de linha: um tamanho (16px) e um traço (1,5) no topo, nas buscas e no menu */
+.botao-paleta svg, .botao-notif svg, .busca-caixa svg { width: 16px; height: 16px; stroke-width: 1.5; }
