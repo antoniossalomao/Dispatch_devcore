@@ -398,10 +398,10 @@ export default class TelaResumo {
 
     area.innerHTML =
       '<svg class="graf-svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="Ocupação dos alojamentos nos últimos 14 dias; hoje ' + rotuloUltimo + '">' +
-      '<defs><linearGradient id="graf-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--destaque)" stop-opacity="0.28"/><stop offset="100%" stop-color="var(--destaque)" stop-opacity="0"/></linearGradient></defs>' +
+      '<defs><linearGradient id="graf-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--destaque, #2f6fde)" stop-opacity="0.28"/><stop offset="100%" stop-color="var(--destaque, #2f6fde)" stop-opacity="0"/></linearGradient></defs>' +
       grade + rotulos +
       '<path d="' + areaPath + '" fill="url(#graf-area)"/>' +
-      '<path d="' + linha + '" fill="none" stroke="var(--destaque)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="' + linha + '" fill="none" stroke="var(--destaque, #2f6fde)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
       '<line class="graf-guia" x1="0" y1="' + padT + '" x2="0" y2="' + base + '" visibility="hidden"/>' +
       '<circle class="graf-ponto-hover" r="3.5" visibility="hidden"/>' +
       '<circle class="graf-destaque" cx="' + ultimo.x.toFixed(1) + '" cy="' + ultimo.y.toFixed(1) + '" r="4"/>' +
