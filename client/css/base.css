@@ -467,6 +467,23 @@ button {
   animation-duration: 0.22s;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
+/* Troca de tema: o tema novo "abre" como um círculo a partir do botão clicado (js/tema.js). Uma única captura da tela
+   é animada no compositor (clip-path), sem transicionar cor de cada elemento, então não trava. */
+:root.tema-vt .menu-lateral,
+:root.tema-vt .topo {
+  view-transition-name: none;
+}
+:root.tema-vt::view-transition-old(root),
+:root.tema-vt::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+:root.tema-vt::view-transition-old(root) {
+  z-index: 1;
+}
+:root.tema-vt::view-transition-new(root) {
+  z-index: 2;
+}
 @media (prefers-reduced-motion: reduce) {
   @view-transition {
     navigation: none;

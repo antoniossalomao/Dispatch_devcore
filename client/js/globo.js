@@ -71,6 +71,16 @@ class GloboMapa {
     this.malha = this.empacotar(pontos);
   }
 
+  // Zoom numa cidade (ponto = {lat, lon} em graus) com os pontos das unidades escondidos; null volta à visão normal.
+  focar(ponto) {
+    if (ponto) this.foco = { lon: (ponto.lon * Math.PI) / 180, lat: (ponto.lat * Math.PI) / 180 };
+    this.focoAlvo = ponto ? 1 : 0;
+    if (this.reduzir) {
+      this.f = this.focoAlvo;
+      if (this.inicio !== null) this.desenhar(this.duracao + 1);
+    }
+  }
+
   definirUnidades(lista) {
     const antigas = new Map(this.unidades.map((u) => [u.chave, u]));
     this.unidades = lista.map((u, i) => {
@@ -260,14 +270,25 @@ class GloboMapa {
     const e = this.suave(prog);
     const zoom = this.suave(Math.max(0, (prog - 0.3) / 0.7));
     const idle = this.reduzir ? 0 : Math.max(0, t - this.duracao);
-    const lon0 = this.ini.lon + (this.alvo.lon - this.ini.lon) * e + Math.sin(idle * 0.45) * 0.06;
-    const lat0 = this.ini.lat + (this.alvo.lat - this.ini.lat) * e + Math.sin(idle * 0.3) * 0.025;
-    const R = (this.ini.raio + (this.alvo.raio - this.ini.raio) * zoom) * L;
+    // foco numa cidade: a câmera anda até ela e aproxima (s vai de 0 a 1 com suavização)
+    const dt = this.ultT === undefined ? 0 : Math.max(0, Math.min(0.1, t - this.ultT));
+    this.ultT = t;
+    const alvoF = this.focoAlvo || 0;
+    this.f = this.f || 0;
+    this.f += Math.sign(alvoF - this.f) * Math.min(Math.abs(alvoF - this.f), dt / 1.1);
+    const s = this.suave(this.f);
+    const fl = this.foco || this.alvo;
+    const lon0 = this.ini.lon + (this.alvo.lon - this.ini.lon) * e + Math.sin(idle * 0.45) * 0.06 * (1 - s);
+    const lat0 = this.ini.lat + (this.alvo.lat - this.ini.lat) * e + Math.sin(idle * 0.3) * 0.025 * (1 - s);
+    const lonC = lon0 + (fl.lon - lon0) * s;
+    const latC = lat0 + (fl.lat - lat0) * s;
+    const R0 = (this.ini.raio + (this.alvo.raio - this.ini.raio) * zoom) * L;
+    const R = R0 + (L * 1.7 - R0) * s;
     const aparecer = Math.min(1, t / 0.6);
-    const sLat0 = Math.sin(lat0);
-    const cLat0 = Math.cos(lat0);
-    const sL0 = Math.sin(lon0);
-    const cL0 = Math.cos(lon0);
+    const sLat0 = Math.sin(latC);
+    const cLat0 = Math.cos(latC);
+    const sL0 = Math.sin(lonC);
+    const cL0 = Math.cos(lonC);
     const cx = W / 2;
     const cy = H / 2;
 
@@ -276,7 +297,7 @@ class GloboMapa {
     // O mundo (contorno, oceano e terra) tem milhares de pontos. Depois da abertura ele quase não se move, então é
     // desenhado uma vez numa camada em cache e só deslocado (o balanço); o que muda de verdade (unidades, pulsos, radar)
     // continua sendo desenhado a cada quadro. Na abertura, o mundo é desenhado ponto a ponto.
-    if (!this.reduzir && t > this.duracao + 0.1 && this.opcoes.cache !== false) {
+    if (!this.reduzir && t > this.duracao + 0.1 && this.opcoes.cache !== false && s === 0) {
       const margem = 28;
       const chaveBase = W + 'x' + H + (claro ? 'c' : 'e') + this.dpr;
       if (!this.base || this.chaveBase !== chaveBase) this.montarBase(claro, cor, chaveBase, margem);
@@ -290,8 +311,8 @@ class GloboMapa {
     }
 
     // radar: escopo com anéis e um feixe girando (entra suave depois da abertura)
-    if (!this.reduzir && t > this.duracao) {
-      const entra = Math.min(1, (t - this.duracao) / 1.2);
+    if (!this.reduzir && t > this.duracao && s < 0.98) {
+      const entra = Math.min(1, (t - this.duracao) / 1.2) * (1 - s);
       const raio = L * 0.42;
       ctx.save();
       ctx.beginPath();
@@ -326,22 +347,23 @@ class GloboMapa {
 
     // unidades: acendem em sequência e emitem dois anéis
     this.tela = [];
+    const ua = 1 - Math.min(1, s * 3); // os pontos somem logo no começo do zoom
     for (const u of this.unidades) {
       const cosDl = u.cLon * cL0 + u.sLon * sL0;
       const v = sLat0 * u.sLat + cLat0 * u.cLat * cosDl;
       if (v <= 0.05) continue;
       const k = Math.max(0, Math.min(1, (t - u.entrada) / 0.5));
-      if (k === 0) continue;
+      if (k === 0 || ua <= 0.02) continue;
       const x = cx + R * u.cLat * (u.sLon * cL0 - u.cLon * sL0);
       const y = cy - R * (cLat0 * u.sLat - sLat0 * u.cLat * cosDl);
       const r = 2.3 * k * (1 + Math.sin(k * Math.PI) * 0.45); // estoura um pouco e assenta
-      this.tela.push({ x: x, y: y, nome: u.nome });
+      if (ua > 0.5) this.tela.push({ x: x, y: y, nome: u.nome });
       ctx.fillStyle = 'rgb(' + rgbU + ')';
-      ctx.globalAlpha = 0.2;
+      ctx.globalAlpha = 0.2 * ua;
       ctx.beginPath();
       ctx.arc(x, y, r * 2.6, 0, Math.PI * 2);
       ctx.fill();
-      ctx.globalAlpha = 1;
+      ctx.globalAlpha = ua;
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);
       ctx.fill();
@@ -350,7 +372,7 @@ class GloboMapa {
         ctx.lineWidth = 1;
         for (const desloc of [0, 1.4]) {
           const ciclo = (((t - u.entrada - u.fase - desloc) / 2.8) % 1 + 1) % 1;
-          ctx.globalAlpha = 0.6 * (1 - ciclo);
+          ctx.globalAlpha = 0.6 * (1 - ciclo) * ua;
           ctx.beginPath();
           ctx.arc(x, y, 2.3 + ciclo * 9, 0, Math.PI * 2);
           ctx.stroke();
