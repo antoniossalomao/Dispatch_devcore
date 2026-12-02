@@ -20,11 +20,11 @@
   --claro-cartao: #16191c;
   --claro-texto: #f3f5f7;
   --claro-texto-fraco: #b4bbc3;
-  --claro-borda: rgba(255, 255, 255, 0.13);
-  --claro-suave: rgba(255, 255, 255, 0.09);
+  --claro-borda: rgba(255, 255, 255, 0.06);
+  --claro-suave: rgba(255, 255, 255, 0.05);
   --claro-anel: rgba(173, 188, 170, 0.25);
   --foco: var(--dc-destaque);
-  --borda-forte: #7d858f;
+  --borda-forte: rgba(255, 255, 255, 0.22);
   --verde: #626b76;
   --verde-hover: #535c67;
   --sombra-1: none;

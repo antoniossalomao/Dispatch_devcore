@@ -46,11 +46,11 @@
   --claro-cartao: #ffffff;
   --claro-texto: #111418;
   --claro-texto-fraco: #3f454d;
-  --claro-borda: #cdd2d8;
-  --claro-suave: #e5e8ec; /* fundo de aba, hover de linha etc */
+  --claro-borda: rgba(17, 20, 24, 0.07);
+  --claro-suave: rgba(17, 20, 24, 0.05); /* fundo de aba, hover de linha etc */
   --claro-anel: rgba(100, 116, 139, 0.25); /* brilho em volta do campo com foco */
   --vermelho: #a84f49;
-  --borda-forte: #7a828d;
+  --borda-forte: rgba(17, 20, 24, 0.22);
 
   /* estados nas telas claras: fundo, borda e texto */
   --ok-claro-fundo: #f1f6f3;
