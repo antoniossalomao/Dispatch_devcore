@@ -498,3 +498,6 @@ dialog { border-radius: 20px; background: var(--card); border-color: var(--line-
 @media (prefers-reduced-motion: reduce) {
   .hf-orbita, .hf-brilho, .t3 i::after, .hm-por, .hero-ctas { animation: none; }
 }
+
+/* telas baixas: o aviso de rolagem sairia colado no botão */
+@media (max-height: 780px) { .t3 { display: none; } .hero-conteudo { padding-top: 24px; } }
