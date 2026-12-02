@@ -127,6 +127,7 @@ class TelaApresentacao {
     this.prepararAnimacoes();
     this.configurarRolagemSuave();
     this.configurarCursor();
+    this.configurarEfeitos();
     this.iniciarLaco();
   }
 
@@ -686,12 +687,39 @@ class TelaApresentacao {
     // na abertura, o texto sobe e some enquanto o fundo desce mais devagar
     const quantoSaiuDoHero = Math.min(1, y / window.innerHeight);
     if (quantoSaiuDoHero < 1) {
-      this.fundoHero.style.transform = 'translateY(' + (y * 0.22).toFixed(1) + 'px)';
-      this.textoHero.style.opacity = (1 - Math.min(1, quantoSaiuDoHero * 1.6)).toFixed(3);
-      this.textoHero.style.transform = 'translateY(' + (-y * 0.18).toFixed(1) + 'px)';
+      this.fundoHero.style.transform = 'translateY(' + (y * 0.12).toFixed(1) + 'px)';
       this.setaHero.style.opacity = (1 - Math.min(1, quantoSaiuDoHero * 3)).toFixed(3);
     }
     this.aplicarParallax();
+    // a janela do produto "se levanta" (inclinação 6° -> 0°) conforme a página rola
+    if (this.produtoHero) {
+      const inclina = Math.max(0, 6 * (1 - y / (window.innerHeight * 0.75)));
+      this.produtoHero.style.setProperty('--tilt', inclina.toFixed(2) + 'deg');
+    }
+  }
+
+  /* ===== efeitos: brilho que segue o mouse nos cartões e números do produto que contam ===== */
+
+  configurarEfeitos() {
+    this.produtoHero = document.querySelector('.hero-produto');
+    if (this.reduzirMovimento) return;
+    if (this.mouseFino) {
+      document.addEventListener(
+        'pointermove',
+        (evento) => {
+          const cartao = evento.target.closest && evento.target.closest('.frente, .peca, .plano, .sobre .pilares > div');
+          if (!cartao) return;
+          const caixa = cartao.getBoundingClientRect();
+          cartao.style.setProperty('--mx', (evento.clientX - caixa.left).toFixed(0) + 'px');
+          cartao.style.setProperty('--my', (evento.clientY - caixa.top).toFixed(0) + 'px');
+        },
+        { passive: true }
+      );
+    }
+    // os indicadores da prévia do produto contam de 0 até o valor quando a página abre
+    setTimeout(() => {
+      document.querySelectorAll('.hp-kpis b').forEach((b) => this.contarNumero(b));
+    }, 900);
   }
 
   /* ===== cursor sobre as telas ===== */
