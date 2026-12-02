@@ -15,31 +15,31 @@
 
 /* tema escuro */
 :root[data-tema='escuro'] {
-  /* Modo escuro mais suave: texto sem branco estourado, bordas translúcidas e superfícies com pouco degrau entre si. */
+  /* Modo escuro com bom contraste: texto claro, bordas translúcidas e superfícies com pouco degrau entre si. */
   --claro-fundo: var(--op-fundo);
   --claro-cartao: #16191c;
-  --claro-texto: #dcdfe3;
-  --claro-texto-fraco: #8f969f;
-  --claro-borda: rgba(255, 255, 255, 0.07);
-  --claro-suave: rgba(255, 255, 255, 0.055);
+  --claro-texto: #f3f5f7;
+  --claro-texto-fraco: #b4bbc3;
+  --claro-borda: rgba(255, 255, 255, 0.13);
+  --claro-suave: rgba(255, 255, 255, 0.09);
   --claro-anel: rgba(173, 188, 170, 0.25);
   --foco: var(--dc-destaque);
-  --borda-forte: #5f6670;
+  --borda-forte: #7d858f;
   --verde: #626b76;
   --verde-hover: #535c67;
   --sombra-1: none;
   --sombra-2: 0 10px 28px rgba(0, 0, 0, 0.5);
   --ok-claro-fundo: #1b2420;
   --ok-claro-borda: #33473d;
-  --ok-claro-texto: #a6c5b4;
+  --ok-claro-texto: #bfe0cd;
   --erro-claro-fundo: #2a1f20;
   --erro-claro-borda: #5b3a3a;
-  --erro-claro-texto: #e0a6a2;
+  --erro-claro-texto: #f3bdb9;
   --atencao-claro-fundo: #2c281f;
   --atencao-claro-borda: #554b36;
-  --atencao-claro-texto: #d1bc8c;
+  --atencao-claro-texto: #e8d3a0;
   --info-claro-fundo: #29271f;
-  --info-claro-texto: #cfc39c;
+  --info-claro-texto: #e4d8ae;
   --superficie-2: #202429;
   color-scheme: dark;
 }
