@@ -46,7 +46,7 @@
 .botao-tema[aria-checked='true'] .interruptor { background: var(--capacete, #cfad68); }
 .botao-tema[aria-checked='true'] .interruptor::after { transform: translateX(14px); }
 
-/* ===== menu lateral: um pouco mais largo, linhas finas e item ativo translúcido =====
+/* ===== menu lateral (escuro nos dois temas): um pouco mais largo, linhas finas e item ativo translúcido =====
    O menu é escuro nos dois temas, então as cores aqui são brancas com transparência (não seguem o tema). */
 .menu-lateral { padding: 20px 14px 12px; border-right: 1px solid rgba(255, 255, 255, 0.06); }
 @media (min-width: 781px) { .menu-lateral { width: 272px; } } /* era 232px; no celular continua em largura total */
@@ -56,7 +56,6 @@
 .menu-marca-link { display: flex; align-items: center; gap: 8px; min-width: 0; color: inherit; text-decoration: none; }
 .menu-logo { flex: none; }
 .menu-empresa { min-width: 0; margin: 0; padding-left: 8px; border-left: 1px solid rgba(255, 255, 255, 0.14); font-size: 12px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-:root[data-tema='claro'] .menu-empresa { border-left-color: var(--claro-borda); }
 .menu-secao { padding: 0 12px; margin-bottom: 8px; font-size: 13px; }
 .menu-lista { gap: 4px; }
 .menu-item { height: 38px; gap: 12px; padding: 0 12px; border-radius: 10px; font-size: 14px; }
@@ -70,35 +69,6 @@
 }
 .menu-item.ativo svg { color: #fff; }
 .menu-rodape { margin-top: auto; padding: 12px 0 0; border-top: 1px solid rgba(255, 255, 255, 0.06); }
-
-/* ===== menu lateral no tema claro: fundo claro, texto escuro e linhas cinza bem finas ===== */
-:root[data-tema='claro'] .menu-lateral {
-  background-color: var(--claro-cartao);
-  color: var(--claro-texto-fraco);
-  border-right-color: var(--claro-borda);
-}
-:root[data-tema='claro'] .menu-marca { border-bottom-color: var(--claro-borda); }
-:root[data-tema='claro'] .menu-rodape { border-top-color: var(--claro-borda); }
-:root[data-tema='claro'] .menu-logo { color: var(--claro-texto); }
-:root[data-tema='claro'] :is(.menu-empresa, .menu-secao) { color: var(--claro-texto-fraco); }
-:root[data-tema='claro'] .menu-item { color: var(--claro-texto-fraco); }
-:root[data-tema='claro'] .menu-item:hover {
-  background-color: color-mix(in srgb, var(--claro-texto) 5%, transparent);
-  color: var(--claro-texto);
-}
-:root[data-tema='claro'] .menu-item.ativo {
-  background-color: color-mix(in srgb, var(--claro-texto) 7%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--claro-texto) 5%, transparent);
-  color: var(--claro-texto);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-:root[data-tema='claro'] .menu-item.ativo svg { color: var(--claro-texto); }
-/* marca: quadradinho escuro com o símbolo claro, para aparecer sobre o fundo claro */
-:root[data-tema='claro'] .menu-logo::before {
-  background-color: var(--claro-texto);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 6l6 6-6 6M12 6l6 6-6 6' fill='none' stroke='%23ffffff' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-}
 
 @media (max-width: 780px) {
   .perfil-gatilho .usuario-dados, .perfil-seta { display: none; }
@@ -123,8 +93,7 @@
   mask-image: radial-gradient(circle at 50% 50%, #000 62%, transparent 100%);
 }
 /* globo em canvas (js/mapa.js): ocupa o quadro todo; a imagem de fundo só aparece se o canvas não funcionar */
-.mapa-quadro.mapa-quadro-globo,
-:root[data-tema='claro'] .mapa-quadro.mapa-quadro-globo { background-image: none; }
+.mapa-quadro.mapa-quadro-globo { background-image: none; }
 /* bordas esmaecidas nos quatro lados (máscara de gradiente): o mapa se dissolve no menu, sem recorte quadrado */
 .mapa-quadro-globo {
   -webkit-mask-image: linear-gradient(to right, transparent 0, #000 22%, #000 78%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 22%, #000 78%, transparent 100%);
@@ -134,9 +103,6 @@
 }
 .mapa-globo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .mapa-legenda { display: block; margin-top: 8px; font-size: 11.5px; text-align: center; color: var(--op-secundario); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-:root[data-tema='claro'] .mapa-quadro { background-image: url("../assets/mapa-brasil-light.svg"); }
-:root[data-tema='claro'] .mapa-legenda { color: var(--claro-texto-fraco); }
-:root[data-tema='claro'] .mapa-operacao:hover { background-color: color-mix(in srgb, var(--claro-texto) 4%, transparent); }
 /* em janela baixa ou no celular o menu não tem espaço para o mapa */
 @media (max-height: 820px), (max-width: 780px) { .mapa-operacao { display: none !important; } }
 

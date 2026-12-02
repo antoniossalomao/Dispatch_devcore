@@ -57,7 +57,8 @@ class MapaOperacao {
     this.quadro.appendChild(canvas);
     this.quadro.classList.add('mapa-quadro-globo');
     const reduzir = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    this.globo = new GloboMapa(canvas, reduzir);
+    // o menu lateral é escuro nos dois temas: o globo usa sempre a paleta escura
+    this.globo = new GloboMapa(canvas, reduzir, { tema: 'escuro' });
     // a terra do mundo todo vem de assets/mundo-pontos.json (gerado a partir do Natural Earth)
     this.terraPronta = fetch('assets/mundo-pontos.json')
       .then((r) => (r.ok ? r.json() : null))

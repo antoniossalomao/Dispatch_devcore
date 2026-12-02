@@ -3,7 +3,8 @@
 // Abertura: o globo gira mostrando os continentes e vai se aproximando do Brasil; depois as unidades acendem e o globo
 // fica balançando de leve, com brilho percorrendo a terra, anéis de pulso e um radar. As unidades usam a cor de destaque.
 class GloboMapa {
-  // opcoes: { cor: [r,g,b] (fixa), tema: 'claro'|'escuro' (fixo), raioAlvo, duracao } — sem opções segue o tema e a cor de destaque.
+  // opcoes: { cor: [r,g,b] (fixa), tema: 'claro'|'escuro' (fixo), raioAlvo, duracao, dprMax, fps, pontosRetos }
+  // sem opções segue o tema e a cor de destaque. dprMax/fps/pontosRetos deixam o desenho mais leve em globos grandes.
   constructor(canvas, reduzirMovimento, opcoes) {
     this.opcoes = opcoes || {};
     this.canvas = canvas;
@@ -19,6 +20,11 @@ class GloboMapa {
     this.alvo = { lon: -53 * Math.PI / 180, lat: -14 * Math.PI / 180, raio: this.opcoes.raioAlvo || 0.68 };
     this.ini = { lon: 150 * Math.PI / 180, lat: 22 * Math.PI / 180, raio: 0.42 };
     this.duracao = this.opcoes.duracao || 4.2;
+    this.visivel = true;
+    if (typeof IntersectionObserver === 'function') {
+      // fora da tela não desenha nada (antes continuava gastando processador mesmo rolado para longe)
+      new IntersectionObserver((e) => (this.visivel = e.some((x) => x.isIntersecting))).observe(canvas);
+    }
     this.criarMalha();
     this.observar();
     canvas.addEventListener('mousemove', (e) => this.dica(e));
@@ -90,7 +96,7 @@ class GloboMapa {
       const largura = Math.round(this.canvas.clientWidth);
       const altura = Math.round(this.canvas.clientHeight);
       if (largura === 0 || altura === 0 || (largura === this.largura && altura === this.altura)) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, this.opcoes.dprMax || 2);
       this.largura = largura;
       this.altura = altura;
       this.tamanho = Math.min(largura, altura); // o raio do globo é proporcional ao menor lado
@@ -113,9 +119,19 @@ class GloboMapa {
     // a abertura só começa com a página parada de carregar (gráficos e tabelas): assim ela não engasga
     const comecar = () => {
       this.inicio = performance.now();
+      let pular = false;
+      let ultimo = 0;
+      const intervaloMin = this.opcoes.fps ? 1000 / this.opcoes.fps - 3 : 0;
       const quadro = (agora) => {
-        // o mapa some em janelas baixas (display:none): não gasta processador à toa
-        if (this.canvas.offsetParent !== null && !document.hidden) this.desenhar((agora - this.inicio) / 1000);
+        const t = (agora - this.inicio) / 1000;
+        // depois da abertura o movimento é lento: 30 quadros por segundo bastam e gastam metade do processador
+        pular = t > this.duracao + 1 ? !pular : false;
+        const cedo = intervaloMin && agora - ultimo < intervaloMin;
+        // o mapa some em janelas baixas (display:none) ou fora da tela: não gasta processador à toa
+        if (!pular && !cedo && this.visivel && this.canvas.offsetParent !== null && !document.hidden) {
+          ultimo = agora;
+          this.desenhar(t);
+        }
         requestAnimationFrame(quadro);
       };
       requestAnimationFrame(quadro);
@@ -142,6 +158,89 @@ class GloboMapa {
     this.claroCache = claro;
     this.rgbCache = rgb;
     return rgb;
+  }
+
+  // Desenha o mundo (contorno do globo, malha do oceano e terra) numa área de d.W x d.H.
+  pintarMundo(ctx, d) {
+    const { W, H, L, cx, cy, R, sLat0, cLat0, sL0, cL0, cor, aparecer, t } = d;
+    // contorno do globo: só enquanto ele aparece quase inteiro (depois o zoom o leva para fora do quadro)
+    const inteiro = Math.max(0, Math.min(1, (0.75 * L - R) / (0.25 * L)));
+    if (inteiro > 0) {
+      ctx.globalAlpha = aparecer * inteiro;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.fillStyle = cor.corpo;
+      ctx.fill();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = cor.borda;
+      ctx.stroke();
+    }
+
+    // malha do oceano (1 px)
+    ctx.fillStyle = cor.malha;
+    const M = this.malha;
+    for (let i = 0; i < M.length; i += 4) {
+      const cosDl = M[i + 1] * cL0 + M[i] * sL0;
+      const v = sLat0 * M[i + 2] + cLat0 * M[i + 3] * cosDl;
+      if (v <= 0.02) continue;
+      ctx.globalAlpha = aparecer * 0.16 * v;
+      ctx.fillRect(cx + R * M[i + 3] * (M[i] * cL0 - M[i + 1] * sL0) - 0.5, cy - R * (cLat0 * M[i + 2] - sLat0 * M[i + 3] * cosDl) - 0.5, 1, 1);
+    }
+
+    // terra: um desenho por faixa de brilho (6 no total). Muito afastado, usa metade dos pontos.
+    const T = this.terra;
+    const passo = R < 0.55 * L ? 8 : 4;
+    const rPonto = Math.max(0.5, R * 0.0045);
+    const arco = !this.opcoes.pontosRetos && rPonto >= 0.7;
+    const FAIXAS = 6;
+    const lotes = [];
+    for (let f = 0; f < FAIXAS; f++) lotes.push(new Path2D());
+    const fase = this.reduzir ? 0 : t * 61;
+    for (let i = 0; i < T.length; i += passo) {
+      const sl = T[i];
+      const cl = T[i + 1];
+      const sLat = T[i + 2];
+      const cLat = T[i + 3];
+      const cosDl = cl * cL0 + sl * sL0;
+      const v = sLat0 * sLat + cLat0 * cLat * cosDl;
+      if (v <= 0.02) continue;
+      const x = cx + R * cLat * (sl * cL0 - cl * sL0);
+      if (x < -3 || x > W + 3) continue;
+      const y = cy - R * (cLat0 * sLat - sLat0 * cLat * cosDl);
+      if (y < -3 || y > H + 3) continue;
+      const brilho = this.reduzir ? 1 : this.onda[(((x + y) * 1.83 + fase) | 0) & 255];
+      const nivel = Math.min(FAIXAS - 1, ((Math.min(1, v * 2.2) * brilho * FAIXAS) | 0));
+      if (arco) {
+        lotes[nivel].moveTo(x + rPonto, y);
+        lotes[nivel].arc(x, y, rPonto, 0, Math.PI * 2);
+      } else {
+        lotes[nivel].rect(x - rPonto, y - rPonto, rPonto * 2, rPonto * 2);
+      }
+    }
+    ctx.fillStyle = cor.terra;
+    for (let f = 0; f < FAIXAS; f++) {
+      ctx.globalAlpha = aparecer * cor.terraA * ((f + 1) / FAIXAS);
+      ctx.fill(lotes[f]);
+    }
+  }
+
+  // Camada em cache do mundo na visão final (Brasil), com uma margem para o balanço poder deslocá-la sem mostrar borda.
+  montarBase(claro, cor, chave, margem) {
+    const W = this.largura;
+    const H = this.altura;
+    const L = this.tamanho;
+    const canvas = document.createElement('canvas');
+    canvas.width = (W + 2 * margem) * this.dpr;
+    canvas.height = (H + 2 * margem) * this.dpr;
+    const bctx = canvas.getContext('2d');
+    bctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    this.pintarMundo(bctx, {
+      W: W + 2 * margem, H: H + 2 * margem, L: L, cx: W / 2 + margem, cy: H / 2 + margem,
+      R: this.alvo.raio * L, sLat0: Math.sin(this.alvo.lat), cLat0: Math.cos(this.alvo.lat),
+      sL0: Math.sin(this.alvo.lon), cL0: Math.cos(this.alvo.lon), cor: cor, aparecer: 1, t: this.duracao
+    });
+    this.base = canvas;
+    this.chaveBase = chave;
   }
 
   desenhar(t) {
@@ -174,64 +273,20 @@ class GloboMapa {
 
     ctx.clearRect(0, 0, W, H);
 
-    // contorno do globo: só enquanto ele aparece quase inteiro (depois o zoom o leva para fora do quadro)
-    const inteiro = Math.max(0, Math.min(1, (0.75 * L - R) / (0.25 * L)));
-    if (inteiro > 0) {
-      ctx.globalAlpha = aparecer * inteiro;
-      ctx.beginPath();
-      ctx.arc(cx, cy, R, 0, Math.PI * 2);
-      ctx.fillStyle = cor.corpo;
-      ctx.fill();
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = cor.borda;
-      ctx.stroke();
-    }
-
-    // malha do oceano (1 px)
-    ctx.fillStyle = cor.malha;
-    const M = this.malha;
-    for (let i = 0; i < M.length; i += 4) {
-      const cosDl = M[i + 1] * cL0 + M[i] * sL0;
-      const v = sLat0 * M[i + 2] + cLat0 * M[i + 3] * cosDl;
-      if (v <= 0.02) continue;
-      ctx.globalAlpha = aparecer * 0.16 * v;
-      ctx.fillRect(cx + R * M[i + 3] * (M[i] * cL0 - M[i + 1] * sL0) - 0.5, cy - R * (cLat0 * M[i + 2] - sLat0 * M[i + 3] * cosDl) - 0.5, 1, 1);
-    }
-
-    // terra: um desenho por faixa de brilho (6 no total). Muito afastado, usa metade dos pontos.
-    const T = this.terra;
-    const passo = R < 0.55 * L ? 8 : 4;
-    const rPonto = Math.max(0.5, R * 0.0045);
-    const arco = rPonto >= 0.7;
-    const FAIXAS = 6;
-    const lotes = [];
-    for (let f = 0; f < FAIXAS; f++) lotes.push(new Path2D());
-    const fase = this.reduzir ? 0 : t * 61;
-    for (let i = 0; i < T.length; i += passo) {
-      const sl = T[i];
-      const cl = T[i + 1];
-      const sLat = T[i + 2];
-      const cLat = T[i + 3];
-      const cosDl = cl * cL0 + sl * sL0;
-      const v = sLat0 * sLat + cLat0 * cLat * cosDl;
-      if (v <= 0.02) continue;
-      const x = cx + R * cLat * (sl * cL0 - cl * sL0);
-      if (x < -3 || x > W + 3) continue;
-      const y = cy - R * (cLat0 * sLat - sLat0 * cLat * cosDl);
-      if (y < -3 || y > H + 3) continue;
-      const brilho = this.reduzir ? 1 : this.onda[(((x + y) * 1.83 + fase) | 0) & 255];
-      const nivel = Math.min(FAIXAS - 1, ((Math.min(1, v * 2.2) * brilho * FAIXAS) | 0));
-      if (arco) {
-        lotes[nivel].moveTo(x + rPonto, y);
-        lotes[nivel].arc(x, y, rPonto, 0, Math.PI * 2);
-      } else {
-        lotes[nivel].rect(x - rPonto, y - rPonto, rPonto * 2, rPonto * 2);
-      }
-    }
-    ctx.fillStyle = cor.terra;
-    for (let f = 0; f < FAIXAS; f++) {
-      ctx.globalAlpha = aparecer * cor.terraA * ((f + 1) / FAIXAS);
-      ctx.fill(lotes[f]);
+    // O mundo (contorno, oceano e terra) tem milhares de pontos. Depois da abertura ele quase não se move, então é
+    // desenhado uma vez numa camada em cache e só deslocado (o balanço); o que muda de verdade (unidades, pulsos, radar)
+    // continua sendo desenhado a cada quadro. Na abertura, o mundo é desenhado ponto a ponto.
+    if (!this.reduzir && t > this.duracao + 0.1 && this.opcoes.cache !== false) {
+      const margem = 28;
+      const chaveBase = W + 'x' + H + (claro ? 'c' : 'e') + this.dpr;
+      if (!this.base || this.chaveBase !== chaveBase) this.montarBase(claro, cor, chaveBase, margem);
+      // deslocamento equivalente ao balanço de lon0/lat0 (ângulos pequenos)
+      const dx = -R * Math.cos(this.alvo.lat) * (lon0 - this.alvo.lon);
+      const dy = R * 0.97 * (lat0 - this.alvo.lat);
+      ctx.globalAlpha = 1;
+      ctx.drawImage(this.base, -margem + dx, -margem + dy, W + 2 * margem, H + 2 * margem);
+    } else {
+      this.pintarMundo(ctx, { W: W, H: H, L: L, cx: cx, cy: cy, R: R, sLat0: sLat0, cLat0: cLat0, sL0: sL0, cL0: cL0, cor: cor, aparecer: aparecer, t: t });
     }
 
     // radar: escopo com anéis e um feixe girando (entra suave depois da abertura)
