@@ -1,6 +1,260 @@
 // Mapa do Brasil no menu lateral: um ponto dourado em cada cidade onde há alojamento ativo.
 // As posições vêm da latitude/longitude das cidades abaixo (projeção equiretangular do mapa de pontos);
 // cidade que não está na lista não ganha ponto, mas continua na contagem da legenda.
+// Globo em canvas: os pontos do mapa (assets/mapa-brasil-*.svg) viram terra numa esfera projetada em 3D.
+// Abertura: um globo pequeno gira e vai se aproximando do Brasil; depois as unidades acendem e o globo fica
+// balançando de leve, com brilho percorrendo a terra, anéis de pulso e uma varredura de radar.
+class GloboMapa {
+  constructor(canvas, reduzirMovimento) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.reduzir = reduzirMovimento;
+    this.terra = [];     // [lon, sen(lat), cos(lat)] de cada ponto de terra (em radianos)
+    this.malha = [];     // pontos fracos do "oceano", só para a rotação ser percebida
+    this.unidades = [];  // { lon, lat, sLat, cLat, nome, aparece, fase }
+    this.tamanho = 0;
+    this.inicio = null;
+    this.tela = [];      // posição das unidades na tela (para o tooltip)
+    // visão final (Brasil) e da abertura
+    this.alvo = { lon: -53 * Math.PI / 180, lat: -14 * Math.PI / 180, raio: 1.1 };
+    this.ini = { lon: 25 * Math.PI / 180, lat: 20 * Math.PI / 180, raio: 0.4 };
+    this.duracao = 3.4;
+    this.criarMalha();
+    this.observar();
+    canvas.addEventListener('mousemove', (e) => this.dica(e));
+    canvas.addEventListener('mouseleave', () => (canvas.title = ''));
+  }
+
+  // x,y do SVG (mesma projeção de MapaOperacao.posicao) -> radianos
+  carregarTerra(svg) {
+    const re = /M([\d.]+) ([\d.]+)h0/g;
+    let m;
+    this.terra = [];
+    while ((m = re.exec(svg))) {
+      const lon = (((parseFloat(m[1]) + 1) * 360) / 1200 - 180) * Math.PI / 180;
+      const lat = (80.4 - (parseFloat(m[2]) * 360) / 1200) * Math.PI / 180;
+      this.terra.push([lon, Math.sin(lat), Math.cos(lat)]);
+    }
+  }
+
+  criarMalha() {
+    for (let lat = -76; lat <= 76; lat += 8) {
+      const passo = Math.max(8, Math.round(8 / Math.cos((lat * Math.PI) / 180)));
+      for (let lon = -180; lon < 180; lon += passo) {
+        const la = (lat * Math.PI) / 180;
+        this.malha.push([(lon * Math.PI) / 180, Math.sin(la), Math.cos(la)]);
+      }
+    }
+  }
+
+  definirUnidades(lista) {
+    const antigas = new Map(this.unidades.map((u) => [u.chave, u]));
+    this.unidades = lista.map((u, i) => {
+      const velha = antigas.get(u.chave);
+      return {
+        chave: u.chave,
+        nome: u.nome,
+        lon: (u.lon * Math.PI) / 180,
+        sLat: Math.sin((u.lat * Math.PI) / 180),
+        cLat: Math.cos((u.lat * Math.PI) / 180),
+        // quem já estava no mapa não "acende" de novo; as novas acendem em sequência
+        entrada: velha ? velha.entrada : this.duracao - 0.4 + i * 0.1,
+        fase: (i * 0.7) % 2.8
+      };
+    });
+  }
+
+  observar() {
+    const ajustar = () => {
+      const lado = Math.round(this.canvas.clientWidth);
+      if (lado === 0 || lado === this.tamanho) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.tamanho = lado;
+      this.dpr = dpr;
+      this.varredura = null;
+      this.canvas.width = lado * dpr;
+      this.canvas.height = lado * dpr;
+      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (this.reduzir) this.desenhar(this.duracao + 1);
+    };
+    if (typeof ResizeObserver === 'function') new ResizeObserver(ajustar).observe(this.canvas);
+    ajustar();
+  }
+
+  iniciar() {
+    this.inicio = performance.now();
+    if (this.reduzir) {
+      this.desenhar(this.duracao + 1);
+      document.addEventListener('dispatch:aparencia', () => this.desenhar(this.duracao + 1));
+      return;
+    }
+    const quadro = (agora) => {
+      // o mapa some em janelas baixas (display:none): não gasta processador à toa
+      if (this.canvas.offsetParent !== null && !document.hidden) {
+        this.desenhar((agora - this.inicio) / 1000);
+      }
+      requestAnimationFrame(quadro);
+    };
+    requestAnimationFrame(quadro);
+  }
+
+  suave(x) {
+    return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  }
+
+  desenhar(t) {
+    const L = this.tamanho;
+    if (!L) return;
+    const ctx = this.ctx;
+    const claro = document.documentElement.getAttribute('data-tema') === 'claro';
+    const cor = claro
+      ? { terra: [91, 100, 112], terraA: 0.74, malha: [91, 100, 112], ponto: [182, 147, 70], corpo: 'rgba(0,0,0,0.035)', borda: 'rgba(0,0,0,0.12)' }
+      : { terra: [163, 170, 180], terraA: 0.8, malha: [163, 170, 180], ponto: [227, 183, 101], corpo: 'rgba(255,255,255,0.03)', borda: 'rgba(255,255,255,0.13)' };
+
+    // câmera: abertura (globo girando e se aproximando) e depois balanço leve em volta do Brasil
+    const e = this.suave(Math.min(t / this.duracao, 1));
+    const idle = this.reduzir ? 0 : Math.max(0, t - this.duracao);
+    const lon0 = this.ini.lon + (this.alvo.lon - this.ini.lon) * e + Math.sin(idle * 0.45) * 0.06;
+    const lat0 = this.ini.lat + (this.alvo.lat - this.ini.lat) * e + Math.sin(idle * 0.3) * 0.025;
+    const R = (this.ini.raio + (this.alvo.raio - this.ini.raio) * e) * L;
+    const aparecer = Math.min(1, t / 0.5);
+    const sLat0 = Math.sin(lat0);
+    const cLat0 = Math.cos(lat0);
+    const cx = L / 2;
+    const cy = L / 2;
+
+    ctx.clearRect(0, 0, L, L);
+    ctx.globalAlpha = aparecer;
+
+    // corpo da esfera
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fillStyle = cor.corpo;
+    ctx.fill();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = cor.borda;
+    ctx.stroke();
+
+    const projetar = (lon, sLat, cLat) => {
+      const dl = lon - lon0;
+      const cosDl = Math.cos(dl);
+      return {
+        v: sLat0 * sLat + cLat0 * cLat * cosDl, // > 0: do lado de cá do globo
+        x: cx + R * cLat * Math.sin(dl),
+        y: cy - R * (cLat0 * sLat - sLat0 * cLat * cosDl)
+      };
+    };
+
+    // malha do oceano
+    ctx.fillStyle = 'rgb(' + cor.malha.join(',') + ')';
+    for (const [lon, sLat, cLat] of this.malha) {
+      const q = projetar(lon, sLat, cLat);
+      if (q.v <= 0.02) continue;
+      ctx.globalAlpha = aparecer * 0.16 * q.v;
+      ctx.fillRect(q.x - 0.5, q.y - 0.5, 1, 1);
+    }
+
+    // terra: brilho que percorre o mapa (só depois da abertura)
+    const raioPonto = Math.max(0.5, R * 0.0042);
+    ctx.fillStyle = 'rgb(' + cor.terra.join(',') + ')';
+    for (const [lon, sLat, cLat] of this.terra) {
+      const q = projetar(lon, sLat, cLat);
+      if (q.v <= 0.02) continue;
+      const onda = this.reduzir ? 1 : 0.8 + 0.2 * Math.sin(t * 1.5 + (q.x + q.y) * 0.045);
+      ctx.globalAlpha = aparecer * cor.terraA * Math.min(1, q.v * 2.2) * onda;
+      ctx.beginPath();
+      ctx.arc(q.x, q.y, raioPonto, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // varredura de radar: feixe girando, com a borda esmaecendo (desenhado à parte e fundido com um gradiente radial)
+    if (!this.reduzir && t > this.duracao && typeof ctx.createConicGradient === 'function') {
+      const entra = Math.min(1, (t - this.duracao) / 1.5);
+      if (!this.varredura) {
+        this.varredura = document.createElement('canvas');
+        this.varredura.width = this.canvas.width;
+        this.varredura.height = this.canvas.height;
+      }
+      const o = this.varredura.getContext('2d');
+      o.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      o.globalCompositeOperation = 'source-over';
+      o.clearRect(0, 0, L, L);
+      const rgbV = cor.ponto.join(',');
+      const g = o.createConicGradient(t * 0.85, cx, cy);
+      g.addColorStop(0, 'rgba(' + rgbV + ',0)');
+      g.addColorStop(0.78, 'rgba(' + rgbV + ',0)');
+      g.addColorStop(0.97, 'rgba(' + rgbV + ',0.2)');
+      g.addColorStop(1, 'rgba(' + rgbV + ',0)');
+      o.fillStyle = g;
+      o.fillRect(0, 0, L, L);
+      o.globalCompositeOperation = 'destination-in';
+      const r = o.createRadialGradient(cx, cy, 0, cx, cy, L * 0.5);
+      r.addColorStop(0, 'rgba(0,0,0,1)');
+      r.addColorStop(0.6, 'rgba(0,0,0,0.8)');
+      r.addColorStop(1, 'rgba(0,0,0,0)');
+      o.fillStyle = r;
+      o.fillRect(0, 0, L, L);
+      ctx.globalAlpha = entra;
+      ctx.drawImage(this.varredura, 0, 0, L, L);
+      ctx.globalAlpha = 1;
+    }
+
+    // unidades: acendem em sequência e emitem dois anéis
+    this.tela = [];
+    const rgb = cor.ponto.join(',');
+    for (const u of this.unidades) {
+      const q = projetar(u.lon, u.sLat, u.cLat);
+      if (q.v <= 0.05) continue;
+      const k = Math.max(0, Math.min(1, (t - u.entrada) / 0.6));
+      if (k === 0) continue;
+      const pop = 1 + Math.sin(k * Math.PI) * 0.45; // estoura um pouco e assenta
+      const r = 2.6 * k * pop;
+      this.tela.push({ x: q.x, y: q.y, nome: u.nome });
+      ctx.globalAlpha = 1;
+      const brilho = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, r * 3.2);
+      brilho.addColorStop(0, 'rgba(' + rgb + ',0.5)');
+      brilho.addColorStop(1, 'rgba(' + rgb + ',0)');
+      ctx.fillStyle = brilho;
+      ctx.beginPath();
+      ctx.arc(q.x, q.y, r * 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgb(' + rgb + ')';
+      ctx.beginPath();
+      ctx.arc(q.x, q.y, r, 0, Math.PI * 2);
+      ctx.fill();
+      if (!this.reduzir && k === 1) {
+        for (const deslocamento of [0, 1.4]) {
+          const fase = (((t - u.entrada - u.fase - deslocamento) / 2.8) % 1 + 1) % 1;
+          ctx.globalAlpha = 0.6 * (1 - fase);
+          ctx.strokeStyle = 'rgb(' + rgb + ')';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(q.x, q.y, 2.6 + fase * 10, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // nome da unidade ao passar o mouse perto do ponto
+  dica(evento) {
+    const caixa = this.canvas.getBoundingClientRect();
+    const x = ((evento.clientX - caixa.left) / caixa.width) * this.tamanho;
+    const y = ((evento.clientY - caixa.top) / caixa.height) * this.tamanho;
+    let achada = null;
+    let menor = 8;
+    for (const p of this.tela) {
+      const d = Math.hypot(p.x - x, p.y - y);
+      if (d < menor) {
+        menor = d;
+        achada = p;
+      }
+    }
+    this.canvas.title = achada ? achada.nome : '';
+  }
+}
+
 class MapaOperacao {
   constructor() {
     // Nome da empresa ao lado do logo: se não couber, o nome completo aparece ao passar o mouse.
@@ -34,6 +288,8 @@ class MapaOperacao {
       'macapa': [0.03, -51.07], 'imperatriz': [-5.52, -47.48], 'foz do iguacu': [-25.52, -54.58], 'dourados': [-22.22, -54.81]
     };
     this.timer = null;
+    this.globo = null;
+    this.iniciarGlobo();
     this.carregar();
     // Depois de qualquer gravação (novo alojamento, mudança de status...), atualiza os pontos.
     document.addEventListener('dispatch:requisicao-fim', (evento) => {
@@ -60,6 +316,23 @@ class MapaOperacao {
     return { esquerda: ((x - x0) / largura) * 100, topo: ((y - y0) / altura) * 100 };
   }
 
+  // Troca a imagem fixa por um globo em canvas (a imagem continua como plano B se o navegador não suportar).
+  iniciarGlobo() {
+    const canvas = document.createElement('canvas');
+    if (!canvas.getContext || !canvas.getContext('2d')) return;
+    canvas.className = 'mapa-globo';
+    canvas.setAttribute('aria-hidden', 'true');
+    this.quadro.appendChild(canvas);
+    this.quadro.classList.add('mapa-quadro-globo');
+    const reduzir = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.globo = new GloboMapa(canvas, reduzir);
+    // os pontos de terra vêm do mesmo SVG do plano B (vira lista de lat/lon)
+    this.terraPronta = fetch('assets/mapa-brasil-dark.svg')
+      .then((r) => (r.ok ? r.text() : ''))
+      .then((svg) => this.globo.carregarTerra(svg))
+      .catch(() => {});
+  }
+
   async carregar() {
     try {
       const resposta = await chamarApi('/api/alojamentos');
@@ -72,29 +345,31 @@ class MapaOperacao {
         this.caixa.hidden = true;
         return;
       }
-      this.quadro.replaceChildren();
       const vistas = new Set();
+      const unidades = [];
       lista.forEach((alojamento) => {
         const chave = this.normalizar(alojamento.cidade);
         const coord = this.cidades[chave];
         if (!coord || vistas.has(chave)) return;
         vistas.add(chave);
-        const { esquerda, topo } = this.posicao(coord[0], coord[1]);
-        if (esquerda < 0 || esquerda > 100 || topo < 0 || topo > 100) return;
-        const ponto = document.createElement('i');
-        ponto.className = 'mapa-ponto';
-        ponto.style.left = esquerda.toFixed(1) + '%';
-        ponto.style.top = topo.toFixed(1) + '%';
-        // --entrada: cada ponto "acende" um depois do outro; --pulso: os anéis não pulsam todos juntos.
-        ponto.style.setProperty('--entrada', (vistas.size * 0.09).toFixed(2) + 's');
-        ponto.style.setProperty('--pulso', ((vistas.size * 0.7) % 2.8).toFixed(2) + 's');
-        ponto.title = alojamento.nome + ' · ' + String(alojamento.cidade).split('/')[0].trim();
-        this.quadro.appendChild(ponto);
+        unidades.push({
+          chave: chave,
+          nome: alojamento.nome + ' · ' + String(alojamento.cidade).split('/')[0].trim(),
+          lat: coord[0],
+          lon: coord[1]
+        });
       });
       const cidades = Array.from(new Set(lista.map((a) => String(a.cidade).split('/')[0].trim())));
       this.legenda.textContent = lista.length + (lista.length === 1 ? ' unidade em operação' : ' unidades em operação');
       this.legenda.title = cidades.join(', ');
       this.caixa.hidden = false;
+
+      if (this.globo) {
+        await this.terraPronta;
+        this.globo.definirUnidades(unidades);
+        // a abertura só começa uma vez, quando o mapa aparece pela primeira vez
+        if (this.globo.inicio === null) this.globo.iniciar();
+      }
     } catch (erro) {
       this.caixa.hidden = true;
     }

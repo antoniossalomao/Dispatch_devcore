@@ -923,3 +923,17 @@
 .grade-graficos .bloco-cabecalho .kpi-complemento {
   white-space: nowrap;
 }
+
+/* "Movimentações recentes" não estica a linha: quem manda na altura é o cartão ao lado (coluna lateral);
+   se sobrar linha, a tabela rola dentro do cartão em vez de empurrar a grade. */
+@media (min-width: 1141px) {
+  .grade-operacional > .bloco:first-child {
+    height: 0;
+    min-height: 100%;
+  }
+
+  .grade-operacional > .bloco:first-child .tabela-area {
+    min-height: 0;
+    overflow-y: auto;
+  }
+}

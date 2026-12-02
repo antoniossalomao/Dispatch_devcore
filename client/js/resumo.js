@@ -124,8 +124,13 @@ export default class TelaResumo {
         item.status.toLowerCase().indexOf(termo) !== -1
       );
     });
-    this.desenharTabela(filtradas);
-    this.contagem.textContent = filtradas.length + (filtradas.length === 1 ? ' movimentação' : ' movimentações') + ' de ' + this.movimentacoesAtuais.length + ' recentes';
+    // O cartão acompanha a altura do cartão ao lado (ver resumo.css): mostra só as mais recentes; o resto está em Movimentações.
+    const limite = 7;
+    this.desenharTabela(filtradas.slice(0, limite));
+    this.contagem.textContent =
+      filtradas.length > limite
+        ? 'Mostrando ' + limite + ' de ' + filtradas.length + ' movimentações'
+        : filtradas.length + (filtradas.length === 1 ? ' movimentação' : ' movimentações') + ' de ' + this.movimentacoesAtuais.length + ' recentes';
   }
 
   desenharTabela(lista) {
