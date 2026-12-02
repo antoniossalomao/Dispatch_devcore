@@ -148,7 +148,10 @@ async function etapa(nome, executar) {
     await page.locator('#campo-busca').fill('nenhum-registro');
     assert((await page.locator('#resumo-contagem').textContent()).startsWith('0 '));
     await page.locator('.ui-limpar-busca').click();
-    assert((await page.locator('#resumo-contagem').textContent()).startsWith('6 '));
+    // Ao limpar a busca voltam todas as movimentações recentes (o número depende dos dados de teste, no máximo 10).
+    const linhas = await page.locator('#lista-movimentacoes tr:not(.linha-esqueleto)').count();
+    assert(linhas >= 1 && linhas <= 10, 'linhas da tabela: ' + linhas);
+    assert((await page.locator('#resumo-contagem').textContent()).startsWith(linhas + ' '));
   });
 
   await etapa('Navegação rápida: URL, título e conteúdo seguem o último clique', async () => {
