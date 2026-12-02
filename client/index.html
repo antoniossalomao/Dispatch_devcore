@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Jost:wght@300;400;500&family=Josefin+Sans:wght@300;400&display=swap">
   <link rel="stylesheet" href="css/apresentacao.css">
   <script src="js/vendor/lenis.min.js" defer></script>
+  <script src="js/globo.js" defer></script>
   <script src="js/apresentacao.js" defer></script>
   <script src="js/transicao.js"></script>
 </head>
@@ -72,9 +73,111 @@
         <article class="frente"><h3>Pessoas</h3><p>Cadastros, CNH e movimentações, tudo conectado a cada colaborador.</p><ul><li>CNH com aviso de vencimento</li><li>Histórico de cada colaborador</li><li>Quem está alocado onde</li></ul></article>
         <article class="frente"><h3>Alojamentos</h3><p>Quartos, leitos e estadias, com a capacidade acompanhada pelas regras da NR&#8209;24.</p><ul><li>Ocupação por unidade</li><li>Quartos e leitos livres</li><li>Entradas e saídas de estadia</li></ul></article>
         <article class="frente"><h3>Frota</h3><p>Saídas, retornos e quilometragem. Cada veículo com seu histórico completo.</p><ul><li>Quem está com cada veículo</li><li>Documentos e licenciamento</li><li>Licença vencida bloqueia a saída</li></ul></article>
+        <article class="frente"><h3>Assistente IA</h3><p>Pergunte em linguagem natural e receba respostas sobre a operação do período.</p><ul><li>Sugestões de pergunta prontas</li><li>Resumo do período em um clique</li><li>Suporte ao uso do sistema</li></ul></article>
+        <article class="frente"><h3>Personalização</h3><p>Cada pessoa deixa o sistema do jeito que trabalha melhor.</p><ul><li>Tema claro ou escuro</li><li>Cor de destaque à escolha</li><li>Zoom da interface</li></ul></article>
         <article class="frente"><h3>Rastreio</h3><p>Relatórios e auditoria para conferir cada alteração feita no sistema.</p><ul><li>Ocupação e uso da frota</li><li>Histórico com hashes encadeados</li><li>Central de notificações</li></ul></article>
         </div>
         <p class="nota">Projeto acadêmico · Desafio proposto pela Eficaz Marketing. Demonstração com dados fictícios de uma construtora.</p>
+      </div>
+    </section>
+
+    <!-- Peças do sistema: pequenas interfaces vivas, em cartões de catálogo -->
+    <section class="pecas" id="pecas" aria-labelledby="titulo-pecas">
+      <div class="wrap">
+        <div class="pecas-topo">
+          <div>
+            <p class="pecas-rotulo"><span aria-hidden="true"></span>Peças do sistema</p>
+            <h2 id="titulo-pecas">Pequenas interfaces<br><em>grandes rotinas</em></h2>
+          </div>
+          <a class="pecas-link" href="login">Abrir o Dispatch</a>
+        </div>
+
+        <div class="pecas-grade">
+          <article class="peca peca-larga">
+            <div class="peca-vista peca-mapa">
+              <canvas id="globo-pecas" aria-label="Globo com as unidades da construtora espalhadas pelo Brasil"></canvas>
+              <span class="peca-etiqueta"><i aria-hidden="true"></i>31 unidades em operação</span>
+            </div>
+            <div class="peca-rodape"><span>Mapa de unidades</span><code>mapa-unidades</code></div>
+          </article>
+
+          <article class="peca peca-media" id="peca-cor">
+            <div class="peca-vista">
+              <div class="pc-cor">
+                <div class="pc-cor-bolas" role="radiogroup" aria-label="Cor de destaque da peça">
+                  <button type="button" role="radio" aria-checked="true" data-c="#2f6fde" aria-label="Azul"></button>
+                  <button type="button" role="radio" aria-checked="false" data-c="#7c5cdb" aria-label="Roxo"></button>
+                  <button type="button" role="radio" aria-checked="false" data-c="#0f766e" aria-label="Turquesa"></button>
+                  <button type="button" role="radio" aria-checked="false" data-c="#15803d" aria-label="Verde"></button>
+                  <button type="button" role="radio" aria-checked="false" data-c="#b8892b" aria-label="Dourado"></button>
+                  <button type="button" role="radio" aria-checked="false" data-c="#be185d" aria-label="Rosa"></button>
+                </div>
+                <div class="pc-cor-previa" aria-hidden="true">
+                  <span class="pc-selo">12 em operação</span>
+                  <span class="pc-barra"><i></i></span>
+                  <span class="pc-botao">Registrar saída</span>
+                </div>
+              </div>
+            </div>
+            <div class="peca-rodape"><span>Cor de destaque</span><code>cor-destaque</code></div>
+          </article>
+
+          <article class="peca peca-4">
+            <div class="peca-vista">
+              <div class="pc-unidades" aria-label="Ocupação por unidade">
+                <div class="pc-unidade"><p><b>Alojamento Pompéia</b><span>11/15</span></p><span class="barra" data-p="73%"><i></i></span></div>
+                <div class="pc-unidade"><p><b>Alojamento Manaus</b><span>5/7</span></p><span class="barra" data-p="71%"><i></i></span></div>
+                <div class="pc-unidade lotada"><p><b>Alojamento Ourinhos</b><span>4/4</span></p><span class="barra" data-p="100%"><i></i></span></div>
+              </div>
+            </div>
+            <div class="peca-rodape"><span>Ocupação por unidade</span><code>ocupacao-unidade</code></div>
+          </article>
+
+          <article class="peca peca-8" id="peca-mov">
+            <div class="peca-vista peca-tabela">
+              <div class="pc-mov">
+                <div class="pc-mov-topo">
+                  <div><b>Movimentações recentes</b><span>Últimas entradas, retiradas e devoluções</span></div>
+                  <div class="pc-seg" role="tablist" aria-label="Filtro de movimentações">
+                    <span class="pc-pilula" aria-hidden="true"></span>
+                    <button type="button" role="tab" aria-selected="true">Todas</button>
+                    <button type="button" role="tab" aria-selected="false">Frota</button>
+                    <button type="button" role="tab" aria-selected="false">Alojamentos</button>
+                  </div>
+                </div>
+                <table class="pc-tabela">
+                  <thead><tr><th>Colaborador</th><th>Tipo</th><th>Recurso</th><th>Status</th></tr></thead>
+                  <tbody id="pc-mov-corpo"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="peca-rodape"><span>Movimentações recentes</span><code>movimentacoes-recentes</code></div>
+          </article>
+
+          <article class="peca peca-5" id="peca-ia">
+            <div class="peca-vista">
+              <div class="pc-ia">
+                <div class="pc-ia-conversa" aria-live="polite"></div>
+                <div class="pc-ia-campo" aria-hidden="true"><span id="pc-ia-digitando"></span><i></i></div>
+              </div>
+            </div>
+            <div class="peca-rodape"><span>Assistente IA</span><code>assistente-ia</code></div>
+          </article>
+
+          <article class="peca peca-7" id="peca-alertas">
+            <div class="peca-vista">
+              <div class="pc-alertas">
+                <div class="pc-alertas-topo"><b>Alertas e pendências</b><span class="pc-selo-vermelho">3 abertos</span></div>
+                <ul>
+                  <li class="critico"><i aria-hidden="true"></i><p>Hilux NAM-2E10 rodou 38 km sem registro de uso.<span>há 12 min · crítico</span></p></li>
+                  <li><i aria-hidden="true"></i><p>A CNH de Reinaldo Sampaio vence em 20 dias.<span>há 2 h · atenção</span></p></li>
+                  <li><i aria-hidden="true"></i><p>Ocorrência aberta há 24 dias em Alojamento Aracaju.<span>ontem · atenção</span></p></li>
+                </ul>
+              </div>
+            </div>
+            <div class="peca-rodape"><span>Alertas e pendências</span><code>alertas-pendencias</code></div>
+          </article>
+        </div>
       </div>
     </section>
 
@@ -158,7 +261,8 @@
           <details><summary>O que é o Dispatch?</summary><p>É o sistema desenvolvido pelo DevCore para conectar colaboradores, alojamentos e frota. O projeto acadêmico usa uma construtora fictícia como cenário de demonstração.</p></details>
           <details><summary>Posso conhecer o sistema?</summary><p>Sim. O botão “Acessar Dispatch” abre a tela de login da aplicação. O acesso depende de uma conta cadastrada no ambiente.</p></details>
           <details><summary>Os planos já estão à venda?</summary><p>Ainda não. Os planos apresentam possibilidades de escopo. Preços, disponibilidade e condições comerciais serão definidos antes de uma oferta comercial.</p></details>
-          <details><summary>O Dispatch tem recursos de IA?</summary><p>O projeto prevê perguntas sobre os dados, resumos e suporte por IA via Groq. A utilização depende de configuração e credenciais. Alertas pelo Telegram também são opcionais.</p></details>
+          <details><summary>O Dispatch tem recursos de IA?</summary><p>Sim. O Assistente IA funciona como um chat: responde perguntas sobre os dados do período, gera um resumo e tira dúvidas de uso, com sugestões de pergunta. Ele usa o Groq e depende de uma chave configurada no ambiente. Alertas pelo Telegram também são opcionais.</p></details>
+          <details><summary>Dá para personalizar o sistema?</summary><p>Dá. Cada pessoa escolhe tema claro ou escuro, cor de destaque e zoom da interface em Configurações. A escolha fica salva no navegador.</p></details>
         </div>
       </div>
     </section>

@@ -14,8 +14,8 @@ body:has(.login-pagina) {
   --texto-fraco: #a7a49c;
   --texto-mudo: #8a877f;
   --placeholder: #7d7a72;
-  --destaque: var(--dc-destaque);
-  min-height: 100vh;
+  --acento: var(--destaque, #2f6fde); /* azul por padrão; segue a cor escolhida em Personalização */
+  min-height: var(--alt-tela, 100vh);
   color: var(--texto);
 }
 
@@ -23,7 +23,7 @@ body:has(.login-pagina) {
 .login-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  min-height: 100vh;
+  min-height: var(--alt-tela, 100vh);
 }
 
 /* esquerda: marca */
@@ -31,15 +31,39 @@ body:has(.login-pagina) {
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  padding: 48px 64px;
-  /* variação de tom dentro do mesmo grafite, sem trocar de cor */
-  background: linear-gradient(160deg, #262622 0%, #1a1a18 45%, #121211 100%);
+  justify-content: flex-start;
+  padding: clamp(48px, 9vh, 96px) 64px 48px;
+  overflow: hidden;
+  /* grafite com um brilho da cor de destaque no canto, onde o globo aparece */
+  background:
+    radial-gradient(900px 520px at 80% 108%, color-mix(in srgb, var(--acento) 24%, transparent), transparent 70%),
+    linear-gradient(160deg, #262622 0%, #1a1a18 45%, #121211 100%);
   border-right: 1px solid rgba(237, 236, 230, 0.06);
 }
 
+.login-marca,
+.login-recursos,
+.login-assinatura {
+  position: relative;
+  z-index: 1;
+}
+
 .login-marca {
-  max-width: 360px;
+  max-width: 380px;
+}
+
+/* globo animado no fundo da lateral (js/globo.js): dissolve para cima e para as bordas */
+.login-globo {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 64%;
+  z-index: 0;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse 78% 86% at 52% 66%, #000 48%, transparent 100%);
+  mask-image: radial-gradient(ellipse 78% 86% at 52% 66%, #000 48%, transparent 100%);
 }
 
 .login-marca-icone {
@@ -48,8 +72,8 @@ body:has(.login-pagina) {
   height: 48px;
   margin-bottom: 20px;
   border-radius: 12px;
-  background: var(--dc-destaque) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 6l6 6-6 6M12 6l6 6-6 6' fill='none' stroke='%230a0a09' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 28px no-repeat;
-  box-shadow: none;
+  background: var(--acento) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 6l6 6-6 6M12 6l6 6-6 6' fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 28px no-repeat;
+  box-shadow: 0 10px 28px -10px color-mix(in srgb, var(--acento) 80%, transparent);
 }
 
 .login-logo {
@@ -168,8 +192,8 @@ body:has(.login-pagina) {
 .login-form input[type='text']:focus,
 .login-form input[type='password']:focus {
   outline: none;
-  border-color: rgba(237, 236, 230, 0.45);
-  box-shadow: 0 0 0 3px rgba(237, 236, 230, 0.1);
+  border-color: color-mix(in srgb, var(--acento) 70%, #fff);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--acento) 28%, transparent);
 }
 
 .login-mostrar {
@@ -188,7 +212,7 @@ body:has(.login-pagina) {
 }
 
 .login-mostrar input {
-  accent-color: var(--destaque);
+  accent-color: var(--acento);
   cursor: pointer;
 }
 
@@ -207,7 +231,7 @@ body:has(.login-pagina) {
 }
 
 .login-erro:focus {
-  outline: 2px solid var(--destaque);
+  outline: 2px solid var(--acento);
   outline-offset: 2px;
 }
 
@@ -221,18 +245,18 @@ body:has(.login-pagina) {
   height: 40px;
   border: none;
   border-radius: 10px;
-  background-color: var(--dc-creme);
-  color: #0a0a09;
+  background-color: var(--acento);
+  color: #fff;
   font: inherit;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--acento) 80%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.25);
   transition: background-color 0.16s cubic-bezier(0.22, 1, 0.36, 1), transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .login-botao:hover {
-  background-color: #dcdbd4;
+  filter: brightness(1.12);
 }
 
 .login-botao:active {
@@ -240,7 +264,7 @@ body:has(.login-pagina) {
 }
 
 .login-botao:focus-visible {
-  outline: 2px solid var(--destaque);
+  outline: 2px solid var(--acento);
   outline-offset: 3px;
 }
 
@@ -274,7 +298,7 @@ body:has(.login-pagina) {
 
 .login-link:focus-visible,
 .login-mostrar input:focus-visible {
-  outline: 2px solid var(--destaque);
+  outline: 2px solid var(--acento);
   outline-offset: 2px;
 }
 
@@ -364,7 +388,7 @@ button.login-botao-google:disabled {
 }
 
 .login-botao-google:focus-visible {
-  outline: 2px solid var(--destaque);
+  outline: 2px solid var(--acento);
   outline-offset: 3px;
 }
 
@@ -393,7 +417,8 @@ button.login-botao-google:disabled {
   }
 
   .login-recursos,
-  .login-assinatura {
+  .login-assinatura,
+  .login-globo {
     display: none;
   }
 
@@ -406,9 +431,19 @@ button.login-botao-google:disabled {
 /* entrada: o cartão sobe e o painel da marca aparece junto, uma vez só */
 @media (prefers-reduced-motion: no-preference) {
   @keyframes login-subir {
-    from { translate: 0 8px; }
-    to { translate: none; }
+    from { translate: 0 8px; opacity: 0; }
+    to { translate: none; opacity: 1; }
   }
+
+  .login-recursos li {
+    animation: login-subir 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .login-recursos li:nth-child(1) { animation-delay: 0.25s; }
+  .login-recursos li:nth-child(2) { animation-delay: 0.33s; }
+  .login-recursos li:nth-child(3) { animation-delay: 0.41s; }
+  .login-recursos li:nth-child(4) { animation-delay: 0.49s; }
+  .login-recursos li:nth-child(5) { animation-delay: 0.57s; }
 
   .login-marca,
   .login-caixa {

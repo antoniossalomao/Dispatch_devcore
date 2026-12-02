@@ -62,7 +62,7 @@ class TelaApresentacao {
           'Escopo do Essencial',
           'Relatórios de ocupação e frota',
           'Histórico e auditoria com hashes encadeados',
-          'Central de notificações'
+          'Assistente IA e central de notificações'
         ]
       },
       'sob-medida': {
@@ -122,6 +122,7 @@ class TelaApresentacao {
     this.configurarPlanos();
     this.configurarJanela();
     this.configurarEquipe();
+    this.configurarPecas();
     this.configurarMenuCelular();
     this.prepararAnimacoes();
     this.configurarRolagemSuave();
@@ -203,6 +204,190 @@ class TelaApresentacao {
   }
 
   // Equipe: um grupo de rostos redondos. O da frente é o integrante atual; os outros ficam desfocados atrás.
+  /* ===== peças do sistema: cartões de catálogo com interfaces vivas ===== */
+
+  configurarPecas() {
+    // o CSP do servidor não aceita atributo style no HTML: as cores e larguras vêm de data-* e entram por aqui
+    document.querySelectorAll('[data-c]').forEach((el) => el.style.setProperty('--c', el.dataset.c));
+    document.querySelectorAll('[data-p]').forEach((el) => el.style.setProperty('--p', el.dataset.p));
+    document.querySelectorAll('.pc-unidade').forEach((unidade, i) => unidade.style.setProperty('--n', i));
+    this.configurarGloboPeca();
+    this.configurarCorPeca();
+    this.configurarFiltroPeca();
+    this.configurarIaPeca();
+  }
+
+  // Chama a função quando o elemento aparece na tela (uma vez só).
+  quandoVisivel(elemento, funcao, limiar) {
+    if (!('IntersectionObserver' in window)) {
+      funcao();
+      return;
+    }
+    const observador = new IntersectionObserver(
+      (entradas) => {
+        if (entradas.some((e) => e.isIntersecting)) {
+          observador.disconnect();
+          funcao();
+        }
+      },
+      { threshold: limiar || 0.3 }
+    );
+    observador.observe(elemento);
+  }
+
+  // Globo com as 31 unidades (js/globo.js): abre girando o mundo e fecha no Brasil quando o cartão aparece.
+  configurarGloboPeca() {
+    const canvas = document.getElementById('globo-pecas');
+    if (!canvas || typeof GloboMapa === 'undefined') return;
+    const globo = new GloboMapa(canvas, this.reduzirMovimento, { cor: [127, 167, 255], tema: 'escuro', raioAlvo: 1, duracao: 5 });
+    const cidades = [
+      'Marília', 'Pompéia', 'Assis', 'Ourinhos', 'Manaus', 'Belém', 'Porto Velho', 'Palmas', 'Fortaleza', 'Recife', 'Salvador',
+      'Cuiabá', 'Goiânia', 'Belo Horizonte', 'Porto Alegre', 'Teresina', 'São Luís', 'Natal', 'João Pessoa', 'Maceió', 'Aracaju',
+      'Rio Branco', 'Boa Vista', 'Macapá', 'Campo Grande', 'Brasília', 'Vitória', 'Rio de Janeiro', 'Florianópolis', 'Curitiba', 'Uberlândia'
+    ];
+    const chave = (nome) => nome.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    globo.definirUnidades(
+      cidades
+        .filter((nome) => GloboMapa.CIDADES[chave(nome)])
+        .map((nome) => ({ chave: chave(nome), nome: 'Alojamento ' + nome, lat: GloboMapa.CIDADES[chave(nome)][0], lon: GloboMapa.CIDADES[chave(nome)][1] }))
+    );
+    fetch('assets/mundo-pontos.json')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((dados) => {
+        if (dados) globo.carregarTerra(dados);
+        this.quandoVisivel(canvas, () => globo.iniciar(), 0.35);
+      })
+      .catch(() => {});
+  }
+
+  configurarCorPeca() {
+    const cartao = document.getElementById('peca-cor');
+    if (!cartao) return;
+    const caixa = cartao.querySelector('.pc-cor');
+    const bolas = Array.from(cartao.querySelectorAll('.pc-cor-bolas button'));
+    bolas.forEach((bola) => {
+      bola.addEventListener('click', () => {
+        caixa.style.setProperty('--pc', getComputedStyle(bola).getPropertyValue('--c').trim());
+        bolas.forEach((b) => b.setAttribute('aria-checked', b === bola ? 'true' : 'false'));
+        cartao.dataset.manual = '1';
+      });
+    });
+    // sozinho, passa pelas cores até alguém mexer
+    if (this.reduzirMovimento) return;
+    let indice = 0;
+    setInterval(() => {
+      if (cartao.dataset.manual || document.hidden || !cartao.classList.contains('in')) return;
+      indice = (indice + 1) % bolas.length;
+      caixa.style.setProperty('--pc', getComputedStyle(bolas[indice]).getPropertyValue('--c').trim());
+      bolas.forEach((b, i) => b.setAttribute('aria-checked', i === indice ? 'true' : 'false'));
+    }, 2600);
+  }
+
+  // Recorte de "Movimentações recentes": as abas filtram as linhas de verdade.
+  configurarFiltroPeca() {
+    const cartao = document.getElementById('peca-mov');
+    if (!cartao) return;
+    const seg = cartao.querySelector('.pc-seg');
+    const pilula = cartao.querySelector('.pc-pilula');
+    const abas = Array.from(seg.querySelectorAll('button'));
+    const corpo = document.getElementById('pc-mov-corpo');
+    // [colaborador, cargo, tipo, recurso, categoria, status, classe do status]
+    const linhas = [
+      ['Reinaldo Sampaio', 'Motorista', 'Retirada', 'Hilux CD · NAM-2E10', 'frota', 'Em uso', 'uso'],
+      ['Sérgio Antunes', 'Mestre de Obras', 'Entrada', 'República Centro · Q1-03', 'alojamento', 'Ativo', 'ativo'],
+      ['Cleber Magalhães', 'Motorista', 'Devolução', 'Ranger · QTL-5H92', 'frota', 'Concluído', 'fim'],
+      ['Gustavo Melo', 'Estagiário de Engenharia', 'Entrada', 'Alojamento Belém · Q2-01', 'alojamento', 'Ativo', 'ativo'],
+      ['Paulo Henrique Lima', 'Encarregado de Obra', 'Retirada', 'Toro Freedom · GKD-6H13', 'frota', 'Em uso', 'uso']
+    ];
+    const filtros = [null, 'frota', 'alojamento'];
+    let atual = 0;
+
+    const desenhar = (i) => {
+      corpo.replaceChildren();
+      linhas
+        .filter((l) => !filtros[i] || l[4] === filtros[i])
+        .slice(0, 4)
+        .forEach((l, n) => {
+          const tr = this.criar('tr');
+          tr.style.setProperty('--n', n);
+          const nome = this.criar('td', '', l[0]);
+          nome.appendChild(this.criar('small', '', l[1]));
+          const status = this.criar('td');
+          status.appendChild(this.criar('span', 'pc-status ' + l[6], l[5]));
+          tr.append(nome, this.criar('td', '', l[2]), this.criar('td', '', l[3]), status);
+          corpo.appendChild(tr);
+        });
+    };
+    const mostrar = (i) => {
+      atual = i;
+      abas.forEach((aba, n) => aba.setAttribute('aria-selected', n === i ? 'true' : 'false'));
+      pilula.style.setProperty('--x', abas[i].offsetLeft - 3 + 'px');
+      pilula.style.setProperty('--w', abas[i].offsetWidth + 'px');
+      desenhar(i);
+    };
+    abas.forEach((aba, i) => {
+      aba.addEventListener('click', () => {
+        cartao.dataset.manual = '1';
+        mostrar(i);
+      });
+    });
+    mostrar(0);
+    window.addEventListener('resize', () => mostrar(atual));
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => mostrar(atual));
+    if (this.reduzirMovimento) return;
+    setInterval(() => {
+      if (cartao.dataset.manual || document.hidden || !cartao.classList.contains('in')) return;
+      mostrar((atual + 1) % abas.length);
+    }, 3200);
+  }
+
+  // Mini chat: uma pergunta é digitada, a resposta aparece e a conversa recomeça com outra.
+  configurarIaPeca() {
+    const cartao = document.getElementById('peca-ia');
+    if (!cartao) return;
+    const conversa = cartao.querySelector('.pc-ia-conversa');
+    const campo = document.getElementById('pc-ia-digitando');
+    const cenas = [
+      ['Qual veículo ficou mais ocioso?', 'A S10 IRS-8P12, de Porto Alegre: 19 dias sem nenhuma saída.'],
+      ['Quais alojamentos estão lotados?', 'Ourinhos está sem vagas. Pompéia ainda tem 4 leitos livres.'],
+      ['Resuma o período', 'Ocupação média de 72%, 3 carros na oficina e nenhum alerta crítico aberto.']
+    ];
+    const bolha = (classe, texto) => {
+      const b = this.criar('div', 'pc-ia-msg ' + classe, texto);
+      conversa.appendChild(b);
+    };
+    if (this.reduzirMovimento) {
+      bolha('eu', cenas[0][0]);
+      bolha('ia', cenas[0][1]);
+      return;
+    }
+    const esperar = (ms) => new Promise((resolver) => setTimeout(resolver, ms));
+    let visivel = false;
+    new IntersectionObserver((e) => (visivel = e.some((x) => x.isIntersecting)), { threshold: 0.3 }).observe(cartao);
+
+    const rodar = async () => {
+      let i = 0;
+      for (;;) {
+        while (!visivel || document.hidden) await esperar(400);
+        const [pergunta, resposta] = cenas[i % cenas.length];
+        for (let c = 1; c <= pergunta.length; c++) {
+          campo.textContent = pergunta.slice(0, c);
+          await esperar(42);
+        }
+        await esperar(450);
+        campo.textContent = '';
+        bolha('eu', pergunta);
+        await esperar(700);
+        bolha('ia', resposta);
+        await esperar(3800);
+        conversa.replaceChildren();
+        await esperar(500);
+        i++;
+      }
+    };
+    rodar();
+  }
+
   configurarEquipe() {
     const rostos = Array.from(document.querySelectorAll('.rosto'));
     const nome = document.getElementById('rosto-nome');
@@ -335,9 +520,9 @@ class TelaApresentacao {
     if (this.reduzirMovimento) return;
 
     const blocos =
-      '.manifesto p, .num, .cabeca .lede, .processo-cabeca .lede, .proj .info > *:not(h3), .plano, .nota, .faixa .label, .sobre p, .pilares > div, .processo div, .time-texto > *, .faq details, .contato .dentro > *:not(h2)';
+      '.manifesto p, .num, .pecas-rotulo, .pecas-link, .peca, .cabeca .lede, .processo-cabeca .lede, .proj .info > *:not(h3), .plano, .nota, .faixa .label, .sobre p, .pilares > div, .processo div, .time-texto > *, .faq details, .contato .dentro > *:not(h2)';
     const titulos =
-      '.manifesto h2, .cabeca h2, .processo-cabeca h2, .proj .info h3, .faixa q, .sobre h2, .contato h2';
+      '.manifesto h2, .pecas h2, .cabeca h2, .processo-cabeca h2, .proj .info h3, .faixa q, .sobre h2, .contato h2';
     const imagens = '.proj .frame, .sobre-arte, .manifesto .f';
 
     document.querySelectorAll(blocos).forEach((el) => el.classList.add('rv'));
