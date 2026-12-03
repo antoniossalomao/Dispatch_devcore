@@ -1,9 +1,19 @@
 const crypto = require('crypto');
 const db = require('../db/conexao');
+const contexto = require('../db/contexto');
 const datas = require('../regras/datas');
 
 // Registra tudo que foi criado, editado ou excluído no sistema e confere se o histórico não foi mexido por fora.
 class Auditoria {
+  constructor() {
+    this.cacheIntegridade = new Map();
+  }
+
+  chaveEmpresa() {
+    const empresa = contexto.atual();
+    return empresa ? String(empresa.id) : 'padrao';
+  }
+
   // Cada registro gera uma "impressão digital" (SHA-256) juntando seus dados com o hash da linha anterior.
   // Se alguém editar uma linha direto no arquivo do banco, todos os hashes seguintes deixam de bater.
   gerarHash(dados) {
@@ -67,17 +77,19 @@ class Auditoria {
     }
   }
 
-  // Mesmo resultado de verificarIntegridadeLog, mas reaproveita uma conferência recente. Percorrer milhares de linhas
-  // recalculando SHA-256 a cada varredura de avisos pesa; adulteração é detectada em até `maxIdadeMs` (padrão 10 min).
-  // Se a última conferência achou problema, confere de novo sempre (para o aviso sumir assim que for corrigido).
+  // Mesmo resultado de verificarIntegridadeLog, mas reaproveita uma conferência recente da mesma empresa.
+  // Percorrer milhares de linhas recalculando SHA-256 a cada varredura de avisos pesa; adulteração é detectada
+  // em até `maxIdadeMs` (padrão 10 min). Se a última conferência achou problema, confere de novo sempre.
   verificarIntegridadeLogEmCache(maxIdadeMs) {
     const limite = maxIdadeMs === undefined ? 600000 : maxIdadeMs;
     const agora = Date.now();
-    if (this.cacheIntegridade && this.cacheIntegridade.resultado.integro && agora - this.cacheIntegridade.em < limite) {
-      return this.cacheIntegridade.resultado;
+    const chave = this.chaveEmpresa();
+    const guardado = this.cacheIntegridade.get(chave);
+    if (guardado && guardado.resultado.integro && agora - guardado.em < limite) {
+      return guardado.resultado;
     }
     const resultado = this.verificarIntegridadeLog();
-    this.cacheIntegridade = { resultado: resultado, em: agora };
+    this.cacheIntegridade.set(chave, { resultado: resultado, em: agora });
     return resultado;
   }
 
@@ -85,7 +97,7 @@ class Auditoria {
   // Conferência completa (sempre recalcula). Todo resultado fica guardado para a versão em cache usar depois.
   verificarIntegridadeLog() {
     const resultado = this.calcularIntegridade();
-    this.cacheIntegridade = { resultado: resultado, em: Date.now() };
+    this.cacheIntegridade.set(this.chaveEmpresa(), { resultado: resultado, em: Date.now() });
     return resultado;
   }
 

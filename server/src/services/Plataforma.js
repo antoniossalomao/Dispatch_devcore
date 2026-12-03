@@ -15,6 +15,20 @@ const email = require('./Email');
 const UM_DIA = 24 * 60 * 60 * 1000;
 
 class Plataforma {
+  // Endereço público do sistema para links em e-mails. Em produção exige APP_URL para impedir Host Header Injection.
+  enderecoPublico(req) {
+    const configurado = (process.env.APP_URL || '').trim().replace(/\/+$/, '');
+    if (configurado) return configurado;
+    const emProducao = process.env.NODE_ENV === 'production' || Boolean(process.env.WEBSITE_SITE_NAME);
+    if (emProducao) {
+      const erro = new Error('APP_URL não configurada em produção.');
+      erro.status = 503;
+      erro.mensagemPublica = 'Configuração do servidor incompleta (APP_URL). Contate o suporte.';
+      throw erro;
+    }
+    return req.protocol + '://' + req.get('host');
+  }
+
   // ---------- tokens de link (confirmação e convite) ----------
   novoToken() {
     return crypto.randomBytes(32).toString('base64url');

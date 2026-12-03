@@ -2,6 +2,7 @@ const bcrypt = require('bcryptjs');
 const db = require('../db/conexao');
 const plataformaDb = require('../db/plataforma');
 const plataforma = require('../services/Plataforma');
+const auditoria = require('../services/Auditoria');
 const email = require('../services/Email');
 const configuracao = require('../services/Configuracao');
 const controleAcesso = require('../middlewares/autenticacao');
@@ -17,10 +18,9 @@ class ControladorAutenticacao {
     this.emProducao = process.env.NODE_ENV === 'production' || Boolean(process.env.WEBSITE_SITE_NAME);
   }
 
-  // Endereço público do sistema, usado nos links dos e-mails (APP_URL no .env, ou o endereço da requisição).
+  // Endereço público do sistema, usado nos links dos e-mails (em produção exige APP_URL).
   enderecoBase(req) {
-    const configurado = (process.env.APP_URL || '').trim().replace(/\/+$/, '');
-    return configurado || req.protocol + '://' + req.get('host');
+    return plataforma.enderecoPublico(req);
   }
 
   async entrar(req, res, next) {
@@ -121,16 +121,12 @@ class ControladorAutenticacao {
       if (erroSenha) return res.status(400).json({ erro: erroSenha });
 
       // Cadastro aberto, mas só com e-mail liberado pela DevCore.
-      if (!plataforma.emailLiberado(emailAdmin)) {
+      // Resposta unificada evita revelar quais e-mails ou CNPJs já existem/foram liberados.
+      const cnpjJaExiste = Boolean(plataformaDb.prepare('SELECT 1 FROM empresa WHERE cnpj = ?').get(cnpj));
+      if (!plataforma.emailLiberado(emailAdmin) || plataforma.emailJaCadastrado(emailAdmin) || cnpjJaExiste) {
         return res.status(403).json({
-          erro: 'Este e-mail ainda não está liberado para cadastro. Fale com a DevCore para liberar o acesso.'
+          erro: 'Não foi possível iniciar o cadastro com os dados informados. Fale com a DevCore para liberar ou verificar o acesso.'
         });
-      }
-      if (plataforma.emailJaCadastrado(emailAdmin)) {
-        return res.status(400).json({ erro: 'Já existe uma conta com esse e-mail.' });
-      }
-      if (plataformaDb.prepare('SELECT 1 FROM empresa WHERE cnpj = ?').get(cnpj)) {
-        return res.status(400).json({ erro: 'Já existe uma empresa cadastrada com esse CNPJ.' });
       }
       const senhaHash = await bcrypt.hash(senha, 10);
       const token = plataforma.criarConvite({
@@ -284,7 +280,22 @@ class ControladorAutenticacao {
   voltarAoPainel(req, res, next) {
     const dev = req.session && req.session.suporteDev;
     if (!dev) return res.status(400).json({ erro: 'Não há acesso de suporte aberto.' });
-    this.abrirSessao(req, { id: dev.id, nome: dev.nome, login: '', perfil: 'dev' }, null, (erro) => {
+    const sessUsuario = req.session && req.session.usuario;
+    if (sessUsuario && sessUsuario.empresaId && sessUsuario.id) {
+      try {
+        auditoria.registrarLog({
+          usuarioId: Number(sessUsuario.id),
+          acao: 'alterou',
+          tabela: 'usuario',
+          registroId: Number(sessUsuario.id),
+          resumo:
+            'Acesso de suporte DevCore encerrado por ' +
+            dev.nome +
+            (dev.login ? ' (@' + dev.login + ')' : '')
+        });
+      } catch (_) {}
+    }
+    this.abrirSessao(req, { id: dev.id, nome: dev.nome, login: dev.login || '', perfil: 'dev' }, null, (erro) => {
       if (erro) return next(erro);
       res.json({ destino: '/plataforma' });
     });
