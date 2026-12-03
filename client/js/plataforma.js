@@ -125,6 +125,165 @@
     }
   }
 
+  const num = (n) => Number(n || 0).toLocaleString('pt-BR');
+  const kbTexto = (kb) => (kb >= 1024 ? (kb / 1024).toFixed(1).replace('.', ',') + ' MB' : kb + ' KB');
+
+  function el(tag, classe, texto) {
+    const e = document.createElement(tag);
+    if (classe) e.className = classe;
+    if (texto !== undefined) e.textContent = texto;
+    return e;
+  }
+
+  function cartao(rotulo, valor, sub, alerta) {
+    const c = el('div', 'pl-cartao' + (alerta ? ' alerta' : ''));
+    c.append(el('span', '', rotulo), el('strong', '', String(valor)));
+    if (sub) c.appendChild(el('small', '', sub));
+    return c;
+  }
+
+  function abrirAba(nome) {
+    document.querySelectorAll('#pl-abas button').forEach((b) => b.classList.toggle('ativa', b.dataset.aba === nome));
+    document.querySelectorAll('.pl-painel').forEach((p) => { p.hidden = p.dataset.painel !== nome; });
+    try { history.replaceState(null, '', '#' + nome); } catch (_) {}
+    if (nome === 'contas') carregarContas().catch((e) => avisar(e.message, true));
+    if (nome === 'banco') carregarBanco().catch((e) => avisar(e.message, true));
+    if (nome === 'geral') carregarResumo().catch((e) => avisar(e.message, true));
+  }
+
+  async function carregarResumo() {
+    const r = await chamar('/resumo');
+    const c = $('pl-cartoes');
+    c.replaceChildren(
+      cartao('Empresas', r.empresas, r.ativas + ' ativas'),
+      cartao('Contas ativas', num(r.usuarios)),
+      cartao('Colaboradores', num(r.colaboradores)),
+      cartao('Veículos', num(r.veiculos), num(r.alojamentos) + ' alojamentos'),
+      cartao('Bancos', kbTexto(r.bancoKb), 'soma de todas as empresas'),
+      cartao('Receita mensal', 'R$ ' + (r.receitaMensalCentavos / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 }), r.cobrancaAtiva ? 'cobrança ligada' : 'cobrança desligada (estimativa)'),
+      cartao('Em atraso', r.comAtraso, '', r.comAtraso > 0),
+      cartao('Sem plano', r.semPlano, 'empresas sem limites'),
+      cartao('E-mails aguardando', r.emailsAguardando, 'liberados e ainda não usados')
+    );
+    const t = $('pl-recentes');
+    t.replaceChildren();
+    if (!r.recentes.length) t.appendChild(el('tr')).appendChild(celula('Nenhuma empresa ainda.'));
+    r.recentes.forEach((e) => {
+      const tr = el('tr');
+      tr.append(celula(e.razaoSocial), celula(e.criadaEm || ''));
+      t.appendChild(tr);
+    });
+  }
+
+  let contas = [];
+  async function carregarContas() {
+    const d = await chamar('/contas');
+    contas = d.contas;
+    desenharContas();
+    const t = $('pl-devs');
+    t.replaceChildren();
+    d.devs.forEach((x) => {
+      const tr = el('tr');
+      tr.append(celula(x.nome, x.login), celula(x.ativo ? 'Ativo' : 'Inativo'));
+      t.appendChild(tr);
+    });
+  }
+
+  function desenharContas() {
+    const q = $('pl-busca-conta').value.trim().toLowerCase();
+    const perfil = $('pl-filtro-perfil').value;
+    const t = $('pl-contas');
+    t.replaceChildren();
+    const lista = contas.filter((c) => (!perfil || c.perfil === perfil) &&
+      (!q || [c.nome, c.email, c.login, c.empresa].some((v) => String(v || '').toLowerCase().includes(q))));
+    if (!lista.length) {
+      const tr = el('tr');
+      const td = celula('Nenhuma conta encontrada.');
+      td.colSpan = 5;
+      tr.appendChild(td);
+      t.appendChild(tr);
+    }
+    lista.forEach((c) => {
+      const tr = el('tr');
+      tr.append(celula(c.nome, c.email || c.login), celula(c.empresa, c.empresaAtiva ? '' : 'empresa desativada'), celula(c.perfil === 'admin' ? 'Admin' : 'Operador'), celula(c.ativo ? 'Ativa' : 'Desativada'));
+      const acoes = el('td', 'pl-linha-acoes');
+      acoes.appendChild(botao(c.ativo ? 'Desativar' : 'Reativar', async () => {
+        if (c.ativo && !window.confirm('Desativar a conta de ' + c.nome + '?')) return;
+        try {
+          avisar((await chamar('/empresas/' + c.empresaId + '/contas/' + c.id + '/ativo', { metodo: 'PUT', corpo: { ativo: !c.ativo } })).mensagem);
+          carregarContas();
+        } catch (erro) {
+          avisar(erro.message, true);
+        }
+      }));
+      tr.appendChild(acoes);
+      t.appendChild(tr);
+    });
+  }
+
+  async function carregarBanco() {
+    const { empresas: lista } = await chamar('/banco');
+    const boas = lista.filter((e) => !e.erro);
+    const totalKb = boas.reduce((t, e) => t + e.tamanhoKb, 0);
+    const problemas = boas.filter((e) => !e.integridadeBanco || !(e.integridadeLog && e.integridadeLog.integro)).length;
+    $('pl-banco-cartoes').replaceChildren(
+      cartao('Bancos', lista.length, 'um por empresa'),
+      cartao('Tamanho total', kbTexto(Math.round(totalKb * 10) / 10)),
+      cartao('Registros', num(boas.reduce((t, e) => t + e.registros, 0))),
+      cartao('Com problema', problemas, problemas ? 'verificar integridade' : 'tudo íntegro', problemas > 0)
+    );
+    const alvo = $('pl-banco-lista');
+    alvo.replaceChildren();
+    lista.forEach((e) => {
+      const b = el('div', 'pl-bloco');
+      const cab = el('header');
+      cab.appendChild(el('h3', '', e.razaoSocial));
+      if (e.erro) {
+        b.append(cab, el('p', '', 'Não foi possível ler: ' + e.erro));
+        alvo.appendChild(b);
+        return;
+      }
+      const okLog = e.integridadeLog && e.integridadeLog.integro;
+      const selo = el('span', 'pl-selo ' + (e.integridadeBanco && okLog ? 'ok' : ''), e.integridadeBanco && okLog ? 'íntegro' : 'verificar');
+      cab.appendChild(selo);
+      const info = el('p', '', e.arquivo + ' · ' + kbTexto(e.tamanhoKb) + (e.walKb ? ' (+' + kbTexto(e.walKb) + ' de log)' : '') + ' · ' + num(e.registros) + ' registros');
+      info.style.margin = '0';
+      info.style.color = 'var(--texto-fraco)';
+      const maior = Math.max(1, ...e.tabelas.map((x) => x.linhas));
+      const tab = el('table');
+      const corpoTab = el('tbody');
+      e.tabelas.forEach((x) => {
+        const tr = el('tr');
+        const barra = el('div', 'pl-barra');
+        const i = el('i');
+        i.style.width = Math.max(2, Math.round((x.linhas / maior) * 100)) + '%';
+        barra.appendChild(i);
+        const tdBarra = el('td');
+        tdBarra.style.width = '40%';
+        tdBarra.appendChild(barra);
+        const tdN = celula(num(x.linhas));
+        tdN.style.textAlign = 'right';
+        tr.append(celula(x.nome), tdBarra, tdN);
+        corpoTab.appendChild(tr);
+      });
+      tab.appendChild(corpoTab);
+      const caixaTab = el('div', 'pl-tabela');
+      caixaTab.appendChild(tab);
+      const acoes = el('div', 'pl-acoes');
+      acoes.style.justifyContent = 'flex-start';
+      acoes.append(
+        botao('Baixar backup', () => { window.location.href = '/api/plataforma/empresas/' + e.empresaId + '/backup'; }),
+        botao('Verificar agora', () => carregarBanco().then(() => avisar('Bancos verificados.')).catch((x) => avisar(x.message, true)))
+      );
+      b.append(cab, info, caixaTab, acoes);
+      alvo.appendChild(b);
+    });
+  }
+
+  document.querySelectorAll('#pl-abas button').forEach((b) => b.addEventListener('click', () => abrirAba(b.dataset.aba)));
+  $('pl-busca-conta').addEventListener('input', desenharContas);
+  $('pl-filtro-perfil').addEventListener('change', desenharContas);
+
   let planos = [];
 
   const dinheiro = (c) => 'R$ ' + (c / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
@@ -266,7 +425,7 @@
         }),
         botao('Plano', () => planoDaEmpresa(e, plano)),
         botao('Convidar admin', () => convidarAdmin(e)),
-        botao('Banco', () => verBanco(e)),
+        botao('Banco', () => abrirAba('banco')),
         botao('Backup', () => { window.location.href = '/api/plataforma/empresas/' + e.id + '/backup'; }),
         botao(e.ativa ? 'Desativar' : 'Reativar', async () => {
           if (e.ativa && !window.confirm('Desativar ' + e.razaoSocial + '? Quem está logado será desconectado.')) return;
@@ -312,6 +471,8 @@
     try {
       await carregarPlanos();
       await Promise.all([carregarEmails(), carregarEmpresas()]);
+      const aba = (location.hash || '').slice(1);
+      abrirAba(document.querySelector('#pl-abas [data-aba="' + aba + '"]') ? aba : 'geral');
     } catch (erro) {
       avisar(erro.message, true);
     }

@@ -18,6 +18,45 @@
   <main class="pl-corpo" id="conteudo" hidden>
     <p id="pl-mensagem" class="pl-mensagem" role="status" hidden></p>
 
+    <nav class="pl-abas" id="pl-abas" role="tablist" aria-label="Seções do painel">
+      <button type="button" role="tab" data-aba="geral" class="ativa">Visão geral</button>
+      <button type="button" role="tab" data-aba="empresas">Empresas</button>
+      <button type="button" role="tab" data-aba="contas">Contas</button>
+      <button type="button" role="tab" data-aba="banco">Banco de dados</button>
+      <button type="button" role="tab" data-aba="planos">Planos</button>
+      <button type="button" role="tab" data-aba="cadastros">Cadastros</button>
+    </nav>
+
+    <div class="pl-painel" data-painel="geral">
+      <div class="pl-cartoes" id="pl-cartoes"></div>
+      <section class="pl-secao"><h2>Cadastros recentes</h2><div class="pl-tabela"><table><tbody id="pl-recentes"></tbody></table></div></section>
+    </div>
+
+    <div class="pl-painel" data-painel="contas" hidden>
+      <section class="pl-secao">
+        <h2>Contas</h2>
+        <div class="pl-form">
+          <input type="search" id="pl-busca-conta" placeholder="buscar por nome, e-mail, login ou empresa" aria-label="Buscar conta">
+          <select id="pl-filtro-perfil" aria-label="Filtrar por perfil"><option value="">Todos os perfis</option><option value="admin">Admin</option><option value="operador">Operador</option></select>
+        </div>
+        <div class="pl-tabela"><table>
+          <thead><tr><th>Conta</th><th>Empresa</th><th>Perfil</th><th>Situação</th><th></th></tr></thead>
+          <tbody id="pl-contas"></tbody>
+        </table></div>
+      </section>
+      <section class="pl-secao"><h2>Equipe DevCore</h2><div class="pl-tabela"><table><tbody id="pl-devs"></tbody></table></div></section>
+    </div>
+
+    <div class="pl-painel" data-painel="banco" hidden>
+      <section class="pl-secao">
+        <h2>Banco de dados</h2>
+        <div class="pl-cartoes" id="pl-banco-cartoes"></div>
+        <div id="pl-banco-lista" class="pl-grade"></div>
+      </section>
+    </div>
+
+    <div class="pl-painel" data-painel="cadastros" hidden>
+
     <section class="pl-secao" aria-labelledby="t-emails">
       <h2 id="t-emails">E-mails liberados para cadastro</h2>
       <form id="pl-form-email" class="pl-form">
@@ -31,6 +70,9 @@
       </table></div>
     </section>
 
+    </div>
+
+    <div class="pl-painel" data-painel="empresas" hidden>
     <section class="pl-secao" aria-labelledby="t-empresas">
       <h2 id="t-empresas">Empresas</h2>
       <div class="pl-tabela"><table>
@@ -39,6 +81,9 @@
       </table></div>
     </section>
 
+    </div>
+
+    <div class="pl-painel" data-painel="planos" hidden>
     <section class="pl-secao" aria-labelledby="t-planos">
       <h2 id="t-planos">Planos <span id="pl-cobranca" class="pl-selo"></span></h2>
       <div class="pl-tabela"><table>
@@ -47,6 +92,8 @@
       </table></div>
       <p><button type="button" id="pl-novo-plano" class="pl-botao">Novo plano</button></p>
     </section>
+
+    </div>
 
     <dialog id="pl-dialogo" class="pl-dialogo">
       <form method="dialog">
