@@ -1,14 +1,11 @@
 const fs = require('fs');
 const path = require('path');
+const contexto = require('../db/contexto');
+const bancos = require('../db/bancosEmpresa');
 
 // Guarda e lê as regras da empresa num arquivo JSON (com valores padrão caso ainda não exista).
 class Configuracao {
   constructor() {
-    const pastaDados = process.env.DB_CAMINHO
-      ? path.dirname(process.env.DB_CAMINHO)
-      : path.join(__dirname, '..', '..', 'data');
-    this.caminhoConfig = process.env.CONFIG_CAMINHO || path.join(pastaDados, 'config.json');
-
     this.configPadrao = {
       nomeEmpresa: 'Construtora Aguapeí',
       cidadeBase: 'Marília/SP',
@@ -30,6 +27,14 @@ class Configuracao {
       telegramRedigirIa: true
     };
     this.tiposTelegram = ['km_sem_registro', 'nao_voltou', 'cnh_vencida', 'log_adulterado'];
+  }
+
+  // Cada empresa tem o config.json na própria pasta (ao lado do banco dela).
+  get caminhoConfig() {
+    if (process.env.CONFIG_CAMINHO) return process.env.CONFIG_CAMINHO;
+    const empresa = contexto.atual();
+    const banco = empresa ? empresa.caminhoBanco : bancos.caminhoPadrao();
+    return path.join(path.dirname(path.resolve(banco)), 'config.json');
   }
 
   // Os limites da NR-24 são lei, não preferência da empresa: a tela só mostra, e a conta de verdade

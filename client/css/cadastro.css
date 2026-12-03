@@ -20,3 +20,15 @@
     padding: 28px 24px;
   }
 }
+
+/* páginas de um cartão só (confirmar e-mail, convite) */
+.cadastro-card.unico {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cadastro-card.unico .login-entrar {
+  width: 100%;
+  max-width: 520px;
+  background: transparent;
+}

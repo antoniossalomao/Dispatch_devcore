@@ -1,64 +1,18 @@
-const crypto = require('crypto');
-const fs = require('fs');
-const os = require('os');
-const path = require('path');
-const { DatabaseSync } = require('node:sqlite');
 const bcrypt = require('bcryptjs');
 const db = require('../db/conexao');
+const plataformaDb = require('../db/plataforma');
+const contexto = require('../db/contexto');
+const plataforma = require('../services/Plataforma');
 const auditoria = require('../services/Auditoria');
 const configuracao = require('../services/Configuracao');
 const sessionStore = require('../services/SessionStore');
 const telegram = require('../services/Telegram');
 const validador = require('../regras/validacao');
-const datas = require('../regras/datas');
 // Carregar o serviço garante a coluna usuario.email em bancos criados antes do login com Google.
 const loginGoogle = require('../services/LoginGoogle');
 
 // Reúne as configurações da empresa, gerenciamento de usuários, teste do Telegram e cópia de segurança do banco.
 class ControladorConfiguracoes {
-  constructor() {
-    this.caminhoBanco =
-      process.env.DB_CAMINHO || path.join(__dirname, '..', '..', 'data', 'dispatch.db');
-  }
-
-  montarDadosBanco() {
-    let tamanhoKb = 0;
-    if (fs.existsSync(this.caminhoBanco)) {
-      const stat = fs.statSync(this.caminhoBanco);
-      tamanhoKb = Math.round((stat.size / 1024) * 10) / 10;
-    }
-
-    const totalTabelas = db
-      .prepare(
-        "SELECT COUNT(*) AS total FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'"
-      )
-      .get().total;
-    const contagens = {
-      usuarios: db.prepare('SELECT COUNT(*) AS t FROM usuario').get().t,
-      colaboradores: db.prepare('SELECT COUNT(*) AS t FROM pessoa').get().t,
-      alojamentos: db.prepare('SELECT COUNT(*) AS t FROM alojamento').get().t,
-      veiculos: db.prepare('SELECT COUNT(*) AS t FROM veiculo').get().t,
-      logs: db.prepare('SELECT COUNT(*) AS t FROM log_auditoria').get().t
-    };
-    const ultimosLogs = db
-      .prepare(
-        'SELECT l.id, l.quando, l.acao, l.tabela, l.resumo, u.login AS autor ' +
-          'FROM log_auditoria l ' +
-          'JOIN usuario u ON u.id = l.usuario_id ' +
-          'ORDER BY l.id DESC LIMIT 6'
-      )
-      .all();
-
-    return {
-      arquivo: path.basename(this.caminhoBanco),
-      tamanhoKb: tamanhoKb,
-      totalTabelas: totalTabelas,
-      contagens: contagens,
-      integridade: auditoria.verificarIntegridadeLog(),
-      ultimosLogs: ultimosLogs
-    };
-  }
-
   consultar(req, res) {
     const usuarios = db
       .prepare(
@@ -73,7 +27,7 @@ class ControladorConfiguracoes {
       parametros: configuracao.lerConfig(),
       meuUsuario: meuUsuario,
       usuarios: usuarios,
-      banco: this.montarDadosBanco(),
+      convites: this.listarConvites(),
       ambiente: {
         iaConfigurada: Boolean(process.env.GROQ_API_KEY),
         googleConfigurado: loginGoogle.configuracao().ativo,
@@ -236,7 +190,12 @@ class ControladorConfiguracoes {
 
   restaurarPadrao(req, res) {
     const antes = configuracao.lerConfig();
-    const padrao = Object.assign({}, configuracao.configPadrao);
+    // Os dados da empresa (nome, cidade, CNPJ) não voltam ao padrão de demonstração: só os parâmetros de regra.
+    const padrao = Object.assign({}, configuracao.configPadrao, {
+      nomeEmpresa: antes.nomeEmpresa,
+      cidadeBase: antes.cidadeBase,
+      documentoEmpresa: antes.documentoEmpresa
+    });
     configuracao.salvarConfig(padrao);
 
     auditoria.registrarLog({
@@ -277,65 +236,6 @@ class ControladorConfiguracoes {
           '.',
       previa: previa
     });
-  }
-
-  verificarLog(req, res) {
-    res.json({
-      integridade: auditoria.verificarIntegridadeLog(),
-      banco: this.montarDadosBanco()
-    });
-  }
-
-  // Gera uma cópia segura do arquivo .db usando VACUUM INTO (não corrompe dados em andamento)
-  // e limpa a tabela de sessões na cópia para ninguém baixar logins ativos junto do backup.
-  baixarBackup(req, res, next) {
-    if (!fs.existsSync(this.caminhoBanco)) {
-      return res.status(404).json({ erro: 'Arquivo do banco não encontrado.' });
-    }
-
-    // toISOString usa o horário de Londres (UTC): depois das 21h aqui já seria o dia seguinte no nome do arquivo.
-    const hoje = datas.agoraLocal().slice(0, 10);
-    const caminhoTemp = path.join(
-      os.tmpdir(),
-      'dispatch-backup-' + crypto.randomUUID() + '.db'
-    );
-
-    try {
-      auditoria.registrarLog({
-        usuarioId: req.session.usuario.id,
-        acao: 'criou',
-        tabela: 'backup',
-        registroId: 1,
-        resumo: 'Gerou cópia de segurança do banco (.db)'
-      });
-
-      db.exec("VACUUM INTO '" + caminhoTemp.replace(/'/g, "''") + "'");
-      const bancoTemp = new DatabaseSync(caminhoTemp);
-      try {
-        bancoTemp.exec('DELETE FROM sessao');
-      } finally {
-        bancoTemp.close();
-      }
-
-      const conteudo = fs.readFileSync(caminhoTemp);
-      res.setHeader('Content-Type', 'application/octet-stream');
-      res.setHeader(
-        'Content-Disposition',
-        'attachment; filename="dispatch-backup-' + hoje + '.db"'
-      );
-      res.setHeader('Cache-Control', 'no-store');
-      res.send(conteudo);
-    } catch (erro) {
-      next(erro);
-    } finally {
-      [caminhoTemp, caminhoTemp + '-wal', caminhoTemp + '-shm'].forEach((arq) => {
-        if (fs.existsSync(arq)) {
-          try {
-            fs.unlinkSync(arq);
-          } catch (_) {}
-        }
-      });
-    }
   }
 
   atualizarConta(req, res) {
@@ -446,64 +346,75 @@ class ControladorConfiguracoes {
     }
   }
 
+  // Convites pendentes da empresa (os links em si não são guardados, só o hash: dá para cancelar, não para rever o link).
+  listarConvites() {
+    const empresa = contexto.atual();
+    if (!empresa) return [];
+    return plataformaDb
+      .prepare(
+        'SELECT rowid AS id, email, nome, perfil, expira_em, criado_em FROM convite ' +
+          "WHERE tipo = 'usuario' AND empresa_id = ? AND usado_em IS NULL AND expira_em > ? ORDER BY rowid DESC"
+      )
+      .all(empresa.id, Date.now());
+  }
+
+  // O admin convida a pessoa pelo e-mail; ela mesma cria a senha pelo link (o admin nunca vê a senha dela).
   async cadastrarUsuario(req, res, next) {
     try {
       const nome = String((req.body && req.body.nome) || '').trim();
-      const login = String((req.body && req.body.login) || '').trim();
-      const senha = (req.body && req.body.senha) || '';
+      const emailConvidado = validador.lerEmail(req.body && req.body.email);
       const perfil = req.body && req.body.perfil === 'admin' ? 'admin' : 'operador';
-      const telegramChatId = String((req.body && req.body.telegram_chat_id) || '').trim();
 
-      if (nome === '' || login === '' || senha === '') {
-        return res.status(400).json({ erro: 'Preencha nome, login e senha inicial.' });
+      if (nome === '' || !emailConvidado) {
+        return res.status(400).json({ erro: 'Preencha o nome e um e-mail válido.' });
+      }
+      const erroNome = validador.textoDentroDoLimite(nome, 120, 'O nome');
+      if (erroNome) return res.status(400).json({ erro: erroNome });
+      if (plataforma.emailJaCadastrado(emailConvidado)) {
+        return res.status(400).json({ erro: 'Já existe uma conta com esse e-mail.' });
       }
 
-      const erroCampo =
-        validador.textoDentroDoLimite(nome, 120, 'O nome') ||
-        validador.validarLogin(login) ||
-        validador.validarSenha(senha, login) ||
-        validador.validarTelegramChatId(telegramChatId);
-      if (erroCampo) {
-        return res.status(400).json({ erro: erroCampo });
-      }
-
-      const repetido = db.prepare('SELECT id FROM usuario WHERE login = ?').get(login);
-      if (repetido) {
-        return res.status(400).json({ erro: 'Já existe um usuário com esse login.' });
-      }
-
-      const hash = await bcrypt.hash(senha, 10);
-      const telFinal = telegramChatId === '' ? null : telegramChatId;
-      const resultado = db
-        .prepare(
-          'INSERT INTO usuario (nome, login, senha_hash, perfil, telegram_chat_id, ativo) VALUES (?, ?, ?, ?, ?, 1)'
-        )
-        .run(nome, login, hash, perfil, telFinal);
-      const novoId = Number(resultado.lastInsertRowid);
+      const empresa = plataforma.empresaPorId(contexto.atual().id);
+      const configurado = (process.env.APP_URL || '').trim().replace(/\/+$/, '');
+      const resultado = await plataforma.convidarUsuario({
+        empresa: empresa,
+        nome: nome,
+        email: emailConvidado,
+        perfil: perfil,
+        enderecoBase: configurado || req.protocol + '://' + req.get('host'),
+        convidadoPor: req.session.usuario.nome
+      });
 
       auditoria.registrarLog({
         usuarioId: req.session.usuario.id,
         acao: 'criou',
         tabela: 'usuario',
-        registroId: novoId,
-        resumo: 'Cadastrou o usuário @' + login + ' (' + perfil + ')',
-        depois: {
-          id: novoId,
-          nome: nome,
-          login: login,
-          perfil: perfil,
-          telegram_chat_id: telFinal,
-          ativo: 1
-        }
+        registroId: req.session.usuario.id,
+        resumo: 'Convidou ' + emailConvidado + ' como ' + perfil,
+        depois: { email: emailConvidado, perfil: perfil }
       });
 
       res.status(201).json({
-        mensagem: 'Usuário @' + login + ' criado com sucesso.',
-        id: novoId
+        mensagem: resultado.emailEnviado
+          ? 'Convite enviado para ' + emailConvidado + '.'
+          : 'Convite criado. Copie o link e envie para ' + emailConvidado + '.',
+        link: resultado.link,
+        emailEnviado: resultado.emailEnviado
       });
     } catch (erro) {
       next(erro);
     }
+  }
+
+  cancelarConvite(req, res) {
+    const id = validador.lerIdPositivo(req.params.id);
+    const empresa = contexto.atual();
+    if (!id) return res.status(400).json({ erro: 'Convite inválido.' });
+    const resultado = plataformaDb
+      .prepare("DELETE FROM convite WHERE rowid = ? AND tipo = 'usuario' AND empresa_id = ? AND usado_em IS NULL")
+      .run(id, empresa.id);
+    if (!resultado.changes) return res.status(404).json({ erro: 'Convite não encontrado.' });
+    res.json({ mensagem: 'Convite cancelado.' });
   }
 
   alterarPerfil(req, res) {
@@ -630,15 +541,14 @@ class ControladorConfiguracoes {
       return res.status(400).json({ erro: 'Informe um e-mail válido.' });
     }
     if (email !== '') {
-      const dono = db
-        .prepare('SELECT login FROM usuario WHERE lower(email) = ? AND id <> ?')
-        .get(email, idAlvo);
-      if (dono) {
-        return res.status(400).json({ erro: 'Esse e-mail já está ligado a @' + dono.login + '.' });
+      const indice = plataforma.buscarNoIndice(email);
+      if (indice && !(indice.empresa_id === contexto.atual().id && indice.usuario_id === idAlvo)) {
+        return res.status(400).json({ erro: 'Esse e-mail já está ligado a outra conta.' });
       }
     }
 
     db.prepare('UPDATE usuario SET email = ? WHERE id = ?').run(email || null, idAlvo);
+    plataforma.reindexarEmail(contexto.atual().id, idAlvo, email || null);
     auditoria.registrarLog({
       usuarioId: req.session.usuario.id,
       acao: 'alterou',

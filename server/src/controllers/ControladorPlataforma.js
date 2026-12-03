@@ -1,0 +1,207 @@
+// Painel da equipe DevCore: empresas clientes, e-mails liberados para cadastro, convite do admin de uma empresa,
+// e as coisas internas de cada empresa (banco, backup e integridade da auditoria), que o admin da empresa não vê.
+const crypto = require('crypto');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { DatabaseSync } = require('node:sqlite');
+const db = require('../db/conexao');
+const plataformaDb = require('../db/plataforma');
+const plataforma = require('../services/Plataforma');
+const auditoria = require('../services/Auditoria');
+const sessionStore = require('../services/SessionStore');
+const validador = require('../regras/validacao');
+const datas = require('../regras/datas');
+
+class ControladorPlataforma {
+  // ---------- e-mails liberados ----------
+  listarEmails(req, res) {
+    const emails = plataformaDb
+      .prepare(
+        'SELECT e.id, e.email, e.observacao, e.criado_por, e.criado_em, e.usado_em, p.razao_social AS empresa ' +
+          'FROM email_liberado e LEFT JOIN empresa p ON p.id = e.empresa_id ORDER BY e.id DESC'
+      )
+      .all();
+    res.json({ emails: emails });
+  }
+
+  liberarEmail(req, res) {
+    const emailLiberado = validador.lerEmail(req.body && req.body.email);
+    if (!emailLiberado) return res.status(400).json({ erro: 'Informe um e-mail válido.' });
+    const observacao = validador.lerTexto(req.body && req.body.observacao).slice(0, 200);
+    if (plataforma.emailJaCadastrado(emailLiberado)) {
+      return res.status(400).json({ erro: 'Já existe uma conta com esse e-mail.' });
+    }
+    if (plataformaDb.prepare('SELECT 1 FROM email_liberado WHERE email = ?').get(emailLiberado)) {
+      return res.status(400).json({ erro: 'Esse e-mail já está liberado.' });
+    }
+    plataformaDb
+      .prepare('INSERT INTO email_liberado (email, observacao, criado_por) VALUES (?, ?, ?)')
+      .run(emailLiberado, observacao || null, req.session.usuario.login);
+    res.status(201).json({ mensagem: emailLiberado + ' liberado para cadastro.' });
+  }
+
+  removerEmail(req, res) {
+    const id = validador.lerIdPositivo(req.params.id);
+    if (!id) return res.status(400).json({ erro: 'ID inválido.' });
+    const resultado = plataformaDb
+      .prepare('DELETE FROM email_liberado WHERE id = ? AND usado_em IS NULL')
+      .run(id);
+    if (!resultado.changes) {
+      return res.status(404).json({ erro: 'E-mail não encontrado ou já usado em um cadastro.' });
+    }
+    res.json({ mensagem: 'Liberação removida.' });
+  }
+
+  // ---------- empresas ----------
+  tamanhoKb(caminho) {
+    return fs.existsSync(caminho) ? Math.round((fs.statSync(caminho).size / 1024) * 10) / 10 : 0;
+  }
+
+  resumirEmpresa(empresa) {
+    let contagens = { usuarios: 0, admins: 0, colaboradores: 0, alojamentos: 0, veiculos: 0 };
+    try {
+      contagens = plataforma.naEmpresa(empresa, () => ({
+        usuarios: db.prepare('SELECT COUNT(*) AS t FROM usuario WHERE ativo = 1').get().t,
+        admins: db.prepare("SELECT COUNT(*) AS t FROM usuario WHERE ativo = 1 AND perfil = 'admin'").get().t,
+        colaboradores: db.prepare('SELECT COUNT(*) AS t FROM pessoa WHERE ativo = 1').get().t,
+        alojamentos: db.prepare('SELECT COUNT(*) AS t FROM alojamento WHERE ativo = 1').get().t,
+        veiculos: db.prepare('SELECT COUNT(*) AS t FROM veiculo WHERE ativo = 1').get().t
+      }));
+    } catch (erro) {
+      console.error('Não foi possível ler a empresa ' + empresa.id + ':', erro.message);
+    }
+    return {
+      id: empresa.id,
+      razaoSocial: empresa.razao_social,
+      cnpj: empresa.cnpj,
+      segmento: empresa.segmento,
+      email: empresa.email,
+      ativa: empresa.ativa === 1,
+      criadaEm: empresa.criada_em,
+      tamanhoKb: this.tamanhoKb(empresa.caminho_banco),
+      contagens: contagens
+    };
+  }
+
+  listarEmpresas(req, res) {
+    const empresas = plataformaDb.prepare('SELECT * FROM empresa ORDER BY id').all();
+    res.json({ empresas: empresas.map((e) => this.resumirEmpresa(e)) });
+  }
+
+  empresaDaRota(req, res) {
+    const id = validador.lerIdPositivo(req.params.id);
+    const empresa = id ? plataforma.empresaPorId(id) : null;
+    if (!empresa) {
+      res.status(404).json({ erro: 'Empresa não encontrada.' });
+      return null;
+    }
+    return empresa;
+  }
+
+  alterarAtiva(req, res) {
+    const empresa = this.empresaDaRota(req, res);
+    if (!empresa) return;
+    const ativa = req.body && req.body.ativa ? 1 : 0;
+    plataformaDb.prepare('UPDATE empresa SET ativa = ? WHERE id = ?').run(ativa, empresa.id);
+    if (!ativa) sessionStore.revogarPorEmpresa(empresa.id);
+    res.json({ mensagem: ativa ? 'Empresa reativada.' : 'Empresa desativada. Quem estava logado foi desconectado.' });
+  }
+
+  // Convida o admin (dono ou gestor) de uma empresa que já existe, por exemplo a empresa de demonstração.
+  async convidarAdmin(req, res, next) {
+    try {
+      const empresa = this.empresaDaRota(req, res);
+      if (!empresa) return;
+      const nome = validador.lerTexto(req.body && req.body.nome);
+      const emailConvidado = validador.lerEmail(req.body && req.body.email);
+      if (nome === '' || !emailConvidado) return res.status(400).json({ erro: 'Preencha o nome e um e-mail válido.' });
+      if (plataforma.emailJaCadastrado(emailConvidado)) {
+        return res.status(400).json({ erro: 'Já existe uma conta com esse e-mail.' });
+      }
+      const configurado = (process.env.APP_URL || '').trim().replace(/\/+$/, '');
+      const resultado = await plataforma.convidarUsuario({
+        empresa: empresa,
+        nome: nome,
+        email: emailConvidado,
+        perfil: 'admin',
+        enderecoBase: configurado || req.protocol + '://' + req.get('host'),
+        convidadoPor: 'A equipe DevCore'
+      });
+      res.status(201).json({
+        mensagem: resultado.emailEnviado
+          ? 'Convite enviado para ' + emailConvidado + '.'
+          : 'Convite criado. Copie o link e envie para ' + emailConvidado + '.',
+        link: resultado.link,
+        emailEnviado: resultado.emailEnviado
+      });
+    } catch (erro) {
+      next(erro);
+    }
+  }
+
+  // ---------- coisas internas de cada empresa ----------
+  consultarBanco(req, res) {
+    const empresa = this.empresaDaRota(req, res);
+    if (!empresa) return;
+    const dados = plataforma.naEmpresa(empresa, () => {
+      const contar = (tabela) => db.prepare('SELECT COUNT(*) AS t FROM ' + tabela).get().t;
+      return {
+        totalTabelas: db
+          .prepare("SELECT COUNT(*) AS total FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")
+          .get().total,
+        contagens: {
+          usuarios: contar('usuario'),
+          colaboradores: contar('pessoa'),
+          alojamentos: contar('alojamento'),
+          veiculos: contar('veiculo'),
+          logs: contar('log_auditoria')
+        },
+        integridade: auditoria.verificarIntegridadeLog(),
+        ultimosLogs: db
+          .prepare(
+            'SELECT l.id, l.quando, l.acao, l.tabela, l.resumo, u.login AS autor FROM log_auditoria l ' +
+              'JOIN usuario u ON u.id = l.usuario_id ORDER BY l.id DESC LIMIT 6'
+          )
+          .all()
+      };
+    });
+    res.json({
+      empresa: { id: empresa.id, razaoSocial: empresa.razao_social },
+      banco: Object.assign({ arquivo: path.basename(empresa.caminho_banco), tamanhoKb: this.tamanhoKb(empresa.caminho_banco) }, dados)
+    });
+  }
+
+  // Cópia segura do banco da empresa (VACUUM INTO não corrompe dados em andamento).
+  baixarBackup(req, res, next) {
+    const empresa = this.empresaDaRota(req, res);
+    if (!empresa) return;
+    if (!fs.existsSync(empresa.caminho_banco)) {
+      return res.status(404).json({ erro: 'Arquivo do banco não encontrado.' });
+    }
+    const hoje = datas.agoraLocal().slice(0, 10);
+    const caminhoTemp = path.join(os.tmpdir(), 'dispatch-backup-' + crypto.randomUUID() + '.db');
+    try {
+      plataforma.naEmpresa(empresa, () => {
+        db.exec("VACUUM INTO '" + caminhoTemp.replace(/'/g, "''") + "'");
+      });
+      const conteudo = fs.readFileSync(caminhoTemp);
+      res.setHeader('Content-Type', 'application/octet-stream');
+      res.setHeader('Content-Disposition', 'attachment; filename="dispatch-empresa-' + empresa.id + '-' + hoje + '.db"');
+      res.setHeader('Cache-Control', 'no-store');
+      res.send(conteudo);
+    } catch (erro) {
+      next(erro);
+    } finally {
+      [caminhoTemp, caminhoTemp + '-wal', caminhoTemp + '-shm'].forEach((arq) => {
+        if (fs.existsSync(arq)) {
+          try {
+            fs.unlinkSync(arq);
+          } catch (_) {}
+        }
+      });
+    }
+  }
+}
+
+module.exports = ControladorPlataforma;
