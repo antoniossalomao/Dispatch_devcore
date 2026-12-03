@@ -397,7 +397,7 @@
 .ia-boas-vindas .ia-avatar-grande { position: relative; overflow: visible; animation: ia-logo-entra 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .ia-boas-vindas .ia-avatar-grande::after {
   content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
-  border: 1px solid var(--capacete, #cfad68); opacity: 0;
+  border: 1px solid var(--destaque, #2f6fde); opacity: 0;
   animation: ia-anel 0.7s ease-out 0.1s both;
 }
 .ia-boas-titulo { animation: ia-sobe 0.4s ease-out 0.15s both; }
