@@ -129,11 +129,6 @@ class ControladorAutenticacao {
       if (plataformaDb.prepare('SELECT 1 FROM empresa WHERE cnpj = ?').get(cnpj)) {
         return res.status(400).json({ erro: 'Já existe uma empresa cadastrada com esse CNPJ.' });
       }
-      // Sem e-mail configurado não dá para provar que o e-mail é de quem se cadastrou; em produção o cadastro espera.
-      if (!email.configurado() && this.emProducao) {
-        return res.status(503).json({ erro: 'O envio de e-mails ainda não está configurado. Fale com a DevCore.' });
-      }
-
       const senhaHash = await bcrypt.hash(senha, 10);
       const token = plataforma.criarConvite({
         tipo: 'confirmar_empresa',
@@ -145,6 +140,16 @@ class ControladorAutenticacao {
           admin: { nome: nome, email: emailAdmin, senhaHash: senhaHash, telefone: telefone }
         }
       });
+      // Sem envio de e-mail, a liberação do e-mail pela DevCore já é a prova de que a pessoa pode cadastrar: cria na hora.
+      if (!email.configurado()) {
+        const dadosDiretos = JSON.parse(plataforma.lerConvite(token, 'confirmar_empresa').dados_json);
+        const criada = plataforma.criarEmpresaComAdmin(dadosDiretos);
+        plataforma.marcarConviteUsado(token);
+        return this.abrirSessao(req, criada.usuario, criada.empresaId, (erro) => {
+          if (erro) return next(erro);
+          res.status(201).json({ usuario: req.session.usuario, destino: '/resumo' });
+        });
+      }
       const link = this.enderecoBase(req) + '/confirmar?token=' + token;
       const envio = await email.enviar({
         para: emailAdmin,

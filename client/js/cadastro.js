@@ -116,6 +116,10 @@ class TelaCadastro {
         this.botao.textContent = 'Cadastrar empresa';
         return;
       }
+      if (resposta.dados.destino) {
+        window.location.href = resposta.dados.destino.replace(/^\//, '');
+        return;
+      }
       this.form.hidden = true;
       document.getElementById('cadastro-enviado-texto').textContent =
         (resposta.dados.mensagem || 'Enviamos um link de confirmação.') + ' Abra o e-mail e clique no link para entrar.';

@@ -85,6 +85,24 @@ test('cadastros, movimentações, permissões e segurança continuam funcionando
         ).status,
         403
       );
+      // Com o e-mail liberado e sem SMTP, a empresa é criada na hora e o dono já entra.
+      require('../src/db/plataforma')
+        .prepare('INSERT INTO email_liberado (email, criado_por) VALUES (?, ?)')
+        .run('dono@empresa.com', 'teste');
+      const dono = cliente(endereco);
+      const cadastroOk = await dono('/auth/cadastro', 'POST', {
+        razaoSocial: 'Empresa Teste',
+        cnpj: '11222333000181',
+        telefoneEmpresa: '11999990000',
+        nome: 'Dono',
+        email: 'dono@empresa.com',
+        senha: 'Dono@2026!x'
+      });
+      assert.equal(cadastroOk.status, 201);
+      assert.equal(cadastroOk.dados.destino, '/resumo');
+      const euDono = await dono('/auth/eu');
+      assert.equal(euDono.dados.usuario.perfil, 'admin');
+      assert.equal(euDono.dados.nomeEmpresa, 'Empresa Teste');
 
       assert.equal(
         (await admin('/auth/login', 'POST', { usuario: 'admin', senha: 'errada' })).status,
