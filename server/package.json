@@ -9,14 +9,16 @@
     "seed": "node --env-file-if-exists=.env src/db/seed.js",
     "test": "node --test",
     "test:ui": "node test-ui/fluxos.cjs",
-    "banco:apresentacao": "node src/db/bancoApresentacao.js"
+    "banco:apresentacao": "node src/db/bancoApresentacao.js",
+    "criar-dev": "node --env-file-if-exists=.env src/db/criar-dev.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "express": "^5.1.0",
     "express-rate-limit": "^8.7.4",
     "express-session": "^1.18.1",
-    "helmet": "^8.3.0"
+    "helmet": "^8.3.0",
+    "nodemailer": "^6.10.1"
   },
   "devDependencies": {
     "@accesslint/core": "^0.21.0",

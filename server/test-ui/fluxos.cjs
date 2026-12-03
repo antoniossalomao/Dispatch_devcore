@@ -67,7 +67,7 @@ async function etapa(nome, executar) {
     await page.locator('#mensagem-erro').waitFor();
     assert.equal(await page.evaluate(() => document.activeElement.id), 'usuario');
     await page.locator('#usuario').fill('admin');
-    await page.locator('#senha').fill('admin123');
+    await page.locator('#senha').fill(process.env.UI_SENHA || '');
     await page.locator('#botao-entrar').click();
     await page.waitForURL('**/resumo');
     await page.waitForLoadState('networkidle');

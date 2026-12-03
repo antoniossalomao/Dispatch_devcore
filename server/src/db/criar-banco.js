@@ -1,4 +1,4 @@
-// Cria o arquivo do banco SQLite em server/data, monta as tabelas e cadastra o admin inicial.
+// Cria o arquivo do banco SQLite em server/data e monta as tabelas (sem nenhum usuário).
 const fs = require('fs');
 const path = require('path');
 const { DatabaseSync } = require('node:sqlite');
@@ -28,12 +28,15 @@ class CriadorBanco {
     try {
       db.exec(sql);
 
-      // A senha nunca é salva em texto puro no banco: o bcrypt transforma ela em um código irreversível (hash).
-      // Mantemos esse admin padrão só para o primeiro acesso ao subir o projeto.
-      const senhaHash = bcrypt.hashSync('admin123', 10);
-      db.prepare(
-        'INSERT INTO usuario (nome, login, senha_hash, perfil, ativo) VALUES (?, ?, ?, ?, 1)'
-      ).run('Administrador', 'admin', senhaHash, 'admin');
+      // Nenhum usuário é criado aqui: as empresas se cadastram pelo site (com e-mail liberado pela DevCore)
+      // e a equipe dev nasce com `npm run criar-dev`. Só os testes automáticos pedem um admin, informando a senha
+      // em ADMIN_INICIAL_SENHA (nunca existe senha padrão no código).
+      const senhaTeste = process.env.ADMIN_INICIAL_SENHA;
+      if (senhaTeste) {
+        db.prepare(
+          'INSERT INTO usuario (nome, login, senha_hash, perfil, ativo) VALUES (?, ?, ?, ?, 1)'
+        ).run('Administrador', 'admin', bcrypt.hashSync(senhaTeste, 10), 'admin');
+      }
     } catch (erro) {
       db.close();
       if (fs.existsSync(this.caminhoBanco)) {
@@ -51,7 +54,6 @@ class CriadorBanco {
 
     console.log('Banco criado com sucesso em: ' + this.caminhoBanco);
     console.log('Tabelas criadas: ' + tabelas.length);
-    console.log('Usuário inicial criado -> login: admin | senha: *******');
 
     db.close();
   }

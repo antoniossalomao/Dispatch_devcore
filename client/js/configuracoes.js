@@ -1,4 +1,4 @@
-// Tela de configurações (somente admin): parâmetros da operação, alertas/Telegram, contas de usuários, backup do banco, auditoria e dados da própria conta.
+// Tela de configurações (somente admin): parâmetros da operação, alertas/Telegram, convites e contas de usuários e dados da própria conta.
 export default class TelaConfiguracoes {
   // ctx vem do js/app/App.js: ctx.sessao() diz quem está logado, ctx.sinal desliga os eventos
   // da janela quando a pessoa sai da tela e ctx.ir('tela') troca de tela sem recarregar.
@@ -18,7 +18,6 @@ export default class TelaConfiguracoes {
       regras: document.getElementById('painel-regras'),
       alertas: document.getElementById('painel-alertas'),
       usuarios: document.getElementById('painel-usuarios'),
-      banco: document.getElementById('painel-banco'),
       conta: document.getElementById('painel-conta'),
       personalizacao: document.getElementById('painel-personalizacao')
     };
@@ -66,27 +65,17 @@ export default class TelaConfiguracoes {
     this.buscaUsuario = document.getElementById('busca-usuario');
     this.tabelaUsuarios = document.getElementById('tabela-usuarios');
     this.novoNome = document.getElementById('novo-nome');
-    this.novoLogin = document.getElementById('novo-login');
-    this.novoTelefone = document.getElementById('novo-telefone');
+    this.novoEmail = document.getElementById('novo-email');
+    this.novoConviteLink = document.getElementById('novo-convite-link');
+    this.blocoConvites = document.getElementById('bloco-convites');
+    this.tabelaConvites = document.getElementById('tabela-convites');
     this.novoPerfil = document.getElementById('novo-perfil');
-    this.novoSenha = document.getElementById('novo-senha');
 
     this.caixaRedefinir = document.getElementById('caixa-redefinir');
     this.redefinirRotulo = document.getElementById('redefinir-rotulo');
     this.redefinirInput = document.getElementById('redefinir-input');
     this.redefinirSalvar = document.getElementById('redefinir-salvar');
     this.redefinirCancelar = document.getElementById('redefinir-cancelar');
-
-    this.linkBackup = document.getElementById('link-backup');
-    this.dbTamanho = document.getElementById('db-tamanho');
-    this.dbTabelas = document.getElementById('db-tabelas');
-    this.dbPessoas = document.getElementById('db-pessoas');
-    this.dbLogs = document.getElementById('db-logs');
-    this.botaoVerificarLog = document.getElementById('botao-verificar-log');
-    this.caixaIntegridade = document.getElementById('caixa-integridade');
-    this.integridadeTitulo = document.getElementById('integridade-titulo');
-    this.integridadeMotivo = document.getElementById('integridade-motivo');
-    this.tabelaLogsRecentes = document.getElementById('tabela-logs-recentes');
 
     this.formMinhaConta = document.getElementById('form-minha-conta');
     this.contaAvatarPrevia = document.getElementById('conta-avatar-previa');
@@ -106,7 +95,6 @@ export default class TelaConfiguracoes {
     this.usuarioRedefinindoId = null;
     this.timerToast = null;
 
-    this.linkBackup.href = baseApi + '/api/configuracoes/backup';
     this.camposMonitorados = [
       this.cfgEmpresa,
       this.cfgCidade,
@@ -314,7 +302,6 @@ export default class TelaConfiguracoes {
     });
     this.redefinirSalvar.addEventListener('click', this.salvarSenhaUsuario.bind(this));
     this.formNovoUsuario.addEventListener('submit', this.cadastrarUsuario.bind(this));
-    this.botaoVerificarLog.addEventListener('click', this.verificarIntegridade.bind(this));
 
     this.contaNome.addEventListener('input', () => {
       const nome = this.contaNome.value.trim() || 'Administrador';
@@ -400,32 +387,51 @@ export default class TelaConfiguracoes {
       metodo: 'POST',
       corpo: {
         nome: this.novoNome.value,
-        login: this.novoLogin.value,
-        telegram_chat_id: this.novoTelefone.value,
-        perfil: this.novoPerfil.value,
-        senha: this.novoSenha.value
+        email: this.novoEmail.value,
+        perfil: this.novoPerfil.value
       }
     });
 
     if (!resposta.ok) {
-      this.mostrarToast(resposta.dados.erro || 'Erro ao cadastrar usuário.', 'erro');
+      this.mostrarToast(resposta.dados.erro || 'Erro ao convidar usuário.', 'erro');
       return;
     }
 
     this.formNovoUsuario.reset();
     this.formNovoUsuario.hidden = true;
     this.mostrarToast(resposta.dados.mensagem, 'ok');
+    // Sem e-mail configurado, o link aparece para o admin copiar e enviar.
+    if (resposta.dados.link && !resposta.dados.emailEnviado) {
+      window.prompt('Copie o link do convite e envie à pessoa:', resposta.dados.link);
+    }
     this.carregarDados();
   }
 
-  async verificarIntegridade() {
-    const resposta = await chamarApi('/api/configuracoes/verificar-log');
-    if (!resposta.ok) {
-      this.mostrarToast('Não foi possível verificar o log.', 'erro');
-      return;
-    }
-    this.desenharBanco(resposta.dados.banco);
-    this.mostrarToast('Verificação de integridade concluída.', 'ok');
+  desenharConvites(convites) {
+    this.blocoConvites.hidden = convites.length === 0;
+    this.tabelaConvites.replaceChildren();
+    convites.forEach((convite) => {
+      const tr = document.createElement('tr');
+      const tdEmail = document.createElement('td');
+      tdEmail.textContent = convite.email;
+      const tdPerfil = document.createElement('td');
+      tdPerfil.textContent = convite.perfil === 'admin' ? 'Admin' : 'Operador';
+      const tdValidade = document.createElement('td');
+      tdValidade.textContent = new Date(convite.expira_em).toLocaleDateString('pt-BR');
+      const tdAcoes = document.createElement('td');
+      const cancelar = document.createElement('button');
+      cancelar.type = 'button';
+      cancelar.className = 'btn-secundario btn-pequeno';
+      cancelar.textContent = 'Cancelar';
+      cancelar.addEventListener('click', async () => {
+        const r = await chamarApi('/api/configuracoes/convites/' + convite.id, { metodo: 'DELETE' });
+        this.mostrarToast(r.ok ? 'Convite cancelado.' : r.dados.erro || 'Erro ao cancelar.', r.ok ? 'ok' : 'erro');
+        this.carregarDados();
+      });
+      tdAcoes.appendChild(cancelar);
+      tr.append(tdEmail, tdPerfil, tdValidade, tdAcoes);
+      this.tabelaConvites.appendChild(tr);
+    });
   }
 
   async salvarMinhaConta(evento) {
@@ -664,7 +670,7 @@ export default class TelaConfiguracoes {
       spanNome.textContent = usuario.nome + (ehEu ? ' (você)' : '');
       const spanLogin = document.createElement('span');
       spanLogin.className = 'pessoa-cargo';
-      spanLogin.textContent = '@' + usuario.login + (usuario.email ? ' · Google: ' + usuario.email : '');
+      spanLogin.textContent = usuario.email ? usuario.email : '@' + usuario.login;
       tdPessoa.appendChild(spanNome);
       tdPessoa.appendChild(spanLogin);
 
@@ -786,63 +792,6 @@ export default class TelaConfiguracoes {
     });
   }
 
-  desenharBanco(banco) {
-    this.dbTamanho.textContent = banco.tamanhoKb + ' KB';
-    this.dbTabelas.textContent = banco.totalTabelas;
-    this.dbPessoas.textContent = banco.contagens.colaboradores;
-    this.dbLogs.textContent = banco.contagens.logs;
-
-    const integridade = banco.integridade;
-    if (integridade.integro) {
-      this.caixaIntegridade.className = 'integridade-status integridade-ok';
-      this.integridadeTitulo.textContent =
-        'Cadeia íntegra (' + integridade.totalLinhas + ' registros verificados)';
-      this.integridadeMotivo.textContent = integridade.motivo;
-    } else {
-      this.caixaIntegridade.className = 'integridade-status integridade-erro';
-      this.integridadeTitulo.textContent =
-        'Adulteração detectada na linha #' + integridade.linhaComProblema;
-      this.integridadeMotivo.textContent = integridade.motivo;
-    }
-
-    this.tabelaLogsRecentes.innerHTML = '';
-    const logs = banco.ultimosLogs || [];
-    if (logs.length === 0) {
-      const tr = document.createElement('tr');
-      const td = document.createElement('td');
-      td.colSpan = 4;
-      td.className = 'texto-vazio';
-      td.textContent = 'Nenhuma alteração registrada ainda no log.';
-      tr.appendChild(td);
-      this.tabelaLogsRecentes.appendChild(tr);
-      return;
-    }
-
-    logs.forEach((registro) => {
-      const tr = document.createElement('tr');
-      const tdId = document.createElement('td');
-      tdId.className = 'celula-horario';
-      tdId.textContent = '#' + registro.id;
-
-      const tdQuando = document.createElement('td');
-      tdQuando.className = 'celula-horario';
-      tdQuando.textContent = registro.quando.slice(0, 16);
-
-      const tdAutor = document.createElement('td');
-      tdAutor.textContent = '@' + registro.autor;
-
-      const tdResumo = document.createElement('td');
-      tdResumo.textContent = registro.resumo;
-
-      tr.appendChild(tdId);
-      tr.appendChild(tdQuando);
-      tr.appendChild(tdAutor);
-      tr.appendChild(tdResumo);
-      this.tabelaLogsRecentes.appendChild(tr);
-    });
-  }
-
-  // Mostra o estado do Telegram sem nunca receber o token: o servidor só diz se existe e de onde veio.
   desenharAmbiente(ambiente) {
     if (ambiente.telegramAtivo) {
       this.badgeTelegram.className = 'status-tag status-ativo';
@@ -936,9 +885,7 @@ export default class TelaConfiguracoes {
         this.todosUsuarios = resposta.dados.usuarios || [];
         this.atualizarResumoUsuarios(this.todosUsuarios);
         this.desenharUsuarios();
-        if (resposta.dados.banco) {
-          this.desenharBanco(resposta.dados.banco);
-        }
+        this.desenharConvites(resposta.dados.convites || []);
       }
 
       const eu = resposta.dados.meuUsuario;

@@ -6,10 +6,12 @@ const configuracao = require('./Configuracao');
 // O token e o chat padrão podem vir da tela de Configurações (arquivo telegram.json ao lado do config.json)
 // ou do .env; o que foi salvo na tela vale mais. O token nunca é devolvido ao navegador.
 class Telegram {
-  constructor() {
-    this.caminhoSegredos =
+  // Calculado na hora de usar: cada empresa guarda o telegram.json na própria pasta.
+  get caminhoSegredos() {
+    return (
       process.env.TELEGRAM_CAMINHO ||
-      path.join(path.dirname(configuracao.caminhoConfig), 'telegram.json');
+      path.join(path.dirname(configuracao.caminhoConfig), 'telegram.json')
+    );
   }
 
   lerSalvo() {

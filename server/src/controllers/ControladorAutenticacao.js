@@ -1,194 +1,266 @@
-const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
-// colunasUsuario garante email, documento e telefone em bancos antigos.
-const db = require('../db/colunasUsuario');
-const auditoria = require('../services/Auditoria');
+const db = require('../db/conexao');
+const plataformaDb = require('../db/plataforma');
+const plataforma = require('../services/Plataforma');
+const email = require('../services/Email');
 const configuracao = require('../services/Configuracao');
 const controleAcesso = require('../middlewares/autenticacao');
 const validador = require('../regras/validacao');
 
-// Cuida de login, logout, verificação de sessão aberta e auto-cadastro por convite.
+const UM_DIA = 24 * 60 * 60 * 1000;
+
+// Cuida de login, logout, sessão aberta, cadastro de empresa (com e-mail liberado pela DevCore) e aceite de convites.
 class ControladorAutenticacao {
   constructor() {
     // Hash fictício usado para manter o mesmo tempo de resposta mesmo quando o login não existe no banco.
     this.hashFicticio = bcrypt.hashSync('dispatch-verificacao-tempo-constante', 10);
+    this.emProducao = process.env.NODE_ENV === 'production' || Boolean(process.env.WEBSITE_SITE_NAME);
   }
 
-  resumirTexto(valor) {
-    return crypto.createHash('sha256').update(String(valor)).digest();
+  // Endereço público do sistema, usado nos links dos e-mails (APP_URL no .env, ou o endereço da requisição).
+  enderecoBase(req) {
+    const configurado = (process.env.APP_URL || '').trim().replace(/\/+$/, '');
+    return configurado || req.protocol + '://' + req.get('host');
   }
 
   async entrar(req, res, next) {
     try {
-      const login = validador.lerTexto(req.body && req.body.usuario);
+      const identificador = validador.lerTexto(req.body && req.body.usuario);
       const senha = typeof (req.body && req.body.senha) === 'string' ? req.body.senha : '';
 
-      if (login === '' || senha === '') {
-        return res.status(400).json({ erro: 'Preencha o usuário e a senha.' });
+      if (identificador === '' || senha === '') {
+        return res.status(400).json({ erro: 'Preencha o e-mail e a senha.' });
       }
-      if (login.length > 254 || senha.length > 72) {
+      if (identificador.length > 254 || senha.length > 72) {
         await bcrypt.compare('invalido', this.hashFicticio);
         return res.status(401).json({ erro: 'E-mail ou senha incorretos.' });
       }
 
-      // Aceita o usuário antigo ou o e-mail do cadastro.
-      const usuarioBanco = db
-        .prepare(
-          'SELECT id, nome, login, senha_hash, perfil, ativo FROM usuario WHERE login = ? OR lower(email) = lower(?)'
-        )
-        .get(login, login);
-
+      const alvo = this.localizarLogin(identificador);
       // Mesmo sem usuário cadastrado, executamos bcrypt.compare para não vazar quais logins existem pelo tempo da resposta.
-      const hashAlvo = usuarioBanco ? usuarioBanco.senha_hash : this.hashFicticio;
-      const senhaBate = await bcrypt.compare(senha, hashAlvo);
+      const senhaBate = await bcrypt.compare(senha, alvo ? alvo.usuario.senha_hash : this.hashFicticio);
 
-      if (!usuarioBanco || usuarioBanco.ativo !== 1 || !senhaBate) {
+      if (!alvo || alvo.usuario.ativo !== 1 || !senhaBate) {
         return res.status(401).json({ erro: 'E-mail ou senha incorretos.' });
       }
 
-      this.abrirSessao(req, usuarioBanco, (erro) => {
+      this.abrirSessao(req, alvo.usuario, alvo.empresaId, (erro) => {
         if (erro) return next(erro);
-        res.json({ usuario: req.session.usuario });
-      });
-    } catch (erro) {
-      next(erro);
-    }
-  }
-
-  cadastroStatus(req, res) {
-    const codigoEsperado = (process.env.CADASTRO_CODIGO || '').trim();
-    res.json({ ativo: Boolean(codigoEsperado) });
-  }
-
-  async cadastrar(req, res, next) {
-    try {
-      const codigoEsperado = (process.env.CADASTRO_CODIGO || '').trim();
-      if (!codigoEsperado) {
-        return res.status(403).json({
-          erro: 'Cadastro público desativado. Solicite seu acesso a um administrador.'
+        res.json({
+          usuario: req.session.usuario,
+          destino: alvo.usuario.perfil === 'dev' ? '/plataforma' : '/resumo'
         });
-      }
-
-      const codigo = validador.lerTexto(req.body && req.body.codigo);
-      // timingSafeEqual compara dois textos de mesmo tamanho em tempo constante, dificultando tentar adivinhar byte a byte.
-      if (
-        !codigo ||
-        !crypto.timingSafeEqual(this.resumirTexto(codigo), this.resumirTexto(codigoEsperado))
-      ) {
-        return res.status(403).json({ erro: 'Código de convite inválido.' });
-      }
-
-      const dadosConta = this.lerDadosConta(req.body);
-      if (dadosConta.erro) return res.status(400).json({ erro: dadosConta.erro });
-
-      const senha = typeof (req.body && req.body.senha) === 'string' ? req.body.senha : '';
-      if (senha === '') return res.status(400).json({ erro: 'Preencha a senha.' });
-      const email = validador.lerEmail(req.body && req.body.email);
-      if (!email) return res.status(400).json({ erro: 'Informe um e-mail válido.' });
-
-      const conflito = this.conflitoConta(email, dadosConta.documento);
-      if (conflito) return res.status(400).json({ erro: conflito });
-
-      const login = this.loginLivre(email);
-      const erroSenha = validador.validarSenha(senha, email.split('@')[0]);
-      if (erroSenha) return res.status(400).json({ erro: erroSenha });
-
-      const senhaHash = await bcrypt.hash(senha, 10);
-      this.inserirUsuario({
-        nome: dadosConta.nome,
-        login: login,
-        senhaHash: senhaHash,
-        email: email,
-        documento: dadosConta.documento,
-        telefone: dadosConta.telefone,
-        origem: 'Auto-cadastro com convite'
       });
-
-      res.status(201).json({ mensagem: 'Conta criada com sucesso!' });
     } catch (erro) {
       next(erro);
     }
   }
 
-  // Abre a sessão do usuário (senha ou Google) com um ID novo, contra fixação de sessão.
-  abrirSessao(req, usuarioBanco, aoTerminar) {
+  // Acha quem está tentando entrar: primeiro a equipe dev, depois o índice de logins das empresas.
+  localizarLogin(identificador) {
+    const dev = plataformaDb
+      .prepare('SELECT id, nome, login, senha_hash, ativo FROM usuario_dev WHERE login = ?')
+      .get(identificador);
+    if (dev) return { empresaId: null, usuario: Object.assign({}, dev, { perfil: 'dev' }) };
+
+    const indice = plataforma.buscarNoIndice(identificador);
+    if (!indice) return null;
+    const empresa = plataforma.empresaPorId(indice.empresa_id);
+    if (!empresa || empresa.ativa !== 1) return null;
+    const usuario = plataforma.naEmpresa(empresa, () =>
+      db.prepare('SELECT id, nome, login, senha_hash, perfil, ativo FROM usuario WHERE id = ?').get(indice.usuario_id)
+    );
+    return usuario ? { empresaId: empresa.id, usuario: usuario } : null;
+  }
+
+  // Abre a sessão do usuário com um ID novo, contra fixação de sessão.
+  abrirSessao(req, usuarioBanco, empresaId, aoTerminar) {
     req.session.regenerate((erroRegen) => {
       if (erroRegen) return aoTerminar(erroRegen);
       req.session.usuario = {
         id: usuarioBanco.id,
         nome: usuarioBanco.nome,
         login: usuarioBanco.login,
-        perfil: usuarioBanco.perfil
+        perfil: usuarioBanco.perfil,
+        empresaId: empresaId || null
       };
       req.session.save(aoTerminar);
     });
   }
 
-  // Login a partir do e-mail ("maria.souza@gmail.com" vira "maria.souza", "maria.souza2"...).
-  loginLivre(email) {
-    const base =
-      email
-        .split('@')[0]
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase()
-        .replace(/[^a-z0-9._-]/g, '')
-        .slice(0, 36) || 'usuario';
-    let candidato = base.length >= 3 ? base : base + 'usr';
-    let n = 2;
-    while (db.prepare('SELECT 1 FROM usuario WHERE login = ?').get(candidato)) {
-      candidato = base + n++;
-    }
-    return candidato;
+  cadastroStatus(req, res) {
+    res.json({ ativo: true, emailConfigurado: email.configurado() });
   }
 
-  // Nome, CPF/CNPJ e telefone, comuns ao cadastro por senha e ao cadastro pelo Google.
-  // nomeOpcional: no Google o nome pode vir da própria conta.
-  lerDadosConta(corpo, nomeOpcional) {
-    const nome = validador.lerTexto(corpo && corpo.nome);
-    if (nome === '' && !nomeOpcional) return { erro: 'Preencha o nome.' };
-    const erroNome = nome ? validador.textoDentroDoLimite(nome, 120, 'O nome') : null;
-    if (erroNome) return { erro: erroNome };
-    const documento = validador.lerCpfCnpj(corpo && corpo.documento);
-    if (!documento) return { erro: 'Informe um CPF ou CNPJ válido.' };
-    const telefone = validador.lerTelefone(corpo && corpo.telefone);
-    if (!telefone) return { erro: 'Informe um telefone com DDD.' };
-    return { nome: nome, documento: documento, telefone: telefone };
+  // 1ª etapa do cadastro de empresa: confere os dados e o e-mail liberado e manda o link de confirmação.
+  async cadastrarEmpresa(req, res, next) {
+    try {
+      const corpo = req.body || {};
+      const razaoSocial = validador.lerTexto(corpo.razaoSocial);
+      const cnpj = validador.lerCpfCnpj(corpo.cnpj);
+      const telefoneEmpresa = validador.lerTelefone(corpo.telefoneEmpresa);
+      const nome = validador.lerTexto(corpo.nome);
+      const emailAdmin = validador.lerEmail(corpo.email);
+      const telefone = corpo.telefone ? validador.lerTelefone(corpo.telefone) : null;
+      const senha = typeof corpo.senha === 'string' ? corpo.senha : '';
+
+      if (razaoSocial === '') return res.status(400).json({ erro: 'Informe o nome da empresa.' });
+      const erroNomeEmpresa = validador.textoDentroDoLimite(razaoSocial, 120, 'O nome da empresa');
+      if (erroNomeEmpresa) return res.status(400).json({ erro: erroNomeEmpresa });
+      if (!cnpj || cnpj.length !== 14) return res.status(400).json({ erro: 'Informe um CNPJ válido.' });
+      if (!telefoneEmpresa) return res.status(400).json({ erro: 'Informe o telefone da empresa com DDD.' });
+      if (nome === '') return res.status(400).json({ erro: 'Informe o seu nome.' });
+      const erroNome = validador.textoDentroDoLimite(nome, 120, 'O nome');
+      if (erroNome) return res.status(400).json({ erro: erroNome });
+      if (!emailAdmin) return res.status(400).json({ erro: 'Informe um e-mail válido.' });
+      if (corpo.telefone && !telefone) return res.status(400).json({ erro: 'Informe o seu telefone com DDD.' });
+      const erroSenha = validador.validarSenha(senha, emailAdmin.split('@')[0]);
+      if (erroSenha) return res.status(400).json({ erro: erroSenha });
+
+      // Cadastro aberto, mas só com e-mail liberado pela DevCore.
+      if (!plataforma.emailLiberado(emailAdmin)) {
+        return res.status(403).json({
+          erro: 'Este e-mail ainda não está liberado para cadastro. Fale com a DevCore para liberar o acesso.'
+        });
+      }
+      if (plataforma.emailJaCadastrado(emailAdmin)) {
+        return res.status(400).json({ erro: 'Já existe uma conta com esse e-mail.' });
+      }
+      if (plataformaDb.prepare('SELECT 1 FROM empresa WHERE cnpj = ?').get(cnpj)) {
+        return res.status(400).json({ erro: 'Já existe uma empresa cadastrada com esse CNPJ.' });
+      }
+      // Sem e-mail configurado não dá para provar que o e-mail é de quem se cadastrou; em produção o cadastro espera.
+      if (!email.configurado() && this.emProducao) {
+        return res.status(503).json({ erro: 'O envio de e-mails ainda não está configurado. Fale com a DevCore.' });
+      }
+
+      const senhaHash = await bcrypt.hash(senha, 10);
+      const token = plataforma.criarConvite({
+        tipo: 'confirmar_empresa',
+        email: emailAdmin,
+        nome: nome,
+        validadeMs: UM_DIA,
+        dados: {
+          empresa: { razaoSocial: razaoSocial, cnpj: cnpj, telefone: telefoneEmpresa, segmento: 'construtora' },
+          admin: { nome: nome, email: emailAdmin, senhaHash: senhaHash, telefone: telefone }
+        }
+      });
+      const link = this.enderecoBase(req) + '/confirmar?token=' + token;
+      const envio = await email.enviar({
+        para: emailAdmin,
+        assunto: 'Confirme o cadastro da sua empresa no Dispatch',
+        titulo: 'Confirme o seu e-mail',
+        paragrafos: [
+          'Olá, ' + nome + '. Recebemos o cadastro de "' + razaoSocial + '" no Dispatch.',
+          'Para concluir e entrar no sistema, confirme o seu e-mail. O link vale por 24 horas.'
+        ],
+        botao: 'Confirmar e-mail',
+        link: link
+      });
+
+      const resposta = { mensagem: 'Enviamos um link de confirmação para ' + emailAdmin + '.', emailEnviado: envio.enviado };
+      // Só em desenvolvimento (sem SMTP) o link vem na resposta, para dar para testar sem e-mail.
+      if (!envio.enviado && !this.emProducao) {
+        resposta.linkConfirmacao = link;
+        console.log('Link de confirmação (sem SMTP): ' + link);
+      }
+      res.status(201).json(resposta);
+    } catch (erro) {
+      next(erro);
+    }
   }
 
-  conflitoConta(email, documento) {
-    if (email && db.prepare('SELECT 1 FROM usuario WHERE lower(email) = ?').get(email)) {
-      return 'Já existe uma conta com esse e-mail.';
+  // 2ª etapa: o link do e-mail cria a empresa, o banco dela e o admin dono, e já deixa a pessoa logada.
+  confirmarEmpresa(req, res, next) {
+    try {
+      const token = String((req.body && req.body.token) || '');
+      const convite = plataforma.lerConvite(token, 'confirmar_empresa');
+      if (!convite) {
+        return res.status(400).json({ erro: 'Este link expirou ou já foi usado. Faça o cadastro de novo.' });
+      }
+      const dados = JSON.parse(convite.dados_json);
+      if (plataforma.emailJaCadastrado(dados.admin.email)) {
+        return res.status(400).json({ erro: 'Já existe uma conta com esse e-mail.' });
+      }
+      if (!plataforma.emailLiberado(dados.admin.email)) {
+        return res.status(403).json({ erro: 'Este e-mail não está mais liberado para cadastro. Fale com a DevCore.' });
+      }
+
+      const criada = plataforma.criarEmpresaComAdmin(dados);
+      plataforma.marcarConviteUsado(token);
+      this.abrirSessao(req, criada.usuario, criada.empresaId, (erro) => {
+        if (erro) return next(erro);
+        res.json({ usuario: req.session.usuario, destino: '/resumo' });
+      });
+    } catch (erro) {
+      next(erro);
     }
-    if (documento && db.prepare('SELECT 1 FROM usuario WHERE documento = ?').get(documento)) {
-      return 'Já existe uma conta com esse CPF/CNPJ.';
-    }
-    return null;
   }
 
-  inserirUsuario(dados) {
-    const resultado = db
-      .prepare(
-        'INSERT INTO usuario (nome, login, senha_hash, perfil, ativo, email, documento, telefone) VALUES (?, ?, ?, ?, 1, ?, ?, ?)'
-      )
-      .run(dados.nome, dados.login, dados.senhaHash, 'operador', dados.email, dados.documento, dados.telefone);
-    const novoId = Number(resultado.lastInsertRowid);
-    auditoria.registrarLog({
-      usuarioId: novoId,
-      acao: 'criou',
-      tabela: 'usuario',
-      registroId: novoId,
-      resumo: dados.origem + ' de ' + dados.email + ' (operador)',
-      // CPF/CNPJ e telefone ficam fora do log de auditoria: o log é lido por todos os admins.
-      depois: { id: novoId, nome: dados.nome, login: dados.login, perfil: 'operador', ativo: 1, email: dados.email }
+  // Dados do convite para a tela de "criar minha senha" (nunca devolve o token nem o hash).
+  consultarConvite(req, res) {
+    const convite = plataforma.lerConvite(req.params.token, 'usuario');
+    if (!convite) return res.status(404).json({ erro: 'Este convite expirou ou já foi usado. Peça um novo ao administrador.' });
+    const empresa = plataforma.empresaPorId(convite.empresa_id);
+    res.json({
+      email: convite.email,
+      nome: convite.nome || '',
+      perfil: convite.perfil,
+      empresa: empresa ? empresa.razao_social : ''
     });
-    return { id: novoId, nome: dados.nome, login: dados.login, perfil: 'operador', ativo: 1 };
+  }
+
+  async aceitarConvite(req, res, next) {
+    try {
+      const token = req.params.token;
+      const convite = plataforma.lerConvite(token, 'usuario');
+      if (!convite) return res.status(400).json({ erro: 'Este convite expirou ou já foi usado. Peça um novo ao administrador.' });
+      const empresa = plataforma.empresaPorId(convite.empresa_id);
+      if (!empresa || empresa.ativa !== 1) return res.status(400).json({ erro: 'Esta empresa está indisponível.' });
+      if (plataforma.emailJaCadastrado(convite.email)) {
+        return res.status(400).json({ erro: 'Já existe uma conta com esse e-mail.' });
+      }
+
+      const nome = validador.lerTexto(req.body && req.body.nome) || convite.nome || '';
+      if (nome === '') return res.status(400).json({ erro: 'Informe o seu nome.' });
+      const erroNome = validador.textoDentroDoLimite(nome, 120, 'O nome');
+      if (erroNome) return res.status(400).json({ erro: erroNome });
+      const telefone = req.body && req.body.telefone ? validador.lerTelefone(req.body.telefone) : null;
+      if (req.body && req.body.telefone && !telefone) return res.status(400).json({ erro: 'Informe o telefone com DDD.' });
+      const senha = typeof (req.body && req.body.senha) === 'string' ? req.body.senha : '';
+      const erroSenha = validador.validarSenha(senha, convite.email.split('@')[0]);
+      if (erroSenha) return res.status(400).json({ erro: erroSenha });
+
+      const senhaHash = await bcrypt.hash(senha, 10);
+      const usuario = plataforma.naEmpresa(empresa, () =>
+        plataforma.inserirUsuarioNaEmpresa({
+          nome: nome,
+          email: convite.email,
+          senhaHash: senhaHash,
+          perfil: convite.perfil || 'operador',
+          telefone: telefone,
+          origem: 'Aceitou o convite'
+        })
+      );
+      plataforma.indexar(empresa.id, usuario.id, [convite.email]);
+      plataforma.marcarConviteUsado(token);
+
+      this.abrirSessao(req, usuario, empresa.id, (erro) => {
+        if (erro) return next(erro);
+        res.status(201).json({ usuario: req.session.usuario, destino: '/resumo' });
+      });
+    } catch (erro) {
+      next(erro);
+    }
   }
 
   consultarSessao(req, res) {
     const usuario = controleAcesso.validarSessaoUsuario(req);
     if (!usuario) {
       return res.status(401).json({ erro: 'Não autenticado.' });
+    }
+    if (usuario.perfil === 'dev') {
+      return res.json({ usuario: usuario, nomeEmpresa: 'DevCore' });
     }
     res.json({
       usuario: usuario,

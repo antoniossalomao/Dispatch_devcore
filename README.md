@@ -65,7 +65,9 @@ npm run seed   # opcional: dados da Construtora Aguapeí (171 colaboradores, 31 
 npm start
 ```
 
-Isso cria o banco em `server/data/dispatch.db` já com o usuário administrador inicial (login `admin`, senha `admin123`) e sobe o sistema (front + back) em `http://localhost:3001`. Para mudar o lugar do banco, copie `server/.env.example` para `server/.env` e preencha `DB_CAMINHO`.
+Isso cria o banco em `server/data/dispatch.db` e sobe o sistema (front + back) em `http://localhost:3001`. Não existe senha padrão: crie o login da equipe DevCore com `npm run criar-dev -- <login> "Nome"` (a senha forte aparece uma única vez no terminal). Esse login entra em `/plataforma`, libera os e-mails que podem cadastrar empresa e vê o banco/backup de cada empresa.
+
+**Multiempresa:** cada empresa tem o próprio banco SQLite em `data/empresas/<id>/dispatch.db`; o banco `plataforma.db` guarda as empresas, e-mails liberados, convites, equipe dev e sessões. Perfis: `dev` (DevCore), `admin` (dono/gestor da empresa) e `operador`. O cadastro de empresa é aberto, mas só vale para e-mails liberados pela DevCore e termina com a confirmação por e-mail; o admin convida os usuários da empresa pelo e-mail. Para enviar e-mails configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_SECURE`, `SMTP_FROM` e `APP_URL`; sem SMTP, o link aparece na tela para copiar (em desenvolvimento). Para mudar o lugar do banco, copie `server/.env.example` para `server/.env` e preencha `DB_CAMINHO`.
 
 ### Configuração do ambiente (`server/.env`)
 
