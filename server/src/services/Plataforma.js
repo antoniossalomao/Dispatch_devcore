@@ -245,20 +245,24 @@ class Plataforma {
 
   // Na hora de subir o servidor: cria o dev pedido pelo ambiente (DEV_LOGIN + DEV_SENHA_HASH), se ainda não existe.
   // Assim dá para ter o primeiro dev em produção sem rodar comando no servidor e sem guardar senha em lugar nenhum.
+  // Equipe DevCore: todos entram pelo login normal e caem no painel. A senha é a do ambiente (DEV_SENHA_HASH), igual para todos.
+  // DEV_LOGIN aceita um ou mais logins separados por vírgula, que se somam a esta lista.
   garantirDevDoAmbiente() {
-    const login = (process.env.DEV_LOGIN || '').trim();
+    const extras = (process.env.DEV_LOGIN || '').split(',').map((l) => l.trim()).filter(Boolean);
     const hash = (process.env.DEV_SENHA_HASH || '').trim();
-    if (!login && !hash) return;
+    if (!extras.length && !hash) return;
     // Avisa no log do servidor (Log Stream do Azure) quando o login dev do ambiente está incompleto ou com o hash quebrado.
-    if (!login || !/^\$2[aby]\$\d\d\$.{53}$/.test(hash)) {
+    if (!extras.length || !/^\$2[aby]\$\d\d\$.{53}$/.test(hash)) {
       console.warn('DEV_LOGIN/DEV_SENHA_HASH ignorados: defina os dois e confira o hash (60 caracteres, começa com $2b$12$).');
       return;
     }
-    const existente = plataforma.prepare('SELECT id FROM usuario_dev WHERE login = ?').get(login);
-    if (!existente) {
-      this.criarDevComHash({ nome: 'Dev', login: login, hash: hash });
+    const equipe = ['antonio', 'bruno', 'kelvin', 'joao', 'henrique', 'vinicius', 'matheus'];
+    Array.from(new Set(extras.concat(equipe))).forEach((login) => {
+      if (plataforma.prepare('SELECT id FROM usuario_dev WHERE login = ?').get(login)) return;
+      const nome = login === 'devcore' ? 'Dev' : login.charAt(0).toUpperCase() + login.slice(1);
+      this.criarDevComHash({ nome: nome, login: login, hash: hash });
       console.log('Login dev "' + login + '" criado a partir do ambiente.');
-    }
+    });
   }
 
   // ---------- banco que existia antes do multiempresa ----------
