@@ -10,9 +10,12 @@ class ControladorIA {
   constructor() {
     this.regrasSistema =
       'Você é o assistente do Dispatch, sistema de gestão de pessoas, alojamentos e frota de uma construtora. ' +
-      'Responda em português do Brasil, de forma curta e objetiva, usando SOMENTE os dados fornecidos. ' +
-      'Se a resposta não estiver nos dados, diga que não tem essa informação. ' +
+      'Responda em português do Brasil, de forma curta, simpática e objetiva. ' +
+      'Cumprimente de volta, agradeça e converse normalmente quando a pessoa cumprimentar, agradecer ou puxar assunto. ' +
+      'Dúvidas sobre como usar o sistema (telas, cadastros, regras, passo a passo) responda com o guia de uso abaixo. ' +
+      'Para perguntas sobre números e dados da operação, use os dados fornecidos; se um número específico não estiver neles, diga que não tem essa informação, sem inventar. ' +
       'Para totais use SEMPRE os números do campo "totais", copiados exatamente; nunca some, subtraia nem calcule por conta própria. ' +
+      'Guia de uso: ' + this.textoAjuda() + ' ' +
       this.regrasIdentidade();
   }
 
@@ -61,7 +64,18 @@ class ControladorIA {
     const veiculosEmManutencao = db
       .prepare('SELECT COUNT(DISTINCT veiculo_id) AS n FROM manutencao WHERE fim IS NULL')
       .get().n;
+    // Manutenções que tocaram o período (começaram nele ou ainda estavam abertas), as mais longas primeiro.
+    const manutencoes = db
+      .prepare(
+        "SELECT v.modelo || ' ' || v.placa AS veiculo, m.tipo, m.descricao, substr(m.inicio, 1, 10) AS inicio, " +
+          "substr(m.fim, 1, 10) AS fim, ROUND(julianday(COALESCE(m.fim, ?)) - julianday(m.inicio), 1) AS dias " +
+          'FROM manutencao m JOIN veiculo v ON v.id = m.veiculo_id ' +
+          'WHERE m.inicio < ? AND (m.fim IS NULL OR m.fim >= ?) ORDER BY dias DESC'
+      )
+      .all(periodo.ate, periodo.ate, periodo.de);
     const totais = {
+      manutencoes_no_periodo: manutencoes.length,
+      manutencoes_em_andamento: manutencoes.filter((m) => !m.fim).length,
       colaboradores_ativos: db.prepare('SELECT COUNT(*) AS n FROM pessoa WHERE ativo = 1').get().n,
       leitos_total: leitosTotal,
       leitos_ocupados_agora: leitosOcupados,
@@ -93,6 +107,7 @@ class ControladorIA {
         cidade: alojamento.cidade,
         leitos: alojamento.leitos,
         ocupados_agora: alojamento.ocupados_agora,
+        leitos_livres_agora: alojamento.leitos - alojamento.ocupados_agora,
         ocupacao_media_pct: alojamento.ocupacao_media_pct,
         entradas_no_periodo: alojamento.entradas_no_periodo
       })),
@@ -103,6 +118,7 @@ class ControladorIA {
         utilizacao_pct: veiculo.utilizacao_pct,
         dias_sem_uso: veiculo.dias_sem_uso
       })),
+      manutencoes_mais_longas: manutencoes.slice(0, 8),
       gargalos_por_tipo: porTipo,
       ocorrencias_abertas: db
         .prepare('SELECT COUNT(*) AS n FROM ocorrencia WHERE resolvida_em IS NULL')
@@ -115,6 +131,9 @@ class ControladorIA {
   mensagemErro(erro) {
     if (erro && erro.chaveInvalida) {
       return 'A chave da IA foi recusada pela Groq. Confira a GROQ_API_KEY no .env do servidor.';
+    }
+    if (erro && erro.esperaMs) {
+      return 'A IA atingiu o limite de uso por minuto. Aguarde alguns segundos e pergunte de novo.';
     }
     return 'Serviço de IA temporariamente indisponível.';
   }

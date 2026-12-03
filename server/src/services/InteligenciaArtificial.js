@@ -25,6 +25,11 @@ class InteligenciaArtificial {
         await new Promise((resolver) => setTimeout(resolver, erro.esperaMs));
         return this.chamar(mensagens, opcoes);
       }
+      // Falha passageira de rede/servidor da Groq: uma segunda tentativa resolve a maioria (chave inválida não adianta repetir).
+      if (!erro.chaveInvalida && !erro.esperaMs) {
+        await new Promise((resolver) => setTimeout(resolver, 800));
+        return this.chamar(mensagens, opcoes);
+      }
       throw erro;
     }
   }
