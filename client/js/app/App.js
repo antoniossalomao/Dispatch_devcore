@@ -96,6 +96,7 @@ class App {
     );
 
     this.configurarSair();
+    document.addEventListener('dispatch:foto', (ev) => this.aplicarFoto(ev.detail));
     this.configurarPreCarga();
     this.configurarPaleta();
     this.configurarAcoesIA();
@@ -293,6 +294,7 @@ class App {
             const usuario = resposta && resposta.ok && resposta.dados ? resposta.dados.usuario : null;
             if (usuario) this.usuario = usuario;
             else pedido = null;
+            this.aplicarFoto(resposta && resposta.ok && resposta.dados ? resposta.dados.foto : null);
             this.ehDev = Boolean(usuario && usuario.perfil === 'dev');
             document.body.classList.toggle('modo-dev', this.ehDev);
             document.querySelectorAll('[data-somente-dev]').forEach((e) => { e.hidden = !this.ehDev; });
@@ -316,6 +318,16 @@ class App {
       }
       return pedido;
     };
+  }
+
+  // Foto do perfil: troca as iniciais por imagem nos avatares do topo, do menu da conta e da tela Minha conta.
+  aplicarFoto(foto) {
+    ['usuario-iniciais', 'menu-perfil-iniciais', 'conta-avatar-previa'].forEach((id) => {
+      const e = document.getElementById(id);
+      if (!e) return;
+      e.classList.toggle('com-foto', Boolean(foto));
+      e.style.backgroundImage = foto ? 'url("' + foto + '")' : '';
+    });
   }
 
   configurarSair() {

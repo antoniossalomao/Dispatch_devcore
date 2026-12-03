@@ -11,6 +11,8 @@ const router = express.Router();
 router.get('/minha-conta', controleAcesso.exigirLogin, controlador.consultarMinhaConta.bind(controlador));
 router.put('/minha-conta', controleAcesso.exigirLogin, controlador.atualizarConta.bind(controlador));
 router.post('/minhas-sessoes/encerrar', controleAcesso.exigirLogin, controlador.encerrarMinhasSessoes.bind(controlador));
+router.put('/minha-foto', controleAcesso.exigirLogin, controlador.salvarFoto.bind(controlador));
+router.delete('/minha-foto', controleAcesso.exigirLogin, controlador.removerFoto.bind(controlador));
 router.put('/minha-senha', controleAcesso.exigirLogin, controlador.atualizarSenha.bind(controlador));
 
 // Daqui para baixo, somente administradores: ajustes da empresa, Telegram e contas de usuários.

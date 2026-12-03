@@ -11,7 +11,8 @@ function garantirColunasUsuario(db) {
   [
     ['email', 'TEXT'],
     ['documento', 'TEXT'],
-    ['telefone', 'TEXT']
+    ['telefone', 'TEXT'],
+    ['foto', 'TEXT']
   ].forEach(([nome, tipo]) => {
     if (!existentes.includes(nome)) db.exec('ALTER TABLE usuario ADD COLUMN ' + nome + ' ' + tipo);
   });

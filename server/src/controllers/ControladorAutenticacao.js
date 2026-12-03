@@ -270,8 +270,10 @@ class ControladorAutenticacao {
     if (usuario.perfil === 'dev') {
       return res.json({ usuario: usuario, nomeEmpresa: 'DevCore' });
     }
+    const linha = db.prepare('SELECT foto FROM usuario WHERE id = ?').get(Number(usuario.id));
     res.json({
       usuario: usuario,
+      foto: (linha && linha.foto) || null,
       suporteDev: req.session.suporteDev ? req.session.suporteDev.nome : null,
       nomeEmpresa: configuracao.lerConfig().nomeEmpresa
     });

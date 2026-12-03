@@ -154,6 +154,7 @@ class Plataforma {
       )
       .run(empresa.razaoSocial, empresa.cnpj || null, empresa.segmento || 'construtora', admin.email, empresa.telefone || null, '');
     const empresaId = Number(resultado.lastInsertRowid);
+    plataforma.prepare('UPDATE empresa SET plano_id = ? WHERE id = ?').run(require('./Cobranca').planoInicialId(), empresaId);
     const pasta = path.join(bancos.pastaDados(), 'empresas', String(empresaId));
     const caminhoBanco = path.join(pasta, 'dispatch.db');
     try {

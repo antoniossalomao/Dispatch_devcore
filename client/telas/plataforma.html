@@ -4,38 +4,31 @@
         <span class="topo-data">Empresas, contas, planos e bancos de todos os clientes</span>
 </template>
 <template data-parte="acoes" data-classe=""></template>
-<template data-parte="conteudo" data-classe="conteudo config-layout">
+<template data-parte="conteudo" data-classe="conteudo">
 
-      <nav class="config-nav" id="pl-nav">
-        <button type="button" class="config-nav-item ativa" data-aba="geral">
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
-          <div><span class="nav-item-titulo">Visão geral</span><span class="nav-item-sub">Números da plataforma</span></div>
-        </button>
-        <button type="button" class="config-nav-item" data-aba="empresas">
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16"/><path d="M9 7h1.5M13.5 7H15M9 11h1.5M13.5 11H15"/></svg>
-          <div><span class="nav-item-titulo">Empresas</span><span class="nav-item-sub">Clientes, plano e acesso</span></div>
-        </button>
-        <button type="button" class="config-nav-item" data-aba="contas">
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          <div><span class="nav-item-titulo">Contas</span><span class="nav-item-sub">Usuários de todas as empresas</span></div>
-        </button>
-        <button type="button" class="config-nav-item" data-aba="banco">
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>
-          <div><span class="nav-item-titulo">Banco de dados</span><span class="nav-item-sub">Tamanho, tabelas e backup</span></div>
-        </button>
-        <button type="button" class="config-nav-item" data-aba="planos">
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
-          <div><span class="nav-item-titulo">Planos</span><span class="nav-item-sub">Preços e limites</span></div>
-        </button>
-        <button type="button" class="config-nav-item" data-aba="cadastros">
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
-          <div><span class="nav-item-titulo">Cadastros liberados</span><span class="nav-item-sub">E-mails que podem criar empresa</span></div>
-        </button>
-      </nav>
-
-      <div class="config-paineis">
+      <div class="pl-paineis">
         <div id="pl-geral" class="config-secao" data-painel="geral">
-          <div class="resumo-usuarios" id="pl-kpis"></div>
+          <section class="indicadores pl-indicadores" id="pl-kpis"></section>
+          <div class="pl-linha-graficos">
+            <div class="bloco">
+              <div class="bloco-cabecalho bloco-cabecalho-simples"><div><h2 class="bloco-titulo">Atividade</h2><p class="bloco-subtitulo">Alterações registradas nos últimos 14 dias, todas as empresas</p></div></div>
+              <div class="pl-grafico" id="pl-graf-atividade"></div>
+            </div>
+            <div class="bloco">
+              <div class="bloco-cabecalho bloco-cabecalho-simples"><div><h2 class="bloco-titulo">Empresas por plano</h2></div></div>
+              <div class="pl-grafico" id="pl-graf-planos"></div>
+            </div>
+          </div>
+          <div class="pl-linha-graficos">
+            <div class="bloco">
+              <div class="bloco-cabecalho bloco-cabecalho-simples"><div><h2 class="bloco-titulo">Maiores operações</h2><p class="bloco-subtitulo">Colaboradores, veículos e alojamentos ativos</p></div></div>
+              <div class="pl-grafico" id="pl-graf-empresas"></div>
+            </div>
+            <div class="bloco">
+              <div class="bloco-cabecalho bloco-cabecalho-simples"><div><h2 class="bloco-titulo">Atenção</h2><p class="bloco-subtitulo">O que precisa de ação</p></div></div>
+              <div class="pl-alertas" id="pl-alertas"></div>
+            </div>
+          </div>
           <div class="bloco">
             <div class="bloco-cabecalho bloco-cabecalho-simples"><h2 class="bloco-titulo">Cadastros recentes</h2></div>
             <div class="tabela-area"><table class="tabela"><thead><tr><th>Empresa</th><th>Criada em</th><th>Plano</th></tr></thead><tbody id="pl-recentes"></tbody></table></div>

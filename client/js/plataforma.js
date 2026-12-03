@@ -2,6 +2,9 @@
 const num = (n) => Number(n || 0).toLocaleString('pt-BR');
 const dinheiro = (c) => 'R$ ' + (c / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
 const kbTexto = (kb) => (kb >= 1024 ? (kb / 1024).toFixed(1).replace('.', ',') + ' MB' : kb + ' KB');
+const ABAS = { geral: 'Visão geral', empresas: 'Empresas', contas: 'Contas', banco: 'Banco de dados', planos: 'Planos', cadastros: 'Cadastros liberados' };
+const CORES = ['#3b82f6', '#14b8a6', '#f59e0b', '#a78bfa', '#94a3b8'];
+const NS = 'http://www.w3.org/2000/svg';
 const limiteTexto = (v) => (v === null || v === undefined ? '∞' : String(v));
 
 function el(tag, classe, texto) {
@@ -19,9 +22,11 @@ export default class TelaPlataforma {
     this.contas = [];
     this.empresas = [];
     this.carregadas = new Set();
-    document.querySelectorAll('#pl-nav [data-aba]').forEach((b) =>
-      b.addEventListener('click', () => this.abrirAba(b.dataset.aba))
-    );
+    // O menu lateral (app.html) tem um link por seção; o roteador só troca o endereço, quem troca o painel é esta tela.
+    document.addEventListener('click', (ev) => {
+      const link = ev.target.closest && ev.target.closest('a[data-pl-aba]');
+      if (link) this.abrirAba(link.dataset.plAba);
+    }, { signal: ctx.sinal });
     document.getElementById('pl-busca-conta').addEventListener('input', () => this.desenharContas());
     document.getElementById('pl-filtro-perfil').addEventListener('change', () => this.desenharContas());
     document.getElementById('pl-novo-plano').addEventListener('click', () => this.editarPlano(null));
@@ -32,7 +37,7 @@ export default class TelaPlataforma {
 
   abaDoEndereco() {
     const aba = window.location.hash.slice(1);
-    return document.querySelector('#pl-nav [data-aba="' + aba + '"]') ? aba : 'geral';
+    return ABAS[aba] ? aba : 'geral';
   }
 
   async iniciar() {
@@ -82,7 +87,14 @@ export default class TelaPlataforma {
   }
 
   abrirAba(nome) {
-    document.querySelectorAll('#pl-nav [data-aba]').forEach((b) => b.classList.toggle('ativa', b.dataset.aba === nome));
+    document.querySelectorAll('a[data-pl-aba]').forEach((a) => {
+      const ativo = a.dataset.plAba === nome;
+      a.classList.toggle('ativo', ativo);
+      if (ativo) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+    const titulo = document.querySelector('.topo-titulo');
+    if (titulo) titulo.textContent = 'Plataforma · ' + ABAS[nome];
     document.querySelectorAll('[data-painel]').forEach((p) => { p.hidden = p.dataset.painel !== nome; });
     if (window.location.hash.slice(1) !== nome) history.replaceState(null, '', '#' + nome);
     const carregar = { geral: 'carregarResumo', empresas: 'carregarEmpresas', contas: 'carregarContas', banco: 'carregarBanco', planos: 'carregarPlanos', cadastros: 'carregarEmails' }[nome];
@@ -155,20 +167,139 @@ export default class TelaPlataforma {
   }
 
   // ----- visão geral -----
+  svg(largura, altura) {
+    const x = document.createElementNS(NS, 'svg');
+    x.setAttribute('viewBox', '0 0 ' + largura + ' ' + altura);
+    x.setAttribute('width', '100%');
+    x.setAttribute('role', 'img');
+    return x;
+  }
+
+  no(pai, tag, attrs, texto) {
+    const n = document.createElementNS(NS, tag);
+    Object.keys(attrs || {}).forEach((k) => n.setAttribute(k, attrs[k]));
+    if (texto !== undefined) n.textContent = texto;
+    pai.appendChild(n);
+    return n;
+  }
+
+  cartaoKpi(rotulo, valor, sub, alerta) {
+    const c = el('div', 'cartao-kpi');
+    const topo = el('div', 'kpi-topo');
+    topo.appendChild(el('span', 'kpi-rotulo', rotulo));
+    const linha = el('div', 'kpi-valor-linha');
+    const n = el('strong', 'kpi-numero', String(valor));
+    if (alerta) n.style.color = '#c0504d';
+    linha.appendChild(n);
+    c.append(topo, linha);
+    if (sub) c.appendChild(el('p', 'kpi-detalhe', sub));
+    return c;
+  }
+
+  // Barras por dia (atividade). Dias sem registro ficam com a barra mínima.
+  graficoAtividade(alvo, serie) {
+    alvo.replaceChildren();
+    const L = 620; const A = 210; const base = 170;
+    const svg = this.svg(L, A);
+    const maximo = Math.max(1, ...serie.map((x) => x.total));
+    const w = L / serie.length;
+    [0, 0.5, 1].forEach((f) => {
+      const y = base - f * 140;
+      this.no(svg, 'line', { x1: 0, x2: L, y1: y, y2: y, stroke: 'currentColor', 'stroke-opacity': 0.12 });
+      this.no(svg, 'text', { x: 0, y: y - 4, fill: 'currentColor', 'fill-opacity': 0.55, 'font-size': 11 }, String(Math.round(maximo * f)));
+    });
+    serie.forEach((x, i) => {
+      const h = Math.max(2, (x.total / maximo) * 140);
+      const g = this.no(svg, 'g');
+      this.no(g, 'title', {}, x.dia.split('-').reverse().join('/') + ': ' + x.total + ' alterações');
+      this.no(g, 'rect', { x: i * w + w * 0.18, y: base - h, width: w * 0.64, height: h, rx: 3, fill: CORES[0], 'fill-opacity': x.total ? 0.9 : 0.25 });
+      if (i % 2 === 0 || serie.length < 8) this.no(g, 'text', { x: i * w + w / 2, y: base + 20, 'text-anchor': 'middle', fill: 'currentColor', 'fill-opacity': 0.6, 'font-size': 11 }, x.dia.slice(8) + '/' + x.dia.slice(5, 7));
+    });
+    alvo.appendChild(svg);
+  }
+
+  graficoRosca(alvo, itens) {
+    alvo.replaceChildren();
+    const total = itens.reduce((t, x) => t + x.total, 0);
+    if (!total) {
+      alvo.appendChild(el('p', 'bloco-subtitulo', 'Nenhuma empresa ainda.'));
+      return;
+    }
+    const caixa = el('div', 'pl-rosca');
+    const svg = this.svg(160, 160);
+    svg.style.maxWidth = '160px';
+    const r = 62; const circ = 2 * Math.PI * r;
+    let acumulado = 0;
+    this.no(svg, 'circle', { cx: 80, cy: 80, r: r, fill: 'none', stroke: 'currentColor', 'stroke-opacity': 0.1, 'stroke-width': 22 });
+    itens.forEach((x, i) => {
+      const parte = (x.total / total) * circ;
+      const c = this.no(svg, 'circle', { cx: 80, cy: 80, r: r, fill: 'none', stroke: CORES[i % CORES.length], 'stroke-width': 22, 'stroke-dasharray': parte + ' ' + (circ - parte), 'stroke-dashoffset': -acumulado, transform: 'rotate(-90 80 80)' });
+      this.no(c, 'title', {}, x.nome + ': ' + x.total);
+      acumulado += parte;
+    });
+    this.no(svg, 'text', { x: 80, y: 86, 'text-anchor': 'middle', fill: 'currentColor', 'font-size': 26, 'font-weight': 500 }, String(total));
+    const legenda = el('ul', 'pl-legenda');
+    itens.forEach((x, i) => {
+      const li = el('li');
+      const bola = el('span', 'pl-bola');
+      bola.style.background = CORES[i % CORES.length];
+      li.append(bola, document.createTextNode(x.nome + ' · ' + x.total));
+      legenda.appendChild(li);
+    });
+    caixa.append(svg, legenda);
+    alvo.appendChild(caixa);
+  }
+
+  graficoEmpresas(alvo, lista) {
+    alvo.replaceChildren();
+    if (!lista.length) {
+      alvo.appendChild(el('p', 'bloco-subtitulo', 'Nenhuma empresa ainda.'));
+      return;
+    }
+    const maximo = Math.max(1, ...lista.map((e) => e.colaboradores + e.veiculos + e.alojamentos));
+    const series = [['colaboradores', 'Colaboradores'], ['veiculos', 'Veículos'], ['alojamentos', 'Alojamentos']];
+    lista.forEach((e) => {
+      const linha = el('div', 'pl-hbarra');
+      const total = e.colaboradores + e.veiculos + e.alojamentos;
+      linha.appendChild(el('span', 'pl-hnome', e.razaoSocial));
+      const trilho = el('div', 'pl-htrilho');
+      series.forEach(([k, rot], i) => {
+        if (!e[k]) return;
+        const seg = el('div');
+        seg.style.cssText = 'height:100%;background:' + CORES[i] + ';width:' + (e[k] / maximo) * 100 + '%';
+        seg.title = rot + ': ' + e[k];
+        trilho.appendChild(seg);
+      });
+      linha.append(trilho, el('span', 'pl-hvalor', num(total)));
+      alvo.appendChild(linha);
+    });
+    const legenda = el('ul', 'pl-legenda pl-legenda-linha');
+    series.forEach(([, rot], i) => {
+      const li = el('li');
+      const bola = el('span', 'pl-bola');
+      bola.style.background = CORES[i];
+      li.append(bola, document.createTextNode(rot));
+      legenda.appendChild(li);
+    });
+    alvo.appendChild(legenda);
+  }
+
   async carregarResumo() {
     const r = await this.chamar('/resumo');
-    document.getElementById('pl-kpis').replaceChildren(
-      this.kpi('Empresas', r.empresas + ' (' + r.ativas + ' ativas)'),
-      this.kpi('Contas ativas', num(r.usuarios)),
-      this.kpi('Colaboradores', num(r.colaboradores)),
-      this.kpi('Veículos', num(r.veiculos)),
-      this.kpi('Alojamentos', num(r.alojamentos)),
-      this.kpi('Bancos', kbTexto(r.bancoKb)),
-      this.kpi(r.cobrancaAtiva ? 'Receita mensal' : 'Receita mensal (estimada)', dinheiro(r.receitaMensalCentavos)),
-      this.kpi('Em atraso', r.comAtraso, r.comAtraso > 0),
-      this.kpi('Sem plano', r.semPlano),
-      this.kpi('E-mails aguardando', r.emailsAguardando)
+    const kpis = document.getElementById('pl-kpis');
+    kpis.replaceChildren(
+      this.cartaoKpi('Empresas', r.empresas, r.ativas + ' ativas'),
+      this.cartaoKpi('Contas ativas', num(r.usuarios), num(r.colaboradores) + ' colaboradores cadastrados'),
+      this.cartaoKpi(r.cobrancaAtiva ? 'Receita mensal' : 'Receita mensal estimada', dinheiro(r.receitaMensalCentavos), r.cobrancaAtiva ? 'cobrança ligada' : 'cobrança desligada'),
+      this.cartaoKpi('Bancos', kbTexto(r.bancoKb), num(r.veiculos) + ' veículos · ' + num(r.alojamentos) + ' alojamentos', false)
     );
+    this.graficoAtividade(document.getElementById('pl-graf-atividade'), r.atividade);
+    this.graficoRosca(document.getElementById('pl-graf-planos'), r.porPlano);
+    this.graficoEmpresas(document.getElementById('pl-graf-empresas'), r.topEmpresas);
+    const caixaAlertas = document.getElementById('pl-alertas');
+    caixaAlertas.replaceChildren();
+    if (!r.alertas.length) caixaAlertas.appendChild(el('p', 'pl-alerta pl-alerta-ok', 'Tudo em ordem: nenhuma pendência.'));
+    r.alertas.forEach((a) => caixaAlertas.appendChild(el('p', 'pl-alerta pl-alerta-' + a.nivel, a.texto)));
     const t = document.getElementById('pl-recentes');
     t.replaceChildren();
     if (!r.recentes.length) this.vazio(t, 3, 'Nenhuma empresa ainda.');
