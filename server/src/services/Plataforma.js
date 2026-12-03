@@ -247,9 +247,17 @@ class Plataforma {
   garantirDevDoAmbiente() {
     const login = (process.env.DEV_LOGIN || '').trim();
     const hash = (process.env.DEV_SENHA_HASH || '').trim();
-    if (!login || !/^\$2[aby]\$\d\d\$/.test(hash)) return;
+    if (!login && !hash) return;
+    // Avisa no log do servidor (Log Stream do Azure) quando o login dev do ambiente está incompleto ou com o hash quebrado.
+    if (!login || !/^\$2[aby]\$\d\d\$.{53}$/.test(hash)) {
+      console.warn('DEV_LOGIN/DEV_SENHA_HASH ignorados: defina os dois e confira o hash (60 caracteres, começa com $2b$12$).');
+      return;
+    }
     const existente = plataforma.prepare('SELECT id FROM usuario_dev WHERE login = ?').get(login);
-    if (!existente) this.criarDevComHash({ nome: 'Dev', login: login, hash: hash });
+    if (!existente) {
+      this.criarDevComHash({ nome: 'Dev', login: login, hash: hash });
+      console.log('Login dev "' + login + '" criado a partir do ambiente.');
+    }
   }
 
   // ---------- banco que existia antes do multiempresa ----------
@@ -290,6 +298,7 @@ class Plataforma {
   iniciar() {
     this.registrarBancoLegado();
     this.garantirDevDoAmbiente();
+    require('./Cobranca').semearPlanos();
   }
 }
 

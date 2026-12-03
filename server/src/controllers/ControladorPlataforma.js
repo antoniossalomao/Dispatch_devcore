@@ -12,6 +12,7 @@ const auditoria = require('../services/Auditoria');
 const sessionStore = require('../services/SessionStore');
 const validador = require('../regras/validacao');
 const datas = require('../regras/datas');
+const cobranca = require('../services/Cobranca');
 
 class ControladorPlataforma {
   // ---------- e-mails liberados ----------
@@ -78,6 +79,10 @@ class ControladorPlataforma {
       segmento: empresa.segmento,
       email: empresa.email,
       ativa: empresa.ativa === 1,
+      planoId: empresa.plano_id || null,
+      vencimento: empresa.vence_em || null,
+      limites: (() => { try { return JSON.parse(empresa.limites_json || 'null'); } catch (_) { return null; } })(),
+      situacao: cobranca.situacao(empresa),
       criadaEm: empresa.criada_em,
       tamanhoKb: this.tamanhoKb(empresa.caminho_banco),
       contagens: contagens
@@ -97,6 +102,29 @@ class ControladorPlataforma {
       return null;
     }
     return empresa;
+  }
+
+  // Suporte: abre o sistema da empresa como o primeiro admin ativo, guardando quem é o dev para poder voltar.
+  entrarNaEmpresa(req, res, next) {
+    const empresa = this.empresaDaRota(req, res);
+    if (!empresa) return;
+    const dev = req.session.usuario;
+    let admin = null;
+    const banco = new DatabaseSync(empresa.caminho_banco);
+    try {
+      admin = banco.prepare("SELECT id, nome, login, perfil FROM usuario WHERE perfil = 'admin' AND ativo = 1 ORDER BY id LIMIT 1").get();
+    } finally {
+      banco.close();
+    }
+    if (!admin) return res.status(409).json({ erro: 'Essa empresa não tem admin ativo.' });
+    req.session.regenerate((erro) => {
+      if (erro) return next(erro);
+      req.session.entrouEm = Date.now();
+      req.session.ultimaAtividade = Date.now();
+      req.session.suporteDev = { id: dev.id, nome: dev.nome };
+      req.session.usuario = { id: admin.id, nome: admin.nome, login: admin.login, perfil: admin.perfil, empresaId: empresa.id };
+      req.session.save((e) => (e ? next(e) : res.json({ destino: '/resumo' })));
+    });
   }
 
   alterarAtiva(req, res) {
@@ -138,6 +166,173 @@ class ControladorPlataforma {
     } catch (erro) {
       next(erro);
     }
+  }
+
+  // ---------- planos e cobrança ----------
+  listarPlanos(req, res) {
+    res.json({
+      cobrancaAtiva: cobranca.ativa(),
+      planos: plataformaDb.prepare('SELECT * FROM plano ORDER BY id').all()
+    });
+  }
+
+  lerLimite(valor) {
+    if (valor === null || valor === '' || valor === undefined) return null;
+    const n = Number(valor);
+    return Number.isInteger(n) && n >= 0 && n <= 1000000 ? n : undefined;
+  }
+
+  salvarPlano(req, res) {
+    const d = req.body || {};
+    const nome = validador.lerTexto(d.nome).slice(0, 60);
+    if (nome === '') return res.status(400).json({ erro: 'Informe o nome do plano.' });
+    const campos = ['limite_usuarios', 'limite_colaboradores', 'limite_veiculos', 'limite_alojamentos'];
+    const limites = campos.map((c) => this.lerLimite(d[c]));
+    if (limites.includes(undefined)) return res.status(400).json({ erro: 'Limites devem ser números inteiros ou vazios (sem limite).' });
+    const preco = Number(d.preco_centavos);
+    if (!Number.isInteger(preco) || preco < 0 || preco > 100000000) return res.status(400).json({ erro: 'Preço inválido.' });
+    const id = req.params.id ? validador.lerIdPositivo(req.params.id) : null;
+    const valores = [nome, preco, ...limites, d.ia ? 1 : 0, d.telegram ? 1 : 0];
+    try {
+      if (id) {
+        const r = plataformaDb.prepare('UPDATE plano SET nome = ?, preco_centavos = ?, limite_usuarios = ?, limite_colaboradores = ?, limite_veiculos = ?, limite_alojamentos = ?, ia = ?, telegram = ? WHERE id = ?').run(...valores, id);
+        if (!r.changes) return res.status(404).json({ erro: 'Plano não encontrado.' });
+        return res.json({ mensagem: 'Plano atualizado.' });
+      }
+      plataformaDb.prepare('INSERT INTO plano (nome, preco_centavos, limite_usuarios, limite_colaboradores, limite_veiculos, limite_alojamentos, ia, telegram) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(...valores);
+      res.status(201).json({ mensagem: 'Plano criado.' });
+    } catch (erro) {
+      res.status(400).json({ erro: 'Já existe um plano com esse nome.' });
+    }
+  }
+
+  // Plano, vencimento e limites combinados (Personalizado) de uma empresa.
+  definirPlanoDaEmpresa(req, res) {
+    const empresa = this.empresaDaRota(req, res);
+    if (!empresa) return;
+    const d = req.body || {};
+    let planoId = null;
+    if (d.planoId) {
+      planoId = validador.lerIdPositivo(d.planoId);
+      if (!planoId || !plataformaDb.prepare('SELECT 1 FROM plano WHERE id = ?').get(planoId)) {
+        return res.status(400).json({ erro: 'Plano inválido.' });
+      }
+    }
+    const vencimento = validador.lerTexto(d.vencimento);
+    if (vencimento !== '' && !/^\d{4}-\d{2}-\d{2}$/.test(vencimento)) {
+      return res.status(400).json({ erro: 'Vencimento no formato AAAA-MM-DD.' });
+    }
+    let limitesJson = null;
+    if (d.limites && typeof d.limites === 'object') {
+      const lim = {};
+      for (const chave of ['usuarios', 'colaboradores', 'veiculos', 'alojamentos']) {
+        if (Object.prototype.hasOwnProperty.call(d.limites, chave)) {
+          const v = this.lerLimite(d.limites[chave]);
+          if (v === undefined) return res.status(400).json({ erro: 'Limites devem ser números inteiros ou vazios.' });
+          lim[chave] = v;
+        }
+      }
+      limitesJson = Object.keys(lim).length ? JSON.stringify(lim) : null;
+    }
+    plataformaDb
+      .prepare('UPDATE empresa SET plano_id = ?, vence_em = ?, limites_json = ? WHERE id = ?')
+      .run(planoId, vencimento || null, limitesJson, empresa.id);
+    res.json({ mensagem: 'Plano da empresa atualizado.' });
+  }
+
+  // ---------- visão geral, contas e banco (painel) ----------
+  empresasComBanco(fn) {
+    return plataformaDb.prepare('SELECT * FROM empresa ORDER BY id').all().map((e) => {
+      try {
+        return fn(e);
+      } catch (erro) {
+        return { empresaId: e.id, razaoSocial: e.razao_social, erro: erro.message };
+      }
+    });
+  }
+
+  resumoGeral(req, res) {
+    const empresas = plataformaDb.prepare('SELECT * FROM empresa ORDER BY id').all().map((e) => this.resumirEmpresa(e));
+    const planos = plataformaDb.prepare('SELECT id, nome, preco_centavos FROM plano').all();
+    const soma = (campo) => empresas.reduce((t, e) => t + (e.contagens[campo] || 0), 0);
+    const receita = empresas
+      .filter((e) => e.ativa)
+      .reduce((t, e) => t + ((planos.find((p) => p.id === e.planoId) || {}).preco_centavos || 0), 0);
+    const emails = plataformaDb.prepare('SELECT COUNT(*) AS t, SUM(usado_em IS NULL) AS livres FROM email_liberado').get();
+    res.json({
+      empresas: empresas.length,
+      ativas: empresas.filter((e) => e.ativa).length,
+      usuarios: soma('usuarios'),
+      colaboradores: soma('colaboradores'),
+      veiculos: soma('veiculos'),
+      alojamentos: soma('alojamentos'),
+      bancoKb: Math.round(empresas.reduce((t, e) => t + e.tamanhoKb, 0) * 10) / 10,
+      receitaMensalCentavos: receita,
+      cobrancaAtiva: cobranca.ativa(),
+      comAtraso: empresas.filter((e) => e.situacao && e.situacao.estado !== 'em_dia').length,
+      semPlano: empresas.filter((e) => !e.planoId).length,
+      emailsAguardando: Number(emails.livres || 0),
+      recentes: empresas.slice(-5).reverse().map((e) => ({ id: e.id, razaoSocial: e.razaoSocial, criadaEm: e.criadaEm, planoId: e.planoId }))
+    });
+  }
+
+  listarContas(req, res) {
+    const devs = plataformaDb.prepare('SELECT id, nome, login, ativo FROM usuario_dev ORDER BY id').all();
+    const contas = [];
+    this.empresasComBanco((e) =>
+      plataforma.naEmpresa(e, () => {
+        db.prepare('SELECT id, nome, login, email, perfil, ativo FROM usuario ORDER BY id').all().forEach((u) => {
+          contas.push({ empresaId: e.id, empresa: e.razao_social, empresaAtiva: e.ativa === 1, id: u.id, nome: u.nome, login: u.login, email: u.email || '', perfil: u.perfil, ativo: u.ativo === 1 });
+        });
+        return null;
+      })
+    );
+    res.json({ contas: contas, devs: devs.map((d) => ({ id: d.id, nome: d.nome, login: d.login, ativo: d.ativo === 1 })) });
+  }
+
+  alterarContaAtiva(req, res) {
+    const empresa = this.empresaDaRota(req, res);
+    if (!empresa) return;
+    const uid = validador.lerIdPositivo(req.params.uid);
+    if (!uid) return res.status(400).json({ erro: 'Conta inválida.' });
+    const ativo = req.body && req.body.ativo ? 1 : 0;
+    const resultado = plataforma.naEmpresa(empresa, () => {
+      const u = db.prepare('SELECT id, perfil, ativo FROM usuario WHERE id = ?').get(uid);
+      if (!u) return { status: 404, erro: 'Conta não encontrada.' };
+      if (!ativo && u.perfil === 'admin') {
+        const outros = db.prepare("SELECT COUNT(*) AS t FROM usuario WHERE perfil = 'admin' AND ativo = 1 AND id <> ?").get(uid).t;
+        if (outros === 0) return { status: 409, erro: 'Não dá para desativar o único admin ativo da empresa.' };
+      }
+      db.prepare('UPDATE usuario SET ativo = ? WHERE id = ?').run(ativo, uid);
+      return { status: 200 };
+    });
+    if (resultado.status !== 200) return res.status(resultado.status).json({ erro: resultado.erro });
+    res.json({ mensagem: ativo ? 'Conta reativada.' : 'Conta desativada. O acesso é cortado na hora.' });
+  }
+
+  bancoGeral(req, res) {
+    const tamanho = (c) => this.tamanhoKb(c);
+    const empresas = this.empresasComBanco((e) =>
+      plataforma.naEmpresa(e, () => {
+        const tabelas = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all()
+          .map((t) => ({ nome: t.name, linhas: db.prepare('SELECT COUNT(*) AS t FROM "' + t.name + '"').get().t }));
+        const integro = db.prepare('PRAGMA integrity_check').get();
+        const log = auditoria.verificarIntegridadeLog();
+        return {
+          empresaId: e.id,
+          razaoSocial: e.razao_social,
+          ativa: e.ativa === 1,
+          arquivo: path.basename(e.caminho_banco),
+          tamanhoKb: tamanho(e.caminho_banco),
+          walKb: tamanho(e.caminho_banco + '-wal'),
+          tabelas: tabelas,
+          registros: tabelas.reduce((t, x) => t + x.linhas, 0),
+          integridadeBanco: Object.values(integro)[0] === 'ok',
+          integridadeLog: log
+        };
+      })
+    );
+    res.json({ empresas: empresas });
   }
 
   // ---------- coisas internas de cada empresa ----------

@@ -1,0 +1,101 @@
+<!-- Fragmento da tela "Plataforma" (só perfil dev): a casca (app.html) encaixa cada parte no lugar certo. -->
+<template data-parte="cabecalho" data-titulo="Plataforma">
+        <h1 class="topo-titulo">Plataforma</h1>
+        <span class="topo-data">Empresas, contas, planos e bancos de todos os clientes</span>
+</template>
+<template data-parte="acoes" data-classe=""></template>
+<template data-parte="conteudo" data-classe="conteudo config-layout">
+
+      <nav class="config-nav" id="pl-nav">
+        <button type="button" class="config-nav-item ativa" data-aba="geral">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <div><span class="nav-item-titulo">Visão geral</span><span class="nav-item-sub">Números da plataforma</span></div>
+        </button>
+        <button type="button" class="config-nav-item" data-aba="empresas">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16"/><path d="M9 7h1.5M13.5 7H15M9 11h1.5M13.5 11H15"/></svg>
+          <div><span class="nav-item-titulo">Empresas</span><span class="nav-item-sub">Clientes, plano e acesso</span></div>
+        </button>
+        <button type="button" class="config-nav-item" data-aba="contas">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <div><span class="nav-item-titulo">Contas</span><span class="nav-item-sub">Usuários de todas as empresas</span></div>
+        </button>
+        <button type="button" class="config-nav-item" data-aba="banco">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>
+          <div><span class="nav-item-titulo">Banco de dados</span><span class="nav-item-sub">Tamanho, tabelas e backup</span></div>
+        </button>
+        <button type="button" class="config-nav-item" data-aba="planos">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+          <div><span class="nav-item-titulo">Planos</span><span class="nav-item-sub">Preços e limites</span></div>
+        </button>
+        <button type="button" class="config-nav-item" data-aba="cadastros">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+          <div><span class="nav-item-titulo">Cadastros liberados</span><span class="nav-item-sub">E-mails que podem criar empresa</span></div>
+        </button>
+      </nav>
+
+      <div class="config-paineis">
+        <div id="pl-geral" class="config-secao" data-painel="geral">
+          <div class="resumo-usuarios" id="pl-kpis"></div>
+          <div class="bloco">
+            <div class="bloco-cabecalho bloco-cabecalho-simples"><h2 class="bloco-titulo">Cadastros recentes</h2></div>
+            <div class="tabela-area"><table class="tabela"><thead><tr><th>Empresa</th><th>Criada em</th><th>Plano</th></tr></thead><tbody id="pl-recentes"></tbody></table></div>
+          </div>
+        </div>
+
+        <div id="pl-empresas" class="config-secao" data-painel="empresas" hidden>
+          <div class="bloco">
+            <div class="bloco-cabecalho bloco-cabecalho-simples"><h2 class="bloco-titulo">Empresas clientes</h2></div>
+            <div class="tabela-area"><table class="tabela"><thead><tr><th>Empresa</th><th>Plano</th><th>Uso</th><th>Status</th><th>Ações</th></tr></thead><tbody id="pl-lista-empresas"></tbody></table></div>
+          </div>
+        </div>
+
+        <div id="pl-contas" class="config-secao" data-painel="contas" hidden>
+          <div class="resumo-usuarios" id="pl-kpis-contas"></div>
+          <div class="bloco">
+            <div class="bloco-cabecalho">
+              <div class="busca-caixa busca-usuarios">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+                <input type="text" id="pl-busca-conta" placeholder="Buscar por nome, e-mail, login ou empresa" aria-label="Buscar conta" autocomplete="off" spellcheck="false" autocapitalize="none">
+              </div>
+              <select id="pl-filtro-perfil" class="config-select" aria-label="Filtrar por perfil"><option value="">Todos os perfis</option><option value="admin">Admin</option><option value="operador">Operador</option></select>
+            </div>
+            <div class="tabela-area"><table class="tabela"><thead><tr><th>Conta</th><th>Empresa</th><th>Perfil</th><th>Status</th><th>Ações</th></tr></thead><tbody id="pl-lista-contas"></tbody></table></div>
+          </div>
+          <div class="bloco">
+            <div class="bloco-cabecalho bloco-cabecalho-simples"><h2 class="bloco-titulo">Equipe DevCore</h2></div>
+            <div class="tabela-area"><table class="tabela"><thead><tr><th>Conta</th><th>Status</th></tr></thead><tbody id="pl-lista-devs"></tbody></table></div>
+          </div>
+        </div>
+
+        <div id="pl-banco" class="config-secao" data-painel="banco" hidden>
+          <div class="resumo-usuarios" id="pl-kpis-banco"></div>
+          <div id="pl-bancos" class="pl-bancos"></div>
+        </div>
+
+        <div id="pl-planos" class="config-secao" data-painel="planos" hidden>
+          <div class="bloco">
+            <div class="bloco-cabecalho">
+              <div><h2 class="bloco-titulo">Planos</h2><p class="bloco-subtitulo" id="pl-cobranca-aviso"></p></div>
+              <button type="button" id="pl-novo-plano" class="btn-primario">+ Novo plano</button>
+            </div>
+            <div class="tabela-area"><table class="tabela"><thead><tr><th>Plano</th><th>Preço/mês</th><th>Limites</th><th>Recursos</th><th>Ações</th></tr></thead><tbody id="pl-lista-planos"></tbody></table></div>
+          </div>
+        </div>
+
+        <div id="pl-cadastros" class="config-secao" data-painel="cadastros" hidden>
+          <form id="pl-form-email" class="bloco">
+            <div class="bloco-cabecalho bloco-cabecalho-simples"><h2 class="bloco-titulo">Liberar e-mail para criar empresa</h2></div>
+            <div class="grade-campos duas-colunas">
+              <div class="campo-grupo"><label for="pl-email" class="campo-label">E-mail do responsável</label><input type="text" id="pl-email" class="config-input" placeholder="pessoa@empresa.com.br" inputmode="email" autocomplete="off" spellcheck="false" autocapitalize="none"></div>
+              <div class="campo-grupo"><label for="pl-obs" class="campo-label">Observação</label><input type="text" id="pl-obs" class="config-input" placeholder="Empresa, contato" maxlength="200" autocomplete="off"></div>
+            </div>
+            <div class="config-rodape-form"><button type="submit" class="btn-primario">Liberar</button></div>
+          </form>
+          <div class="bloco">
+            <div class="tabela-area"><table class="tabela"><thead><tr><th>E-mail</th><th>Observação</th><th>Situação</th><th>Ações</th></tr></thead><tbody id="pl-lista-emails"></tbody></table></div>
+          </div>
+        </div>
+      </div>
+</template>
+<template data-parte="extras"><div id="toast-pl" class="toast" hidden></div>
+</template>

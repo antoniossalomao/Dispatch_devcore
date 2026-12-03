@@ -135,3 +135,7 @@ As sete skills usadas na revisão podem ser instaladas localmente, a partir da r
 Bruno, Antonio, João, Henrique, Kelvin, Matheus, Vinicius
 
 Problema proposto por: Eficaz Marketing (Marília/SP)
+
+## Planos e cobrança
+
+Desligada por padrão: sem `COBRANCA_ATIVA=true` todas as empresas usam sem limites. Planos iniciais (valores de exemplo, edite em `/plataforma` > Planos): Básico (5 usuários), Profissional, Ilimitado e Personalizado (limites definidos por empresa). Ligada, aplica limites por plano (402 ao passar), vencimento com 5 dias de tolerância e depois modo somente leitura. O webhook `POST /api/cobranca/webhook` (formato Asaas, `externalReference = empresa-<id>`, header `asaas-access-token` = `COBRANCA_WEBHOOK_TOKEN`) renova 30 dias a cada pagamento confirmado. A criação automática das cobranças no provedor ainda não existe.
