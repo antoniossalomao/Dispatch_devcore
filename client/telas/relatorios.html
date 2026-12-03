@@ -3,21 +3,28 @@
         <h1 class="topo-titulo">Relatórios</h1>
         <span class="topo-data">Ocupação, uso da frota, gargalos e quem estava dirigindo</span>
 </template>
-<template data-parte="acoes" data-classe="periodo-filtro"><label class="campo-label" for="rel-de">De</label>
-        <input type="date" id="rel-de" class="config-input campo-data periodo-data" name="rel-de" autocomplete="off">
-        <label class="campo-label" for="rel-ate">Até</label>
-        <input type="date" id="rel-ate" class="config-input campo-data periodo-data" name="rel-ate" autocomplete="off">
-        <button type="button" id="botao-atualizar" class="btn-secundario">Atualizar</button>
-</template>
+<template data-parte="acoes" data-classe=""></template>
 <template data-parte="conteudo" data-classe="conteudo">
 
       <section id="rel-gerado" class="bloco rel-gerado" aria-labelledby="rel-gerado-titulo" hidden></section>
 
+      <div class="rel-topo">
       <div class="filtro-abas rel-abas">
         <button type="button" class="aba-item rel-aba ativa" data-aba="ocupacao">Ocupação</button>
         <button type="button" class="aba-item rel-aba" data-aba="frota">Uso da frota</button>
         <button type="button" class="aba-item rel-aba" data-aba="gargalos">Gargalos</button>
         <button type="button" class="aba-item rel-aba" data-aba="dirigindo">Quem estava dirigindo</button>
+      </div>
+
+      <div class="filtro-periodo" data-filtro-periodo>
+          <button type="button" class="btn-secundario btn-pequeno filtro-periodo-botao" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg><span class="filtro-periodo-texto">Período</span></button>
+          <div class="filtro-periodo-painel" role="group" aria-label="Período" hidden>
+            <label class="campo-label" for="rel-de">De</label>
+            <input type="date" id="rel-de" class="config-input campo-data periodo-data" name="rel-de" autocomplete="off">
+            <label class="campo-label" for="rel-ate">Até</label>
+            <input type="date" id="rel-ate" class="config-input campo-data periodo-data" name="rel-ate" autocomplete="off">
+          </div>
+        </div>
       </div>
 
       <section id="aba-ocupacao" class="bloco rel-secao">

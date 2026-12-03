@@ -4,9 +4,7 @@
         <span id="subtitulo-contagem" class="topo-data">Gestão de equipe, habilitações e histórico</span>
         <span id="aviso-tela" class="topo-aviso" hidden></span>
 </template>
-<template data-parte="acoes" data-classe=""><button type="button" id="botao-seed" class="btn-secundario" hidden>Carregar dados de demonstração</button>
-        <button type="button" id="botao-novo-colaborador" class="btn-primario">+ Novo colaborador</button>
-</template>
+<template data-parte="acoes" data-classe=""></template>
 <template data-parte="conteudo" data-classe="conteudo">
 
       <!-- indicadores rápidos de pessoal -->
@@ -75,12 +73,16 @@
             </div>
           </div>
 
-          <div class="seletor-status">
+          <div class="bloco-acoes">
+            <button type="button" id="botao-seed" class="btn-secundario" hidden>Carregar dados de demonstração</button>
+            <button type="button" id="botao-novo-colaborador" class="btn-primario">+ Novo colaborador</button>
+            <div class="seletor-status">
             <select id="seletor-status-ativo" class="config-select select-curto" aria-label="Filtrar colaboradores por situação" name="seletor-status-ativo">
               <option value="ativos">Apenas ativos</option>
               <option value="inativos">Apenas inativos</option>
               <option value="todos">Todos os cadastros</option>
             </select>
+          </div>
           </div>
         </div>
 
@@ -189,8 +191,8 @@
   </div>
 
   <!-- GAVETA LATERAL DE HISTÓRICO COMPLETO (ONDE DORMIU E O QUE DIRIGIU) -->
-  <div id="gaveta-historico" class="gaveta-overlay" hidden>
-    <div class="gaveta-painel">
+  <div id="gaveta-historico" class="modal-overlay modal-detalhe" hidden>
+    <div class="modal-card modal-card-detalhe">
       <div class="gaveta-topo">
         <div class="gaveta-perfil">
           <div id="gaveta-avatar" class="conta-avatar-grande">--</div>
