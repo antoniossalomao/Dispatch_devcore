@@ -454,14 +454,20 @@
         <!-- PLANO -->
         <div id="painel-plano" class="config-secao" data-admin hidden>
           <div class="bloco">
-            <div class="bloco-cabecalho bloco-cabecalho-simples">
+            <div class="bloco-cabecalho">
               <div>
                 <h2 class="bloco-titulo" id="plano-titulo">Plano</h2>
-                <p class="bloco-descricao" id="plano-aviso"></p>
+                <p class="bloco-subtitulo" id="plano-aviso"></p>
               </div>
+              <span id="plano-situacao"></span>
             </div>
-            <div class="bloco-corpo" id="plano-uso"></div>
           </div>
+          <div class="plano-grade" id="plano-uso"></div>
+          <div class="bloco">
+            <div class="bloco-cabecalho bloco-cabecalho-simples"><h2 class="bloco-titulo">Recursos do plano</h2></div>
+            <div class="tabela-area"><table class="tabela"><tbody id="plano-recursos"></tbody></table></div>
+          </div>
+          <p class="campo-dica">Precisa de mais usuários ou de outro plano? Fale com a equipe DevCore.</p>
         </div>
 
         <!-- SEGURANÇA E DADOS -->
@@ -531,6 +537,13 @@
                   <p id="conta-login-previa" class="bloco-subtitulo">@admin · Perfil administrador</p>
                 </div>
               </div>
+            </div>
+
+            <div class="conta-foto-acoes">
+              <input type="file" id="conta-foto-arquivo" accept="image/jpeg,image/png,image/webp" hidden>
+              <button type="button" id="conta-foto-trocar" class="btn-secundario btn-pequeno">Trocar foto</button>
+              <button type="button" id="conta-foto-remover" class="btn-secundario btn-pequeno" hidden>Remover foto</button>
+              <span class="campo-dica">JPG, PNG ou WebP. A imagem é reduzida e cortada em quadrado.</span>
             </div>
 
             <div class="grade-campos duas-colunas">
