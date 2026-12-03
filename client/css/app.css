@@ -436,3 +436,14 @@
 
 .plano-linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--borda); font-size: var(--fs-14); }
 .plano-linha progress { width: 160px; height: 8px; }
+
+/* Equipe DevCore: o menu mostra só o painel da plataforma */
+.modo-dev .menu-lateral .menu-lista:not([data-somente-dev]),
+.modo-dev .menu-lateral .menu-secao:not([data-somente-dev]),
+.modo-dev .mapa-operacao,
+.modo-dev #bloco-menu-admin,
+.modo-dev #botao-notificacoes,
+.modo-dev #botao-paleta,
+.modo-dev .chat-caixa { display: none !important; }
+.pl-bancos { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 24px; }
+@media (max-width: 640px) { .pl-bancos { grid-template-columns: minmax(0, 1fr); } }

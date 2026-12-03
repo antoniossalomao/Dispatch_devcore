@@ -349,13 +349,9 @@ class Servidor {
       'relatorios',
       'alertas',
       'auditoria',
-      'configuracoes'
+      'configuracoes',
+      'plataforma'
     ];
-    // Painel da DevCore: página própria, só para o perfil dev (a página confere a sessão).
-    this.app.get('/plataforma', (req, res) => {
-      res.setHeader('Cache-Control', 'no-cache');
-      res.sendFile(path.join(this.pastaClient, 'plataforma.html'));
-    });
     const casca = path.join(this.pastaClient, 'app.html');
     this.app.get(
       telasDoSistema.map((tela) => '/' + tela),

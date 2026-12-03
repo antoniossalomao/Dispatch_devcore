@@ -272,7 +272,7 @@ class ControladorPlataforma {
       comAtraso: empresas.filter((e) => e.situacao && e.situacao.estado !== 'em_dia').length,
       semPlano: empresas.filter((e) => !e.planoId).length,
       emailsAguardando: Number(emails.livres || 0),
-      recentes: empresas.slice(-5).reverse().map((e) => ({ id: e.id, razaoSocial: e.razaoSocial, criadaEm: e.criadaEm }))
+      recentes: empresas.slice(-5).reverse().map((e) => ({ id: e.id, razaoSocial: e.razaoSocial, criadaEm: e.criadaEm, planoId: e.planoId }))
     });
   }
 

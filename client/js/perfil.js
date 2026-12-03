@@ -62,7 +62,12 @@ class MenuPerfil {
         if (de && para) para.textContent = de.textContent;
       });
       const tipo = document.getElementById('perfil-tipo');
-      if (admin && tipo) admin.hidden = tipo.textContent.trim() !== 'admin';
+      if (admin && tipo) {
+        const t = tipo.textContent.trim();
+        admin.hidden = t !== 'admin' && t !== 'dev';
+        // Para a equipe DevCore o item leva ao painel da plataforma; para o admin da empresa, à gestão de usuários.
+        admin.setAttribute('href', t === 'dev' ? 'plataforma' : 'configuracoes#usuarios');
+      }
     };
     const observador = new MutationObserver(copiar);
     pares.forEach(([origem]) => {

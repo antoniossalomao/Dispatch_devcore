@@ -49,6 +49,13 @@ const TELAS = {
     modulos: ['configuracoes'],
     titulo: 'Configurações',
     descricao: 'Regras da operação, integrações e usuários'
+  },
+  // Só para o perfil dev (equipe DevCore): gestão de todas as empresas.
+  plataforma: {
+    modulos: ['plataforma'],
+    titulo: 'Plataforma',
+    descricao: 'Empresas, contas, planos e bancos',
+    somenteDev: true
   }
 };
 
@@ -79,6 +86,8 @@ class App {
     this.acoesAtuais = [];
     this.pedido = 0;
     this.ehAdmin = false;
+    this.ehDev = false;
+    this.perfilConferido = false;
     this.movimentoReduzido = window.matchMedia('(prefers-reduced-motion: reduce)');
     this.sessao = this.criarSessao();
 
@@ -164,7 +173,7 @@ class App {
   configurarPaleta() {
     const base = () => {
       const telas = Object.keys(TELAS)
-        .filter((rota) => !TELAS[rota].somenteAdmin || this.ehAdmin)
+        .filter((rota) => (this.ehDev ? rota === 'plataforma' : rota !== 'plataforma' && (!TELAS[rota].somenteAdmin || this.ehAdmin)))
         .map((rota) => ({
         id: 'tela:' + rota,
         titulo: TELAS[rota].titulo,
@@ -284,6 +293,9 @@ class App {
             const usuario = resposta && resposta.ok && resposta.dados ? resposta.dados.usuario : null;
             if (usuario) this.usuario = usuario;
             else pedido = null;
+            this.ehDev = Boolean(usuario && usuario.perfil === 'dev');
+            document.body.classList.toggle('modo-dev', this.ehDev);
+            document.querySelectorAll('[data-somente-dev]').forEach((e) => { e.hidden = !this.ehDev; });
             const sair = document.getElementById('botao-sair');
             if (sair && resposta && resposta.dados && resposta.dados.suporteDev) {
               this.suporteDev = true;
@@ -409,6 +421,18 @@ class App {
     if (rota === this.telaAtual && origem !== 'inicio') {
       this.principal.setAttribute('aria-busy', 'false');
       return true;
+    }
+    // Equipe DevCore só usa a tela Plataforma; as demais são das empresas (e a Plataforma é só da equipe).
+    if (!this.perfilConferido) {
+      const eu = await this.sessao();
+      this.perfilConferido = true;
+      if (eu && eu.ok && eu.dados.usuario) {
+        const dev = eu.dados.usuario.perfil === 'dev';
+        if (dev !== Boolean(TELAS[rota] && TELAS[rota].somenteDev)) {
+          window.location.replace(dev ? '/plataforma' : '/resumo');
+          return false;
+        }
+      }
     }
     if (this.telaAtual && !(await this.podeSair())) return false;
     if (numero !== this.pedido) return true;
