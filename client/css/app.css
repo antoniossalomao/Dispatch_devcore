@@ -228,9 +228,9 @@
 /* A busca global também fica disponível ao toque; o atalho é uma alternativa. */
 @media (max-width: 780px) {
   .botao-paleta {
-    width: 44px;
+    width: calc(44px / var(--zoom));
     min-width: 0;
-    height: 44px;
+    height: calc(44px / var(--zoom));
     padding: 0;
     justify-content: center;
     flex-shrink: 0;

@@ -11,7 +11,7 @@ const raiz = path.resolve(__dirname, '..');
 const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-ui-'));
 const artifacts = path.join(__dirname, 'artifacts');
 fs.mkdirSync(artifacts, { recursive: true });
-const env = { ...process.env, DB_CAMINHO: path.join(pasta, 'teste.db'), SESSION_SECRET: 'somente-teste-ui-local', NODE_ENV: 'test' };
+const env = { ...process.env, DB_CAMINHO: path.join(pasta, 'teste.db'), SESSION_SECRET: 'somente-teste-ui-local', NODE_ENV: 'test', ADMIN_INICIAL_SENHA: 'Teste!Dispatch-2026' };
 const resultados = [];
 let servidor, browser;
 
@@ -67,7 +67,7 @@ async function etapa(nome, executar) {
     await page.locator('#mensagem-erro').waitFor();
     assert.equal(await page.evaluate(() => document.activeElement.id), 'usuario');
     await page.locator('#usuario').fill('admin');
-    await page.locator('#senha').fill(process.env.UI_SENHA || '');
+    await page.locator('#senha').fill('Teste!Dispatch-2026');
     await page.locator('#botao-entrar').click();
     await page.waitForURL('**/resumo');
     await page.waitForLoadState('networkidle');
