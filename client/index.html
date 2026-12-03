@@ -46,70 +46,31 @@
     <!-- Abertura: só a marca. O impacto vem do logo e do nome do Dispatch -->
     <div class="hero" id="topo">
       <div class="palco">
-        <div class="hero-fundo" id="hero-fundo" aria-hidden="true"><i class="hf-brilho"></i></div>
+        <div class="hero-fundo" id="hero-fundo" aria-hidden="true"><i class="hf-grade"></i><i class="hf-brilho"></i></div>
         <div class="wrap hero-conteudo">
           <div class="t t1" id="t1">
             <h1 class="hero-marca" translate="no" aria-label="Dispatch, por DevCore">
               <span class="hm-icone" aria-hidden="true"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#edece6"/><path class="hm-seta" d="M10 10l6 6-6 6M16 10l6 6-6 6" fill="none" stroke="#0a0a09" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
               <span class="hm-nome" aria-hidden="true">Dispatch</span>
+              <span class="hm-por" aria-hidden="true">by DevCore</span>
             </h1>
-            <p class="hm-por">by DevCore</p>
+            <p class="hero-titulo">Saiba quem está onde e <em>com qual veículo</em>, em tempo real.</p>
+            <p class="hero-sub">Colaboradores, alojamentos e frota numa visão só, com alertas de CNH e licenciamento, relatórios e auditoria de cada alteração.</p>
             <div class="hero-ctas">
               <a class="btn solido" href="login">Acessar o Dispatch <svg viewBox="0 0 18 10" aria-hidden="true"><path d="M0 5h17M12 1l5 4-5 4"/></svg></a>
+              <a class="btn" href="#dispatch">Conheça o sistema</a>
             </div>
           </div>
-        </div>
-        <a class="t t3" id="t3" href="#produto"><span>Conheça o sistema</span><i aria-hidden="true"></i></a>
-      </div>
-    </div>
-
-    <!-- O sistema: proposta e prévia do produto -->
-    <section class="produto" id="produto" aria-labelledby="titulo-produto">
-      <div class="wrap">
-        <div class="cabeca centro">
-          <p class="eyebrow">O sistema</p>
-          <h2 id="titulo-produto">Pessoas, alojamentos e frota numa visão só</h2>
-          <p class="lede">O Dispatch mostra quem está onde, quem está com cada veículo e o que precisa de atenção, com rastreabilidade em cada alteração.</p>
-        </div>
-          <div class="hero-produto" role="img" aria-label="Prévia da tela Resumo operacional do Dispatch, com indicadores de frota, alojamentos e ocupação">
+          <div class="hero-produto" role="img" aria-label="Tela Resumo operacional do Dispatch, com indicadores de frota e alojamentos, movimentações recentes e ocupação por unidade">
             <div class="hp-janela" aria-hidden="true">
               <div class="hp-barra"><i></i><i></i><i></i><span>Dispatch · Resumo operacional</span></div>
-              <div class="hp-corpo">
-                <aside class="hp-menu">
-                  <img src="assets/apresentacao/devcore-simbolo.svg" width="22" height="22" alt="">
-                  <span class="on">Visão geral</span><span>Movimentações</span><span>Assistente IA</span><span>Colaboradores</span><span>Alojamentos</span><span>Frota</span><span>Relatórios</span>
-                </aside>
-                <div class="hp-main">
-                  <div class="hp-topo"><b>Resumo operacional</b><span class="hp-busca">Busca global</span></div>
-                  <div class="hp-kpis">
-                    <div><small>Veículos em uso</small><b>11</b><span>de 40 na frota</span></div>
-                    <div><small>Veículos disponíveis</small><b>24</b><span>prontos para saída</span></div>
-                    <div><small>Alojamentos ativos</small><b>31</b><span>225 leitos no total</span></div>
-                    <div><small>Vagas disponíveis</small><b>67</b><span>leitos livres</span></div>
-                  </div>
-                  <div class="hp-linha">
-                    <div class="hp-card hp-grafico">
-                      <p>Tendência de ocupação <em>Pico 70%</em></p>
-                      <svg viewBox="0 0 420 130" preserveAspectRatio="none"><defs><linearGradient id="hp-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f8cff" stop-opacity=".35"/><stop offset="1" stop-color="#4f8cff" stop-opacity="0"/></linearGradient></defs><path class="hp-area" d="M0 62C40 60 70 58 95 82S150 84 180 62 240 50 280 50 330 56 350 80 390 36 420 34V130H0Z" fill="url(#hp-g)"/><path class="hp-linhagraf" d="M0 62C40 60 70 58 95 82S150 84 180 62 240 50 280 50 330 56 350 80 390 36 420 34" fill="none" stroke="#4f8cff" stroke-width="2.4" stroke-linecap="round"/></svg>
-                    </div>
-                    <div class="hp-card hp-unid">
-                      <p>Ocupação por unidade</p>
-                      <div><b>Assis</b><span><i style="--p:78%"></i></span></div>
-                      <div><b>Ourinhos</b><span><i style="--p:75%"></i></span></div>
-                      <div><b>Pompéia</b><span><i style="--p:73%"></i></span></div>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <img class="hp-tela" src="assets/apresentacao/tela-resumo-hero.jpg" width="2880" height="1560" alt="" fetchpriority="high" decoding="async">
             </div>
           </div>
-        <ul class="hero-meta" aria-label="Destaques">
-              <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3L13 4.5"/></svg>Regras da NR&#8209;24</li>
-              <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3L13 4.5"/></svg>CNH e licenciamento</li>
-              <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3L13 4.5"/></svg>Auditoria encadeada</li>
-            </ul>
+
+        </div>
       </div>
-    </section>
+    </div>
 
     <!-- Quem está por trás do Dispatch: apresentação da DevCore -->
     <section class="manifesto" id="essencia" aria-labelledby="titulo-manifesto">
@@ -270,12 +231,12 @@
       <div class="wrap">
         <div class="cabeca centro"><h2 id="titulo-planos">O tamanho muda, o cuidado permanece</h2><p class="lede">Do essencial a uma operação mais ampla, conheça as propostas de escopo do Dispatch.</p></div>
         <div class="planos">
-        <article class="plano" data-plano="essencial">
-          <h3>Essencial</h3>
-          <p class="plano-desc">Para organizar o dia a dia da operação.</p>
+        <article class="plano" data-plano="basico">
+          <h3>Básico</h3>
+          <p class="plano-desc">Para organizar o dia a dia de uma operação enxuta.</p>
           <p class="plano-valor">R$ 149 <span class="plano-sufixo">/ mês</span></p>
           <p class="plano-nota">Preço mensal previsto</p>
-          <ul><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3L13 4.5"/></svg>Cadastro de colaboradores</li><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3L13 4.5"/></svg>Alojamentos, quartos e leitos</li><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3L13 4.5"/></svg>Frota e movimentações</li><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3L13 4.5"/></svg>Resumo operacional</li></ul>
+          <ul><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3L13 4.5"/></svg>Até 5 usuários e 100 colaboradores</li><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3L13 4.5"/></svg>Até 15 veículos e 5 alojamentos</li><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3L13 4.5"/></svg>Alojamentos, frota e movimentações</li><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3L13 4.5"/></svg>Resumo operacional</li></ul>
           <button class="btn" type="button">Ver detalhes</button>
         </article>
         <article class="plano destaque" data-plano="profissional">
@@ -283,15 +244,23 @@
           <p class="plano-desc">Para acompanhar, analisar e decidir com mais contexto.</p>
           <p class="plano-valor">R$ 349 <span class="plano-sufixo">/ mês</span></p>
           <p class="plano-nota">Preço mensal previsto</p>
-          <ul><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3L13 4.5"/></svg>Tudo do Essencial</li><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3L13 4.5"/></svg>Relatórios de ocupação e frota</li><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3L13 4.5"/></svg>Histórico e auditoria de alterações</li><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3L13 4.5"/></svg>Central de notificações</li></ul>
+          <ul><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3L13 4.5"/></svg>Até 15 usuários e 500 colaboradores</li><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3L13 4.5"/></svg>Até 50 veículos e 20 alojamentos</li><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3L13 4.5"/></svg>Assistente IA e alertas no Telegram</li><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3L13 4.5"/></svg>Relatórios, exportação CSV e auditoria</li></ul>
           <button class="btn solido" type="button">Ver detalhes</button>
         </article>
-        <article class="plano" data-plano="sob-medida">
-          <h3>Sob medida</h3>
+        <article class="plano" data-plano="ilimitado">
+          <h3>Ilimitado</h3>
+          <p class="plano-desc">Para operações grandes, sem teto de cadastros.</p>
+          <p class="plano-valor">R$ 799 <span class="plano-sufixo">/ mês</span></p>
+          <p class="plano-nota">Preço mensal previsto</p>
+          <ul><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3L13 4.5"/></svg>Usuários, colaboradores, veículos e alojamentos sem limite</li><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3L13 4.5"/></svg>Tudo do Profissional</li><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3L13 4.5"/></svg>Assistente IA e Telegram incluídos</li></ul>
+          <button class="btn" type="button">Ver detalhes</button>
+        </article>
+        <article class="plano" data-plano="personalizado">
+          <h3>Personalizado</h3>
           <p class="plano-desc">Para necessidades e integrações específicas.</p>
           <p class="plano-valor">Sob consulta</p>
           <p class="plano-nota">Valor definido após o levantamento</p>
-          <ul><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3L13 4.5"/></svg>Levantamento de necessidades</li><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3L13 4.5"/></svg>Definição conjunta do escopo</li><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3L13 4.5"/></svg>Análise de integrações</li><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3L13 4.5"/></svg>Planejamento de implantação</li></ul>
+          <ul><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3L13 4.5"/></svg>Levantamento de necessidades</li><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3L13 4.5"/></svg>Limites e preço combinados com você</li><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3L13 4.5"/></svg>Análise de integrações</li><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3L13 4.5"/></svg>Planejamento de implantação</li></ul>
           <button class="btn" type="button">Ver detalhes</button>
         </article>
         </div>
