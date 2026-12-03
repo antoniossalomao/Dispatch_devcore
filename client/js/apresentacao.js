@@ -708,7 +708,7 @@ class TelaApresentacao {
     const quantoSaiuDoHero = Math.min(1, y / window.innerHeight);
     if (quantoSaiuDoHero < 1) {
       this.fundoHero.style.transform = 'translateY(' + (y * 0.12).toFixed(1) + 'px)';
-      this.setaHero.style.opacity = (1 - Math.min(1, quantoSaiuDoHero * 3)).toFixed(3);
+      if (this.setaHero) this.setaHero.style.opacity = (1 - Math.min(1, quantoSaiuDoHero * 3)).toFixed(3);
     }
     this.aplicarParallax();
     // a janela do produto "se levanta" (inclinação 6° -> 0°) conforme a página rola
