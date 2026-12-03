@@ -47,15 +47,13 @@
           </div>
         </button>
 
-        <button type="button" class="config-nav-item" data-aba="banco" data-admin>
+        <button type="button" class="config-nav-item" data-aba="seguranca" data-admin>
           <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <ellipse cx="12" cy="5" rx="9" ry="3"/>
-            <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
-            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
           </svg>
           <div>
-            <span class="nav-item-titulo">Banco e backup</span>
-            <span class="nav-item-sub">Armazenamento e cópia de segurança</span>
+            <span class="nav-item-titulo">Segurança e dados</span>
+            <span class="nav-item-sub">Sessão, senha e exportação</span>
           </div>
         </button>
 
@@ -363,7 +361,7 @@
           <!-- formulário expansível de novo usuário -->
           <form id="form-novo-usuario" class="bloco" hidden>
             <div class="bloco-cabecalho bloco-cabecalho-simples">
-              <h2 class="bloco-titulo">Novo usuário do sistema</h2>
+              <h2 class="bloco-titulo">Convidar usuário</h2>
               <button type="button" id="fechar-novo-usuario" class="btn-secundario">Fechar</button>
             </div>
 
@@ -374,13 +372,8 @@
               </div>
 
               <div class="campo-grupo">
-                <label for="novo-login" class="campo-label">Login de acesso</label>
-                <input type="text" id="novo-login" class="config-input" placeholder="Ex: joao" name="novo-login" autocomplete="off" spellcheck="false" autocapitalize="none">
-              </div>
-
-              <div class="campo-grupo">
-                <label for="novo-telefone" class="campo-label">Telegram (ID do chat, opcional)</label>
-                <input type="text" id="novo-telefone" class="config-input" placeholder="Ex: 123456789" name="novo-telefone" autocomplete="off">
+                <label for="novo-email" class="campo-label">E-mail</label>
+                <input type="text" id="novo-email" class="config-input" placeholder="pessoa@empresa.com.br" name="novo-email" autocomplete="off" inputmode="email" spellcheck="false" autocapitalize="none">
               </div>
 
               <div class="campo-grupo">
@@ -390,15 +383,12 @@
                   <option value="admin">Administrador — acesso total, auditoria e configs</option>
                 </select>
               </div>
-
-              <div class="campo-grupo">
-                <label for="novo-senha" class="campo-label">Senha inicial</label>
-                <input type="password" id="novo-senha" class="config-input" placeholder="Mínimo de 8 caracteres" name="novo-senha" autocomplete="off">
-              </div>
             </div>
 
+            <p id="novo-convite-link" class="bloco-subtitulo" hidden></p>
+
             <div class="config-rodape-form">
-              <button type="submit" class="btn-primario">Cadastrar acesso</button>
+              <button type="submit" class="btn-primario">Enviar convite</button>
             </div>
           </form>
 
@@ -411,7 +401,7 @@
                 <input type="text" id="busca-usuario" placeholder="Buscar usuários" aria-label="Buscar por nome ou login" name="busca-usuario" autocomplete="off" spellcheck="false" autocapitalize="none">
               </div>
 
-              <button type="button" id="abrir-novo-usuario" class="btn-primario">+ Novo usuário</button>
+              <button type="button" id="abrir-novo-usuario" class="btn-primario">+ Convidar usuário</button>
             </div>
 
             <div id="caixa-redefinir" class="redefinir-barra" hidden>
@@ -437,69 +427,73 @@
             </div>
           </div>
 
-        </div>
-
-        <!-- 4. BANCO E AUDITORIA -->
-        <div id="painel-banco" class="config-secao" data-admin hidden>
-
-          <div class="bloco">
-            <div class="bloco-cabecalho">
-              <div>
-                <h2 class="bloco-titulo">Armazenamento SQLite</h2>
-                <p id="banco-caminho" class="bloco-subtitulo">Arquivo do banco de dados</p>
-              </div>
-              <a href="/api/configuracoes/backup" id="link-backup" class="btn-secundario link-botao">Baixar cópia (.db)</a>
+          <div class="bloco" id="bloco-convites" hidden>
+            <div class="bloco-cabecalho bloco-cabecalho-simples">
+              <h2 class="bloco-titulo">Convites pendentes</h2>
             </div>
-
-            <div class="resumo-banco-grade">
-              <div class="mini-kpi">
-                <span class="mini-rotulo">Tamanho do arquivo</span>
-                <strong id="db-tamanho" class="mini-valor">—</strong>
-              </div>
-              <div class="mini-kpi">
-                <span class="mini-rotulo">Tabelas ativas</span>
-                <strong id="db-tabelas" class="mini-valor">13</strong>
-              </div>
-              <div class="mini-kpi">
-                <span class="mini-rotulo">Colaboradores</span>
-                <strong id="db-pessoas" class="mini-valor">0</strong>
-              </div>
-              <div class="mini-kpi">
-                <span class="mini-rotulo">Registros no log</span>
-                <strong id="db-logs" class="mini-valor">0</strong>
-              </div>
-            </div>
-          </div>
-
-          <div class="bloco">
-            <div class="bloco-cabecalho">
-              <div>
-                <h2 class="bloco-titulo">Integridade da cadeia de auditoria</h2>
-                <p class="bloco-subtitulo">Cada alteração gera um hash SHA-256 encadeado com a linha anterior para detectar edição externa</p>
-              </div>
-              <button type="button" id="botao-verificar-log" class="btn-secundario">Verificar agora</button>
-            </div>
-
-            <div id="caixa-integridade" class="integridade-status integridade-ok">
-              <strong id="integridade-titulo">Verificando cadeia de hashes…</strong>
-              <p id="integridade-motivo"></p>
-            </div>
-
             <div class="tabela-area">
               <table class="tabela">
-                <thead>
-                  <tr>
-                    <th>#</th>
-                    <th>Quando</th>
-                    <th>Autor</th>
-                    <th>Resumo da alteração</th>
-                  </tr>
-                </thead>
-                <tbody id="tabela-logs-recentes"></tbody>
+                <thead><tr><th>E-mail</th><th>Perfil</th><th>Vale até</th><th>Ações</th></tr></thead>
+                <tbody id="tabela-convites"></tbody>
               </table>
             </div>
           </div>
 
+        </div>
+
+        <!-- SEGURANÇA E DADOS -->
+        <div id="painel-seguranca" class="config-secao" data-admin hidden>
+          <form id="form-seguranca" class="bloco">
+            <div class="bloco-cabecalho bloco-cabecalho-simples">
+              <div>
+                <h2 class="bloco-titulo">Sessão e senha</h2>
+                <p class="bloco-subtitulo">Valem para todos os usuários da empresa</p>
+              </div>
+            </div>
+            <div class="grade-campos duas-colunas">
+              <div class="campo-grupo">
+                <label for="seg-inatividade" class="campo-label">Sair automaticamente após inatividade</label>
+                <select id="seg-inatividade" class="config-select" name="seg-inatividade"></select>
+              </div>
+              <div class="campo-grupo">
+                <label for="seg-senha-minimo" class="campo-label">Tamanho mínimo da senha</label>
+                <input type="number" id="seg-senha-minimo" class="config-input" min="8" max="32" step="1" name="seg-senha-minimo">
+              </div>
+            </div>
+            <div class="grade-campos duas-colunas">
+              <label class="mostrar-senha-conta"><input type="checkbox" id="seg-numero" name="seg-numero" autocomplete="off"><span>Exigir pelo menos um número</span></label>
+              <label class="mostrar-senha-conta"><input type="checkbox" id="seg-simbolo" name="seg-simbolo" autocomplete="off"><span>Exigir pelo menos um símbolo</span></label>
+            </div>
+            <div class="config-rodape-form">
+              <button type="submit" class="btn-primario">Salvar regras de segurança</button>
+            </div>
+          </form>
+
+          <div class="bloco">
+            <div class="bloco-cabecalho">
+              <div>
+                <h2 class="bloco-titulo">Sessões abertas</h2>
+                <p class="bloco-subtitulo">Quem está logado agora e em qual aparelho</p>
+              </div>
+              <button type="button" id="seg-encerrar-sessoes" class="btn-secundario">Encerrar as outras sessões</button>
+            </div>
+            <div class="tabela-area">
+              <table class="tabela">
+                <thead><tr><th>Usuário</th><th>Aparelho</th><th>Entrou em</th><th>Última atividade</th></tr></thead>
+                <tbody id="tabela-sessoes"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bloco">
+            <div class="bloco-cabecalho">
+              <div>
+                <h2 class="bloco-titulo">Exportar dados da empresa</h2>
+                <p class="bloco-subtitulo">Baixe uma cópia dos seus cadastros e movimentações em JSON. Não inclui senhas.</p>
+              </div>
+              <a href="/api/configuracoes/exportar" id="seg-exportar" class="btn-secundario link-botao">Baixar dados (.json)</a>
+            </div>
+          </div>
         </div>
 
         <!-- 5. MINHA CONTA -->
@@ -563,6 +557,7 @@
                 <input type="checkbox" id="mostrar-senhas-conta" name="mostrar-senhas-conta" autocomplete="off">
                 <span>Mostrar senhas digitadas</span>
               </label>
+              <button type="button" id="conta-sair-outros" class="btn-secundario">Sair dos outros aparelhos</button>
               <button type="submit" class="btn-primario">Alterar senha</button>
             </div>
           </form>

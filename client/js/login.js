@@ -43,7 +43,7 @@ class TelaLogin {
 
   configurarEventos() {
     if (window.location.search.indexOf('cadastro=ok') !== -1) {
-      this.msgSucesso.textContent = 'Conta criada com sucesso! Agora é só entrar.';
+      this.msgSucesso.textContent = 'Tudo certo! Agora é só entrar.';
       this.msgSucesso.hidden = false;
     }
 
@@ -85,7 +85,7 @@ class TelaLogin {
         return;
       }
 
-      window.location.href = 'resumo';
+      window.location.href = (resposta.dados && resposta.dados.destino ? resposta.dados.destino : '/resumo').replace(/^\//, '');
     } catch (erro) {
       this.mostrarErro('Não consegui falar com o servidor. Confira se ele está ligado.');
       this.botaoEntrar.disabled = false;

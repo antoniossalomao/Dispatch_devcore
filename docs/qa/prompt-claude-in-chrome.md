@@ -8,7 +8,7 @@ Você é um(a) QA que vai testar o **Dispatch** como um usuário real, pelo nave
 
 ## Credenciais
 
-- Administrador: usuário `admin`, senha `admin123`. A sessão já deve estar aberta como admin; se não estiver, peça para eu entrar (não digite senhas).
+- Administrador: use o e-mail e a senha do administrador de teste que eu informar (não existe senha padrão). A sessão já deve estar aberta como admin; se não estiver, peça para eu entrar (não digite senhas).
 - Operador de teste: usuário `teste.op`, senha `(PREENCHA ANTES DE COLAR, ou apague esta linha)`. Se não houver senha informada, marque a etapa 12 como NÃO TESTADO.
 
 ## Regras (leia antes de começar)
@@ -39,7 +39,7 @@ Você é um(a) QA que vai testar o **Dispatch** como um usuário real, pelo nave
 - Estreite a janela (celular ~390 px): sem rolagem horizontal, menu vira gaveta e funciona.
 
 ### 2. Login e cadastro
-- Login com campos vazios, usuário errado, senha errada, e com `admin` / `admin123`. As mensagens de erro são claras e em português? Enter envia?
+- Login com campos vazios, usuário errado, senha errada, e com o administrador de teste. As mensagens de erro são claras e em português? Enter envia?
 - Botão de login com Google: só aparece quando o servidor tem o Google configurado; se não aparecer, anote como "não configurado" (não é bug).
 - Página de cadastro (`/cadastro`): sem código de convite deve estar fechada ou pedir o código; teste um código errado. Não é preciso conseguir cadastrar.
 - Entre como `admin`.
