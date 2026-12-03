@@ -3,6 +3,7 @@
 // As rotas da empresa só aceitam admin e operador; as rotas da plataforma só aceitam dev.
 const db = require('../db/conexao');
 const plataforma = require('../db/plataforma');
+const configuracao = require('../services/Configuracao');
 
 class ControleAcesso {
   constructor() {
@@ -37,6 +38,13 @@ class ControleAcesso {
       .get(Number(sessUsuario.id));
 
     if (!usuarioAtual || usuarioAtual.ativo !== 1) return encerrar();
+
+    // Encerra a sessão parada além do tempo que a empresa definiu (Configurações > Segurança).
+    const agora = Date.now();
+    const limiteMs = Number(configuracao.lerConfig().sessaoInatividadeMin || 480) * 60000;
+    const ultima = Number(req.session.ultimaAtividade || 0);
+    if (ultima && agora - ultima > limiteMs) return encerrar();
+    if (!ultima || agora - ultima > 60000) req.session.ultimaAtividade = agora;
 
     req.session.usuario = {
       id: usuarioAtual.id,

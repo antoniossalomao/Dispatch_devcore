@@ -71,7 +71,27 @@ class Validador {
     if (this.senhasFracas.has(limpa) || /^(\d)\1+$/.test(limpa) || /^(.)\1+$/.test(limpa)) {
       return 'Escolha uma senha menos previsível (evite sequências ou palavras comuns).';
     }
+    // Regras que a empresa escolheu em Configurações > Segurança (só valem dentro do contexto de uma empresa).
+    const regras = this.regrasDeSenhaDaEmpresa();
+    if (regras) {
+      if (senha.length < regras.senhaMinimo) {
+        return 'A senha precisa ter pelo menos ' + regras.senhaMinimo + ' caracteres.';
+      }
+      if (regras.senhaExigeNumero && !/\d/.test(senha)) return 'A senha precisa ter pelo menos um número.';
+      if (regras.senhaExigeSimbolo && !/[^A-Za-z0-9]/.test(senha)) {
+        return 'A senha precisa ter pelo menos um símbolo (como ! @ # $).';
+      }
+    }
     return null;
+  }
+
+  regrasDeSenhaDaEmpresa() {
+    try {
+      if (!require('../db/contexto').atual()) return null;
+      return require('../services/Configuracao').lerConfig();
+    } catch (erro) {
+      return null;
+    }
   }
 
   validarTelegramChatId(valor) {

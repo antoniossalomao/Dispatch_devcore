@@ -9,6 +9,7 @@ const router = express.Router();
 // A própria conta (nome, Telegram e senha) qualquer usuário logado pode ver e alterar.
 router.get('/minha-conta', controleAcesso.exigirLogin, controlador.consultarMinhaConta.bind(controlador));
 router.put('/minha-conta', controleAcesso.exigirLogin, controlador.atualizarConta.bind(controlador));
+router.post('/minhas-sessoes/encerrar', controleAcesso.exigirLogin, controlador.encerrarMinhasSessoes.bind(controlador));
 router.put('/minha-senha', controleAcesso.exigirLogin, controlador.atualizarSenha.bind(controlador));
 
 // Daqui para baixo, somente administradores: ajustes da empresa, Telegram e contas de usuários.
@@ -16,6 +17,11 @@ router.put('/minha-senha', controleAcesso.exigirLogin, controlador.atualizarSenh
 router.use(controleAcesso.exigirAdmin);
 router.get('/', controlador.consultar.bind(controlador));
 router.put('/parametros', controlador.salvarParametros.bind(controlador));
+router.get('/seguranca', controlador.consultarSeguranca.bind(controlador));
+router.put('/seguranca', controlador.salvarSeguranca.bind(controlador));
+router.get('/sessoes', controlador.listarSessoes.bind(controlador));
+router.post('/sessoes/encerrar', controlador.encerrarSessoes.bind(controlador));
+router.get('/exportar', controlador.exportarDados.bind(controlador));
 router.post('/restaurar-padrao', controlador.restaurarPadrao.bind(controlador));
 router.post('/testar-alerta', controlador.testarAlerta.bind(controlador));
 router.put('/telegram', controlador.salvarTelegram.bind(controlador));

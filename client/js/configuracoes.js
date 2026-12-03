@@ -18,6 +18,7 @@ export default class TelaConfiguracoes {
       regras: document.getElementById('painel-regras'),
       alertas: document.getElementById('painel-alertas'),
       usuarios: document.getElementById('painel-usuarios'),
+      seguranca: document.getElementById('painel-seguranca'),
       conta: document.getElementById('painel-conta'),
       personalizacao: document.getElementById('painel-personalizacao')
     };
@@ -77,6 +78,9 @@ export default class TelaConfiguracoes {
     this.redefinirSalvar = document.getElementById('redefinir-salvar');
     this.redefinirCancelar = document.getElementById('redefinir-cancelar');
 
+    this.formSeguranca = document.getElementById('form-seguranca');
+    this.tabelaSessoes = document.getElementById('tabela-sessoes');
+    this.contaSairOutros = document.getElementById('conta-sair-outros');
     this.formMinhaConta = document.getElementById('form-minha-conta');
     this.contaAvatarPrevia = document.getElementById('conta-avatar-previa');
     this.contaTituloPrevia = document.getElementById('conta-titulo-previa');
@@ -280,6 +284,12 @@ export default class TelaConfiguracoes {
     );
     this.atualizarEstadoParametros();
 
+    this.formSeguranca.addEventListener('submit', this.salvarSeguranca.bind(this));
+    document.getElementById('seg-encerrar-sessoes').addEventListener('click', this.encerrarSessoes.bind(this));
+    this.contaSairOutros.addEventListener('click', async () => {
+      const r = await chamarApi('/api/configuracoes/minhas-sessoes/encerrar', { metodo: 'POST' });
+      this.mostrarToast(r.ok ? r.dados.mensagem : r.dados.erro || 'Não foi possível encerrar.', r.ok ? 'ok' : 'erro');
+    });
     this.formRegras.addEventListener('submit', this.salvarParametros.bind(this));
     this.formAlertas.addEventListener('submit', this.salvarParametros.bind(this));
     this.botaoRestaurar.addEventListener('click', this.restaurarParametros.bind(this));
@@ -379,6 +389,66 @@ export default class TelaConfiguracoes {
     this.usuarioRedefinindoId = null;
     this.mostrarToast(resposta.dados.mensagem, 'ok');
     this.carregarDados();
+  }
+
+  async carregarSeguranca() {
+    const resposta = await chamarApi('/api/configuracoes/seguranca');
+    if (!resposta.ok) return;
+    const { seguranca, opcoesInatividade } = resposta.dados;
+    const seletor = document.getElementById('seg-inatividade');
+    seletor.replaceChildren();
+    opcoesInatividade.forEach((min) => {
+      const o = document.createElement('option');
+      o.value = String(min);
+      o.textContent = min < 60 ? min + ' minutos' : min / 60 === 1 ? '1 hora' : min / 60 + ' horas';
+      seletor.appendChild(o);
+    });
+    seletor.value = String(seguranca.sessaoInatividadeMin);
+    document.getElementById('seg-senha-minimo').value = seguranca.senhaMinimo;
+    document.getElementById('seg-numero').checked = seguranca.senhaExigeNumero;
+    document.getElementById('seg-simbolo').checked = seguranca.senhaExigeSimbolo;
+    this.carregarSessoes();
+  }
+
+  async salvarSeguranca(evento) {
+    evento.preventDefault();
+    const resposta = await chamarApi('/api/configuracoes/seguranca', {
+      metodo: 'PUT',
+      corpo: {
+        sessaoInatividadeMin: Number(document.getElementById('seg-inatividade').value),
+        senhaMinimo: Number(document.getElementById('seg-senha-minimo').value),
+        senhaExigeNumero: document.getElementById('seg-numero').checked,
+        senhaExigeSimbolo: document.getElementById('seg-simbolo').checked
+      }
+    });
+    this.mostrarToast(resposta.ok ? resposta.dados.mensagem : resposta.dados.erro || 'Erro ao salvar.', resposta.ok ? 'ok' : 'erro');
+  }
+
+  async carregarSessoes() {
+    const resposta = await chamarApi('/api/configuracoes/sessoes');
+    if (!resposta.ok) return;
+    const formatar = (ms) => (ms ? new Date(ms).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—');
+    this.tabelaSessoes.replaceChildren();
+    resposta.dados.sessoes.forEach((sessao) => {
+      const tr = document.createElement('tr');
+      const nome = document.createElement('td');
+      nome.textContent = sessao.nome + (sessao.atual ? ' (esta sessão)' : '');
+      const aparelho = document.createElement('td');
+      aparelho.textContent = sessao.aparelho;
+      const entrou = document.createElement('td');
+      entrou.textContent = formatar(sessao.entrouEm);
+      const ultima = document.createElement('td');
+      ultima.textContent = formatar(sessao.ultimaAtividade);
+      tr.append(nome, aparelho, entrou, ultima);
+      this.tabelaSessoes.appendChild(tr);
+    });
+  }
+
+  async encerrarSessoes() {
+    if (!window.confirm('Encerrar todas as outras sessões abertas da empresa?')) return;
+    const resposta = await chamarApi('/api/configuracoes/sessoes/encerrar', { metodo: 'POST' });
+    this.mostrarToast(resposta.ok ? resposta.dados.mensagem : resposta.dados.erro || 'Erro ao encerrar.', resposta.ok ? 'ok' : 'erro');
+    this.carregarSessoes();
   }
 
   async cadastrarUsuario(evento) {
@@ -886,6 +956,7 @@ export default class TelaConfiguracoes {
         this.atualizarResumoUsuarios(this.todosUsuarios);
         this.desenharUsuarios();
         this.desenharConvites(resposta.dados.convites || []);
+        this.carregarSeguranca();
       }
 
       const eu = resposta.dados.meuUsuario;

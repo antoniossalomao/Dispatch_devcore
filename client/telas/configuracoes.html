@@ -47,6 +47,16 @@
           </div>
         </button>
 
+        <button type="button" class="config-nav-item" data-aba="seguranca" data-admin>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+          <div>
+            <span class="nav-item-titulo">Segurança e dados</span>
+            <span class="nav-item-sub">Sessão, senha e exportação</span>
+          </div>
+        </button>
+
         <button type="button" class="config-nav-item" data-aba="conta">
           <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
@@ -431,6 +441,61 @@
 
         </div>
 
+        <!-- SEGURANÇA E DADOS -->
+        <div id="painel-seguranca" class="config-secao" data-admin hidden>
+          <form id="form-seguranca" class="bloco">
+            <div class="bloco-cabecalho bloco-cabecalho-simples">
+              <div>
+                <h2 class="bloco-titulo">Sessão e senha</h2>
+                <p class="bloco-subtitulo">Valem para todos os usuários da empresa</p>
+              </div>
+            </div>
+            <div class="grade-campos duas-colunas">
+              <div class="campo-grupo">
+                <label for="seg-inatividade" class="campo-label">Sair automaticamente após inatividade</label>
+                <select id="seg-inatividade" class="config-select" name="seg-inatividade"></select>
+              </div>
+              <div class="campo-grupo">
+                <label for="seg-senha-minimo" class="campo-label">Tamanho mínimo da senha</label>
+                <input type="number" id="seg-senha-minimo" class="config-input" min="8" max="32" step="1" name="seg-senha-minimo">
+              </div>
+            </div>
+            <div class="grade-campos duas-colunas">
+              <label class="mostrar-senha-conta"><input type="checkbox" id="seg-numero" name="seg-numero" autocomplete="off"><span>Exigir pelo menos um número</span></label>
+              <label class="mostrar-senha-conta"><input type="checkbox" id="seg-simbolo" name="seg-simbolo" autocomplete="off"><span>Exigir pelo menos um símbolo</span></label>
+            </div>
+            <div class="config-rodape-form">
+              <button type="submit" class="btn-primario">Salvar regras de segurança</button>
+            </div>
+          </form>
+
+          <div class="bloco">
+            <div class="bloco-cabecalho">
+              <div>
+                <h2 class="bloco-titulo">Sessões abertas</h2>
+                <p class="bloco-subtitulo">Quem está logado agora e em qual aparelho</p>
+              </div>
+              <button type="button" id="seg-encerrar-sessoes" class="btn-secundario">Encerrar as outras sessões</button>
+            </div>
+            <div class="tabela-area">
+              <table class="tabela">
+                <thead><tr><th>Usuário</th><th>Aparelho</th><th>Entrou em</th><th>Última atividade</th></tr></thead>
+                <tbody id="tabela-sessoes"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bloco">
+            <div class="bloco-cabecalho">
+              <div>
+                <h2 class="bloco-titulo">Exportar dados da empresa</h2>
+                <p class="bloco-subtitulo">Baixe uma cópia dos seus cadastros e movimentações em JSON. Não inclui senhas.</p>
+              </div>
+              <a href="/api/configuracoes/exportar" id="seg-exportar" class="btn-secundario link-botao">Baixar dados (.json)</a>
+            </div>
+          </div>
+        </div>
+
         <!-- 5. MINHA CONTA -->
         <div id="painel-conta" class="config-secao" hidden>
 
@@ -492,6 +557,7 @@
                 <input type="checkbox" id="mostrar-senhas-conta" name="mostrar-senhas-conta" autocomplete="off">
                 <span>Mostrar senhas digitadas</span>
               </label>
+              <button type="button" id="conta-sair-outros" class="btn-secundario">Sair dos outros aparelhos</button>
               <button type="submit" class="btn-primario">Alterar senha</button>
             </div>
           </form>

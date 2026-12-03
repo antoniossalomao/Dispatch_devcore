@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const db = require('../db/conexao');
 const plataformaDb = require('../db/plataforma');
@@ -168,7 +169,12 @@ class ControladorConfiguracoes {
       telegramCriticos: Boolean(dados.telegramCriticos),
       telegramTipos: tipos,
       telegramPrefixo: prefixo,
-      telegramRedigirIa: dados.telegramRedigirIa !== false
+      telegramRedigirIa: dados.telegramRedigirIa !== false,
+      // Segurança tem tela e rota próprias; aqui só preserva o que já estava salvo.
+      sessaoInatividadeMin: antes.sessaoInatividadeMin,
+      senhaMinimo: antes.senhaMinimo,
+      senhaExigeNumero: antes.senhaExigeNumero,
+      senhaExigeSimbolo: antes.senhaExigeSimbolo
     };
 
     configuracao.salvarConfig(novo);
@@ -188,10 +194,142 @@ class ControladorConfiguracoes {
     });
   }
 
+  // ---------- segurança da empresa ----------
+  consultarSeguranca(req, res) {
+    const c = configuracao.lerConfig();
+    res.json({
+      seguranca: {
+        sessaoInatividadeMin: c.sessaoInatividadeMin,
+        senhaMinimo: c.senhaMinimo,
+        senhaExigeNumero: Boolean(c.senhaExigeNumero),
+        senhaExigeSimbolo: Boolean(c.senhaExigeSimbolo)
+      },
+      opcoesInatividade: configuracao.opcoesInatividade
+    });
+  }
+
+  salvarSeguranca(req, res) {
+    const dados = req.body || {};
+    const inatividade = Number(dados.sessaoInatividadeMin);
+    const minimo = Number(dados.senhaMinimo);
+    if (!configuracao.opcoesInatividade.includes(inatividade)) {
+      return res.status(400).json({ erro: 'Escolha um tempo de inatividade da lista.' });
+    }
+    if (!Number.isInteger(minimo) || minimo < 8 || minimo > 32) {
+      return res.status(400).json({ erro: 'O tamanho mínimo da senha deve ficar entre 8 e 32 caracteres.' });
+    }
+    const antes = configuracao.lerConfig();
+    const novo = Object.assign({}, antes, {
+      sessaoInatividadeMin: inatividade,
+      senhaMinimo: minimo,
+      senhaExigeNumero: Boolean(dados.senhaExigeNumero),
+      senhaExigeSimbolo: Boolean(dados.senhaExigeSimbolo)
+    });
+    configuracao.salvarConfig(novo);
+    auditoria.registrarLog({
+      usuarioId: req.session.usuario.id,
+      acao: 'alterou',
+      tabela: 'configuracoes',
+      registroId: 1,
+      resumo: 'Alterou as regras de segurança (sessão e senha)',
+      antes: { sessaoInatividadeMin: antes.sessaoInatividadeMin, senhaMinimo: antes.senhaMinimo },
+      depois: { sessaoInatividadeMin: inatividade, senhaMinimo: minimo }
+    });
+    res.json({ mensagem: 'Regras de segurança salvas.' });
+  }
+
+  // Sessões abertas da empresa (quem está logado e em qual aparelho).
+  listarSessoes(req, res) {
+    const empresa = contexto.atual();
+    const linhas = plataformaDb
+      .prepare('SELECT sid, usuario_id, dados FROM sessao WHERE empresa_id = ? AND expira_em > ? ORDER BY rowid DESC')
+      .all(empresa.id, Date.now());
+    const sessoes = [];
+    linhas.forEach((linha) => {
+      try {
+        const d = JSON.parse(linha.dados);
+        sessoes.push({
+          id: crypto.createHash('sha256').update(linha.sid).digest('hex').slice(0, 16),
+          nome: d.usuario ? d.usuario.nome : '',
+          perfil: d.usuario ? d.usuario.perfil : '',
+          aparelho: this.descreverAparelho(d.agente),
+          entrouEm: d.entrouEm || null,
+          ultimaAtividade: d.ultimaAtividade || null,
+          atual: linha.sid === req.sessionID
+        });
+      } catch (erro) {
+        // sessão ilegível: ignora
+      }
+    });
+    res.json({ sessoes: sessoes });
+  }
+
+  descreverAparelho(agente) {
+    const texto = String(agente || '');
+    const sistema = /Windows/i.test(texto) ? 'Windows' : /Android/i.test(texto) ? 'Android' : /iPhone|iPad|iOS/i.test(texto) ? 'iOS' : /Mac OS/i.test(texto) ? 'macOS' : /Linux/i.test(texto) ? 'Linux' : 'Aparelho';
+    const nav = /Edg\//i.test(texto) ? 'Edge' : /Chrome\//i.test(texto) ? 'Chrome' : /Firefox\//i.test(texto) ? 'Firefox' : /Safari\//i.test(texto) ? 'Safari' : '';
+    return nav ? sistema + ' · ' + nav : sistema;
+  }
+
+  // Derruba todas as sessões da empresa, menos a de quem clicou.
+  encerrarSessoes(req, res) {
+    const empresa = contexto.atual();
+    const resultado = plataformaDb
+      .prepare('DELETE FROM sessao WHERE empresa_id = ? AND sid != ?')
+      .run(empresa.id, req.sessionID);
+    auditoria.registrarLog({
+      usuarioId: req.session.usuario.id,
+      acao: 'alterou',
+      tabela: 'usuario',
+      registroId: req.session.usuario.id,
+      resumo: 'Encerrou as outras sessões abertas da empresa (' + resultado.changes + ')'
+    });
+    res.json({ mensagem: resultado.changes + ' sessão(ões) encerrada(s).' });
+  }
+
+  // Qualquer usuário: sair dos outros aparelhos onde está logado.
+  encerrarMinhasSessoes(req, res) {
+    sessionStore.revogarPorUsuario(req.session.usuario.id, req.sessionID);
+    res.json({ mensagem: 'Você saiu dos outros aparelhos.' });
+  }
+
+  // Cópia dos dados da empresa em JSON (direito de portabilidade, LGPD). Não inclui senhas, sessões nem o log técnico.
+  exportarDados(req, res) {
+    const tabelas = db
+      .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name")
+      .all()
+      .map((t) => t.name)
+      .filter((nome) => !['usuario', 'sessao', 'log_auditoria', 'notificacao'].includes(nome));
+    const dados = {};
+    tabelas.forEach((nome) => {
+      dados[nome] = db.prepare('SELECT * FROM "' + nome + '"').all();
+    });
+    dados.usuarios = db
+      .prepare('SELECT id, nome, login, email, perfil, ativo FROM usuario ORDER BY id')
+      .all();
+    const empresa = plataforma.empresaPorId(contexto.atual().id);
+    const nome = 'dispatch-dados-' + new Date().toISOString().slice(0, 10) + '.json';
+    auditoria.registrarLog({
+      usuarioId: req.session.usuario.id,
+      acao: 'alterou',
+      tabela: 'configuracoes',
+      registroId: 1,
+      resumo: 'Exportou os dados da empresa'
+    });
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="' + nome + '"');
+    res.setHeader('Cache-Control', 'no-store');
+    res.send(JSON.stringify({ empresa: empresa ? empresa.razao_social : '', geradoEm: new Date().toISOString(), dados: dados }, null, 2));
+  }
+
   restaurarPadrao(req, res) {
     const antes = configuracao.lerConfig();
     // Os dados da empresa (nome, cidade, CNPJ) não voltam ao padrão de demonstração: só os parâmetros de regra.
     const padrao = Object.assign({}, configuracao.configPadrao, {
+      sessaoInatividadeMin: antes.sessaoInatividadeMin,
+      senhaMinimo: antes.senhaMinimo,
+      senhaExigeNumero: antes.senhaExigeNumero,
+      senhaExigeSimbolo: antes.senhaExigeSimbolo,
       nomeEmpresa: antes.nomeEmpresa,
       cidadeBase: antes.cidadeBase,
       documentoEmpresa: antes.documentoEmpresa

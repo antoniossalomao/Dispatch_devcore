@@ -77,6 +77,9 @@ class ControladorAutenticacao {
   abrirSessao(req, usuarioBanco, empresaId, aoTerminar) {
     req.session.regenerate((erroRegen) => {
       if (erroRegen) return aoTerminar(erroRegen);
+      req.session.entrouEm = Date.now();
+      req.session.ultimaAtividade = Date.now();
+      req.session.agente = String(req.get('user-agent') || '').slice(0, 200);
       req.session.usuario = {
         id: usuarioBanco.id,
         nome: usuarioBanco.nome,

@@ -204,6 +204,34 @@ test('cadastros, movimentações, permissões e segurança continuam funcionando
       );
     });
 
+    await t.test('segurança: regras de senha, sessões e exportação', async () => {
+      assert.equal((await operador('/configuracoes/seguranca')).status, 403);
+      assert.equal((await operador('/configuracoes/exportar')).status, 403);
+      const lida = await admin('/configuracoes/seguranca');
+      assert.equal(lida.status, 200);
+      assert.equal(lida.dados.seguranca.senhaMinimo, 8);
+      assert.equal((await admin('/configuracoes/seguranca', 'PUT', { sessaoInatividadeMin: 7, senhaMinimo: 8 })).status, 400);
+      assert.equal((await admin('/configuracoes/seguranca', 'PUT', { sessaoInatividadeMin: 60, senhaMinimo: 4 })).status, 400);
+      assert.equal(
+        (await admin('/configuracoes/seguranca', 'PUT', { sessaoInatividadeMin: 60, senhaMinimo: 12, senhaExigeNumero: true, senhaExigeSimbolo: true })).status,
+        200
+      );
+      // A nova regra vale para a troca de senha do próprio admin.
+      const fraca = await admin('/configuracoes/minha-senha', 'PUT', { senhaAtual: SENHA_ADMIN, novaSenha: 'Abcdefghijkl' });
+      assert.equal(fraca.status, 400);
+      assert.match(fraca.dados.erro, /número|símbolo/);
+      const sessoes = await admin('/configuracoes/sessoes');
+      assert.equal(sessoes.status, 200);
+      assert.ok(sessoes.dados.sessoes.some((x) => x.atual));
+      const exportado = await fetch(endereco + '/api/configuracoes/exportar', { headers: { Cookie: admin.cookie() } });
+      assert.equal(exportado.status, 200);
+      const corpoExport = await exportado.text();
+      assert.ok(!corpoExport.includes('senha_hash'));
+      assert.ok(JSON.parse(corpoExport).dados.pessoa);
+      // volta ao padrão para não afetar os testes seguintes
+      await admin('/configuracoes/seguranca', 'PUT', { sessaoInatividadeMin: 480, senhaMinimo: 8, senhaExigeNumero: false, senhaExigeSimbolo: false });
+    });
+
     await t.test('colaborador: cadastro, matrícula duplicada e edição', async () => {
       const pessoa = {
         nome: 'Motorista',
