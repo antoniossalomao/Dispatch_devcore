@@ -45,7 +45,7 @@ section { padding-block: clamp(72px, 9vw, 128px); }
   background: linear-gradient(180deg, #5b95ff, #2f6fde);
   box-shadow: 0 8px 24px -8px rgba(47, 111, 222, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
-.btn.solido:hover { background: linear-gradient(180deg, #6fa2ff, #3a7bf0); transform: translateY(-1px); }
+.btn.solido:hover { background: linear-gradient(180deg, #6fa2ff, #3a7bf0); transform: translateY(2.5px); }
 .btn svg { width: 16px; height: 10px; stroke-width: 1.6; }
 .link { border-color: var(--line-forte); letter-spacing: 0; }
 
@@ -528,7 +528,7 @@ dialog { border-radius: 20px; background: var(--card); border-color: var(--line-
   background: #edece6; color: #0a0a09; box-shadow: none; font-weight: 500; letter-spacing: -0.005em;
   transition: background 0.3s, transform 0.3s var(--curva);
 }
-.acesso:hover, header.solido .acesso:hover { background: #fff; color: #0a0a09; transform: translateY(-1px); }
+.acesso:hover, header.solido .acesso:hover { background: #fff; color: #0a0a09; transform: translateY(2.5px); }
 
 
 /* ================= refino: menos "cara de IA" =================
@@ -647,3 +647,4 @@ body::before {
 .hp-tela { display: block; width: 100%; height: auto; }
 .hero .hp-janela { max-height: none; }
 .hero .hero-produto { width: min(1180px, 100%); }
+.hero .hm-por { margin: 0; padding: 0 0 0 12px; line-height: 1; align-self: center; transform: translateY(2.5px); }
