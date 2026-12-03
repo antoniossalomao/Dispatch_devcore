@@ -232,6 +232,67 @@ test('cadastros, movimentações, permissões e segurança continuam funcionando
       await admin('/configuracoes/seguranca', 'PUT', { sessaoInatividadeMin: 480, senhaMinimo: 8, senhaExigeNumero: false, senhaExigeSimbolo: false });
     });
 
+    await t.test('planos: limites, recursos, vencimento e webhook só valem com a cobrança ligada', async () => {
+      const plat = require('../src/db/plataforma');
+      const empresaId = plat.prepare('SELECT id FROM empresa ORDER BY id LIMIT 1').get().id;
+      const planos = plat.prepare('SELECT nome, limite_usuarios, ia FROM plano ORDER BY id').all().map((p) => ({ ...p }));
+      assert.deepEqual(planos.map((p) => p.nome), ['Básico', 'Ilimitado', 'Personalizado', 'Profissional'].sort((a, b) => planos.findIndex((x) => x.nome === a) - planos.findIndex((x) => x.nome === b)));
+      assert.equal(planos.find((p) => p.nome === 'Básico').limite_usuarios, 5);
+
+      // Desligada (padrão): plano com limite zero não bloqueia nada.
+      const basico = plat.prepare("SELECT id FROM plano WHERE nome = 'Básico'").get().id;
+      plat.prepare('UPDATE empresa SET plano_id = ?, limites_json = ? WHERE id = ?').run(basico, JSON.stringify({ colaboradores: 0 }), empresaId);
+      const resumoOff = await admin('/configuracoes/plano');
+      assert.equal(resumoOff.dados.ativa, false);
+      const pessoaPlano = { nome: 'Plano Um', matricula: 'PL-01', cargo: 'Ajudante' };
+      assert.equal((await admin('/pessoas', 'POST', pessoaPlano)).status, 201);
+
+      process.env.COBRANCA_ATIVA = 'true';
+      process.env.COBRANCA_WEBHOOK_TOKEN = 'token-teste-cobranca';
+      try {
+        // Limite combinado (Personalizado) de 0 colaboradores bloqueia o cadastro com 402.
+        const bloqueado = await admin('/pessoas', 'POST', { ...pessoaPlano, matricula: 'PL-02' });
+        assert.equal(bloqueado.status, 402);
+        assert.match(bloqueado.dados.erro, /permite até 0 colaboradores/);
+        const resumoOn = await admin('/configuracoes/plano');
+        assert.equal(resumoOn.dados.ativa, true);
+        assert.equal(resumoOn.dados.plano.nome, 'Básico');
+        assert.equal(resumoOn.dados.plano.limites.usuarios, 5);
+        assert.equal(resumoOn.dados.plano.limites.colaboradores, 0);
+        // Plano sem IA: o assistente responde 402.
+        assert.equal((await admin('/ia/perguntar', 'POST', { pergunta: 'Qual a ocupação?' })).status, 402);
+
+        // Vencida há mais de 5 dias: modo leitura (GET segue, escrita 402).
+        plat.prepare('UPDATE empresa SET limites_json = NULL, vence_em = ? WHERE id = ?').run('2020-01-01', empresaId);
+        assert.equal((await admin('/pessoas')).status, 200);
+        const suspensa = await admin('/pessoas', 'POST', { ...pessoaPlano, matricula: 'PL-03' });
+        assert.equal(suspensa.status, 402);
+        assert.equal(suspensa.dados.suspensa, true);
+
+        // Webhook: token errado é recusado; pagamento confirmado renova 30 dias e a escrita volta.
+        const corpoWebhook = { event: 'PAYMENT_CONFIRMED', payment: { id: 'pay_1', value: 149, externalReference: 'empresa-' + empresaId } };
+        const anonimo = cliente(endereco);
+        assert.equal((await anonimo('/cobranca/webhook', 'POST', corpoWebhook)).status, 401);
+        assert.equal(
+          (await anonimo('/cobranca/webhook', 'POST', corpoWebhook, { 'asaas-access-token': 'token-teste-cobranca' })).status,
+          200
+        );
+        assert.equal(
+          (await anonimo('/cobranca/webhook', 'POST', corpoWebhook, { 'asaas-access-token': 'token-teste-cobranca' })).dados.resultado.repetido,
+          true
+        );
+        const renovada = plat.prepare('SELECT vence_em FROM empresa WHERE id = ?').get(empresaId).vence_em;
+        assert.ok(renovada > new Date().toISOString().slice(0, 10));
+        assert.equal((await admin('/pessoas', 'POST', { ...pessoaPlano, matricula: 'PL-04' })).status, 201);
+      } finally {
+        delete process.env.COBRANCA_ATIVA;
+        delete process.env.COBRANCA_WEBHOOK_TOKEN;
+        plat.prepare('UPDATE empresa SET plano_id = NULL, vence_em = NULL, limites_json = NULL WHERE id = ?').run(empresaId);
+      }
+      // Desligada de novo: o webhook some.
+      assert.equal((await cliente(endereco)('/cobranca/webhook', 'POST', {})).status, 404);
+    });
+
     await t.test('colaborador: cadastro, matrícula duplicada e edição', async () => {
       const pessoa = {
         nome: 'Motorista',

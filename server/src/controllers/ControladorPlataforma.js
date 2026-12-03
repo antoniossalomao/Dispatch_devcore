@@ -12,6 +12,7 @@ const auditoria = require('../services/Auditoria');
 const sessionStore = require('../services/SessionStore');
 const validador = require('../regras/validacao');
 const datas = require('../regras/datas');
+const cobranca = require('../services/Cobranca');
 
 class ControladorPlataforma {
   // ---------- e-mails liberados ----------
@@ -78,6 +79,10 @@ class ControladorPlataforma {
       segmento: empresa.segmento,
       email: empresa.email,
       ativa: empresa.ativa === 1,
+      planoId: empresa.plano_id || null,
+      vencimento: empresa.vence_em || null,
+      limites: (() => { try { return JSON.parse(empresa.limites_json || 'null'); } catch (_) { return null; } })(),
+      situacao: cobranca.situacao(empresa),
       criadaEm: empresa.criada_em,
       tamanhoKb: this.tamanhoKb(empresa.caminho_banco),
       contagens: contagens
@@ -138,6 +143,78 @@ class ControladorPlataforma {
     } catch (erro) {
       next(erro);
     }
+  }
+
+  // ---------- planos e cobrança ----------
+  listarPlanos(req, res) {
+    res.json({
+      cobrancaAtiva: cobranca.ativa(),
+      planos: plataformaDb.prepare('SELECT * FROM plano ORDER BY id').all()
+    });
+  }
+
+  lerLimite(valor) {
+    if (valor === null || valor === '' || valor === undefined) return null;
+    const n = Number(valor);
+    return Number.isInteger(n) && n >= 0 && n <= 1000000 ? n : undefined;
+  }
+
+  salvarPlano(req, res) {
+    const d = req.body || {};
+    const nome = validador.lerTexto(d.nome).slice(0, 60);
+    if (nome === '') return res.status(400).json({ erro: 'Informe o nome do plano.' });
+    const campos = ['limite_usuarios', 'limite_colaboradores', 'limite_veiculos', 'limite_alojamentos'];
+    const limites = campos.map((c) => this.lerLimite(d[c]));
+    if (limites.includes(undefined)) return res.status(400).json({ erro: 'Limites devem ser números inteiros ou vazios (sem limite).' });
+    const preco = Number(d.preco_centavos);
+    if (!Number.isInteger(preco) || preco < 0 || preco > 100000000) return res.status(400).json({ erro: 'Preço inválido.' });
+    const id = req.params.id ? validador.lerIdPositivo(req.params.id) : null;
+    const valores = [nome, preco, ...limites, d.ia ? 1 : 0, d.telegram ? 1 : 0];
+    try {
+      if (id) {
+        const r = plataformaDb.prepare('UPDATE plano SET nome = ?, preco_centavos = ?, limite_usuarios = ?, limite_colaboradores = ?, limite_veiculos = ?, limite_alojamentos = ?, ia = ?, telegram = ? WHERE id = ?').run(...valores, id);
+        if (!r.changes) return res.status(404).json({ erro: 'Plano não encontrado.' });
+        return res.json({ mensagem: 'Plano atualizado.' });
+      }
+      plataformaDb.prepare('INSERT INTO plano (nome, preco_centavos, limite_usuarios, limite_colaboradores, limite_veiculos, limite_alojamentos, ia, telegram) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(...valores);
+      res.status(201).json({ mensagem: 'Plano criado.' });
+    } catch (erro) {
+      res.status(400).json({ erro: 'Já existe um plano com esse nome.' });
+    }
+  }
+
+  // Plano, vencimento e limites combinados (Personalizado) de uma empresa.
+  definirPlanoDaEmpresa(req, res) {
+    const empresa = this.empresaDaRota(req, res);
+    if (!empresa) return;
+    const d = req.body || {};
+    let planoId = null;
+    if (d.planoId) {
+      planoId = validador.lerIdPositivo(d.planoId);
+      if (!planoId || !plataformaDb.prepare('SELECT 1 FROM plano WHERE id = ?').get(planoId)) {
+        return res.status(400).json({ erro: 'Plano inválido.' });
+      }
+    }
+    const vencimento = validador.lerTexto(d.vencimento);
+    if (vencimento !== '' && !/^\d{4}-\d{2}-\d{2}$/.test(vencimento)) {
+      return res.status(400).json({ erro: 'Vencimento no formato AAAA-MM-DD.' });
+    }
+    let limitesJson = null;
+    if (d.limites && typeof d.limites === 'object') {
+      const lim = {};
+      for (const chave of ['usuarios', 'colaboradores', 'veiculos', 'alojamentos']) {
+        if (Object.prototype.hasOwnProperty.call(d.limites, chave)) {
+          const v = this.lerLimite(d.limites[chave]);
+          if (v === undefined) return res.status(400).json({ erro: 'Limites devem ser números inteiros ou vazios.' });
+          lim[chave] = v;
+        }
+      }
+      limitesJson = Object.keys(lim).length ? JSON.stringify(lim) : null;
+    }
+    plataformaDb
+      .prepare('UPDATE empresa SET plano_id = ?, vence_em = ?, limites_json = ? WHERE id = ?')
+      .run(planoId, vencimento || null, limitesJson, empresa.id);
+    res.json({ mensagem: 'Plano da empresa atualizado.' });
   }
 
   // ---------- coisas internas de cada empresa ----------

@@ -298,6 +298,7 @@ class Plataforma {
   iniciar() {
     this.registrarBancoLegado();
     this.garantirDevDoAmbiente();
+    require('./Cobranca').semearPlanos();
   }
 }
 

@@ -16,6 +16,8 @@ const rotasAuditoria = require('./routes/auditoria');
 const rotasIa = require('./routes/ia');
 const rotasNotificacoes = require('./routes/notificacoes');
 const rotasPlataforma = require('./routes/plataforma');
+const rotasCobranca = require('./routes/cobranca');
+const cobranca = require('./services/Cobranca');
 const plataforma = require('./services/Plataforma');
 const contexto = require('./db/contexto');
 const configuracao = require('./services/Configuracao');
@@ -291,8 +293,11 @@ class Servidor {
   }
 
   configurarRotas() {
+    // Conta suspensa por falta de pagamento só lê (só com a cobrança ligada).
+    this.app.use('/api', cobranca.somenteLeituraSeSuspensa.bind(cobranca));
     this.app.use('/api/auth', rotasAuth);
     this.app.use('/api/resumo', rotasResumo);
+    this.app.use('/api/cobranca', rotasCobranca);
     this.app.use('/api/configuracoes', rotasConfiguracoes);
     this.app.use('/api/pessoas', rotasPessoas);
     this.app.use('/api/colaboradores', rotasPessoas);

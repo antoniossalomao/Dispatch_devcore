@@ -32,3 +32,10 @@ td.pl-linha-acoes { display: flex; flex-wrap: wrap; gap: 6px; justify-content: f
 .pl-dialogo dt { color: var(--texto-fraco); }
 .pl-dialogo dd { margin: 0; }
 @media (max-width: 640px) { .pl-corpo { padding: 16px; } .pl-topo { padding: 12px 16px; } }
+
+.pl-selo { margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: var(--erro-fundo); color: var(--erro-texto); font-size: var(--fs-12); font-weight: 500; }
+.pl-selo.ligada { background: var(--sucesso-fundo); color: var(--sucesso-texto); }
+.pl-dialogo select { width: 100%; box-sizing: border-box; height: var(--controle); margin-bottom: 8px; padding: 0 10px; border: 1px solid var(--borda); border-radius: var(--raio-p); background: var(--campo); color: var(--texto); font: inherit; }
+.pl-dialogo label { display: block; margin: 6px 0 3px; color: var(--texto-fraco); font-size: var(--fs-12); }
+.pl-dialogo .pl-linha-check { display: flex; align-items: center; gap: 8px; margin: 6px 0; color: var(--texto); font-size: var(--fs-14); }
+.pl-dialogo .pl-linha-check input { width: auto; margin: 0; height: auto; }

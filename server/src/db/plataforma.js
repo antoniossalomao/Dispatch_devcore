@@ -14,5 +14,16 @@ db.exec('PRAGMA busy_timeout = 5000');
 db.exec('PRAGMA synchronous = NORMAL');
 db.exec(fs.readFileSync(path.join(__dirname, 'plataforma.sql'), 'utf-8'));
 
+// Colunas novas da empresa (plano e vencimento) em bancos criados antes da cobrança.
+for (const [coluna, definicao] of [
+  ['plano_id', 'INTEGER REFERENCES plano(id)'],
+  ['vence_em', 'TEXT'], // AAAA-MM-DD; vazio = sem vencimento
+  ['limites_json', 'TEXT'], // limites combinados só com esta empresa (plano Personalizado)
+  ['cobranca_cliente_id', 'TEXT'] // id do cliente no provedor de cobrança
+]) {
+  const existe = db.prepare('PRAGMA table_info(empresa)').all().some((c) => c.name === coluna);
+  if (!existe) db.exec('ALTER TABLE empresa ADD COLUMN ' + coluna + ' ' + definicao);
+}
+
 module.exports = db;
 module.exports.caminho = caminho;

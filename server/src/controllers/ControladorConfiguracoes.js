@@ -6,6 +6,7 @@ const contexto = require('../db/contexto');
 const plataforma = require('../services/Plataforma');
 const auditoria = require('../services/Auditoria');
 const configuracao = require('../services/Configuracao');
+const cobranca = require('../services/Cobranca');
 const sessionStore = require('../services/SessionStore');
 const telegram = require('../services/Telegram');
 const validador = require('../regras/validacao');
@@ -192,6 +193,11 @@ class ControladorConfiguracoes {
       mensagem: 'Configurações salvas.',
       parametros: configuracao.lerConfig()
     });
+  }
+
+  // Plano da empresa, uso atual e vencimento (com a cobrança desligada só informa que o uso é livre).
+  consultarPlano(req, res) {
+    res.json(cobranca.resumo(plataforma.empresaPorId(contexto.atual().id)));
   }
 
   // ---------- segurança da empresa ----------

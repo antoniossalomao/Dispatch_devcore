@@ -125,6 +125,122 @@
     }
   }
 
+  let planos = [];
+
+  const dinheiro = (c) => 'R$ ' + (c / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
+  const limiteTexto = (v) => (v === null || v === undefined ? '∞' : String(v));
+
+  function campo(rotulo, valor, tipo) {
+    const l = document.createElement('label');
+    l.textContent = rotulo;
+    const i = document.createElement('input');
+    i.type = tipo || 'text';
+    i.value = valor === null || valor === undefined ? '' : valor;
+    return { l, i };
+  }
+
+  function caixa(rotulo, marcado) {
+    const l = document.createElement('label');
+    l.className = 'pl-linha-check';
+    const i = document.createElement('input');
+    i.type = 'checkbox';
+    i.checked = Boolean(marcado);
+    l.append(i, document.createTextNode(rotulo));
+    return { l, i };
+  }
+
+  async function carregarPlanos() {
+    const dados = await chamar('/planos');
+    planos = dados.planos;
+    const selo = $('pl-cobranca');
+    selo.textContent = dados.cobrancaAtiva ? 'cobrança ligada' : 'cobrança desligada (uso sem limites)';
+    selo.classList.toggle('ligada', dados.cobrancaAtiva);
+    const alvo = $('pl-planos');
+    alvo.replaceChildren();
+    planos.forEach((p) => {
+      const tr = document.createElement('tr');
+      tr.appendChild(celula(p.nome));
+      tr.appendChild(celula(p.preco_centavos ? dinheiro(p.preco_centavos) : 'sob consulta'));
+      tr.appendChild(celula(limiteTexto(p.limite_usuarios) + ' usuários', limiteTexto(p.limite_colaboradores) + ' colab. · ' + limiteTexto(p.limite_veiculos) + ' veíc. · ' + limiteTexto(p.limite_alojamentos) + ' aloj.'));
+      tr.appendChild(celula((p.ia ? 'IA' : 'sem IA') + ' · ' + (p.telegram ? 'Telegram' : 'sem Telegram')));
+      const acoes = document.createElement('td');
+      acoes.className = 'pl-linha-acoes';
+      acoes.appendChild(botao('Editar', () => editarPlano(p)));
+      tr.appendChild(acoes);
+      alvo.appendChild(tr);
+    });
+  }
+
+  function editarPlano(p) {
+    dialogo(p ? 'Editar plano ' + p.nome : 'Novo plano', (alvo) => {
+      const nome = campo('Nome', p && p.nome);
+      const preco = campo('Preço por mês (R$)', p ? p.preco_centavos / 100 : 0, 'number');
+      const us = campo('Limite de usuários (vazio = sem limite)', p && p.limite_usuarios, 'number');
+      const co = campo('Limite de colaboradores', p && p.limite_colaboradores, 'number');
+      const ve = campo('Limite de veículos', p && p.limite_veiculos, 'number');
+      const al = campo('Limite de alojamentos', p && p.limite_alojamentos, 'number');
+      const ia = caixa('Assistente de IA', p ? p.ia : true);
+      const tg = caixa('Alertas por Telegram', p ? p.telegram : true);
+      [nome, preco, us, co, ve, al].forEach((c) => alvo.append(c.l, c.i));
+      alvo.append(ia.l, tg.l, botao('Salvar plano', async () => {
+        try {
+          const r = await chamar(p ? '/planos/' + p.id : '/planos', {
+            metodo: p ? 'PUT' : 'POST',
+            corpo: {
+              nome: nome.i.value, preco_centavos: Math.round(Number(preco.i.value || 0) * 100),
+              limite_usuarios: us.i.value, limite_colaboradores: co.i.value, limite_veiculos: ve.i.value, limite_alojamentos: al.i.value,
+              ia: ia.i.checked, telegram: tg.i.checked
+            }
+          });
+          $('pl-dialogo').close();
+          avisar(r.mensagem);
+          await carregarPlanos();
+          carregarEmpresas();
+        } catch (erro) {
+          avisar(erro.message, true);
+          $('pl-dialogo').close();
+        }
+      }));
+    });
+  }
+
+  function planoDaEmpresa(e, plano) {
+    dialogo('Plano de ' + e.razaoSocial, (alvo) => {
+      const l = document.createElement('label');
+      l.textContent = 'Plano';
+      const sel = document.createElement('select');
+      const vazio = Object.assign(document.createElement('option'), { value: '', textContent: 'Sem plano (sem limites)' });
+      sel.appendChild(vazio);
+      planos.forEach((p) => sel.appendChild(Object.assign(document.createElement('option'), { value: p.id, textContent: p.nome })));
+      sel.value = e.planoId || '';
+      const venc = campo('Vencimento (AAAA-MM-DD, vazio = sem vencimento)', e.vencimento, 'date');
+      const lim = e.limites || {};
+      const us = campo('Limite de usuários só desta empresa (vazio = usa o do plano)', lim.usuarios, 'number');
+      const co = campo('Limite de colaboradores só desta empresa', lim.colaboradores, 'number');
+      const ve = campo('Limite de veículos só desta empresa', lim.veiculos, 'number');
+      const al = campo('Limite de alojamentos só desta empresa', lim.alojamentos, 'number');
+      alvo.append(l, sel, venc.l, venc.i);
+      [us, co, ve, al].forEach((c) => alvo.append(c.l, c.i));
+      alvo.append(botao('Salvar', async () => {
+        const limites = {};
+        [['usuarios', us], ['colaboradores', co], ['veiculos', ve], ['alojamentos', al]].forEach(([k, c]) => {
+          if (c.i.value !== '') limites[k] = c.i.value;
+        });
+        try {
+          const r = await chamar('/empresas/' + e.id + '/plano', { metodo: 'PUT', corpo: { planoId: sel.value, vencimento: venc.i.value, limites: limites } });
+          $('pl-dialogo').close();
+          avisar(r.mensagem);
+          carregarEmpresas();
+        } catch (erro) {
+          avisar(erro.message, true);
+          $('pl-dialogo').close();
+        }
+      }));
+    });
+  }
+
+  $('pl-novo-plano').addEventListener('click', () => editarPlano(null));
+
   async function carregarEmpresas() {
     const { empresas } = await chamar('/empresas');
     const alvo = $('pl-empresas');
@@ -132,12 +248,15 @@
     empresas.forEach((e) => {
       const tr = document.createElement('tr');
       tr.appendChild(celula(e.razaoSocial, (e.cnpj || '') + (e.segmento ? ' · ' + e.segmento : '')));
+      const plano = planos.find((p) => p.id === e.planoId);
+      tr.appendChild(celula(plano ? plano.nome : 'Sem plano', (e.vencimento ? 'vence ' + e.vencimento : 'sem vencimento') + (e.situacao && e.situacao.estado !== 'em_dia' ? ' · ' + e.situacao.estado : '')));
       tr.appendChild(celula(e.contagens.usuarios + ' usuários', e.contagens.colaboradores + ' colaboradores · ' + e.contagens.alojamentos + ' alojamentos · ' + e.contagens.veiculos + ' veículos'));
       tr.appendChild(celula(e.tamanhoKb + ' KB'));
       tr.appendChild(celula(e.ativa ? 'Ativa' : 'Desativada', e.criadaEm || ''));
       const acoes = document.createElement('td');
       acoes.className = 'pl-linha-acoes';
       acoes.append(
+        botao('Plano', () => planoDaEmpresa(e, plano)),
         botao('Convidar admin', () => convidarAdmin(e)),
         botao('Banco', () => verBanco(e)),
         botao('Backup', () => { window.location.href = '/api/plataforma/empresas/' + e.id + '/backup'; }),
@@ -183,6 +302,7 @@
     $('pl-usuario').textContent = eu.dados.usuario.nome || eu.dados.usuario.login;
     corpo.hidden = false;
     try {
+      await carregarPlanos();
       await Promise.all([carregarEmails(), carregarEmpresas()]);
     } catch (erro) {
       avisar(erro.message, true);
