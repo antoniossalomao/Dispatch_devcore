@@ -85,6 +85,9 @@ export default class TelaConfiguracoes {
     this.formMinhaConta = document.getElementById('form-minha-conta');
     this.contaAvatarPrevia = document.getElementById('conta-avatar-previa');
     this.contaTituloPrevia = document.getElementById('conta-titulo-previa');
+    this.fotoArquivo = document.getElementById('conta-foto-arquivo');
+    this.fotoTrocar = document.getElementById('conta-foto-trocar');
+    this.fotoRemover = document.getElementById('conta-foto-remover');
     this.contaLoginPrevia = document.getElementById('conta-login-previa');
     this.contaNome = document.getElementById('conta-nome');
     this.contaTelefone = document.getElementById('conta-telefone');
@@ -314,6 +317,16 @@ export default class TelaConfiguracoes {
     this.redefinirSalvar.addEventListener('click', this.salvarSenhaUsuario.bind(this));
     this.formNovoUsuario.addEventListener('submit', this.cadastrarUsuario.bind(this));
 
+    this.fotoTrocar.addEventListener('click', () => this.fotoArquivo.click());
+    this.fotoArquivo.addEventListener('change', () => this.enviarFoto());
+    this.fotoRemover.addEventListener('click', async () => {
+      const r = await chamarApi('/api/configuracoes/minha-foto', { metodo: 'DELETE' });
+      if (!r.ok) return this.mostrarToast(r.dados.erro || 'Não foi possível remover.', 'erro');
+      document.dispatchEvent(new CustomEvent('dispatch:foto', { detail: null }));
+      this.fotoRemover.hidden = true;
+      this.mostrarToast(r.dados.mensagem, 'ok');
+    });
+
     this.contaNome.addEventListener('input', () => {
       const nome = this.contaNome.value.trim() || 'Administrador';
       this.contaTituloPrevia.textContent = nome;
@@ -392,45 +405,93 @@ export default class TelaConfiguracoes {
     this.carregarDados();
   }
 
+  // Lê a imagem, corta em quadrado de 256 px e manda como JPEG (fica com poucos KB).
+  async enviarFoto() {
+    const arquivo = this.fotoArquivo.files[0];
+    this.fotoArquivo.value = '';
+    if (!arquivo) return;
+    try {
+      const url = URL.createObjectURL(arquivo);
+      const img = await new Promise((ok, falha) => {
+        const i = new Image();
+        i.onload = () => ok(i);
+        i.onerror = () => falha(new Error('Não foi possível ler essa imagem.'));
+        i.src = url;
+      });
+      URL.revokeObjectURL(url);
+      const lado = Math.min(img.width, img.height);
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 256;
+      canvas.getContext('2d').drawImage(img, (img.width - lado) / 2, (img.height - lado) / 2, lado, lado, 0, 0, 256, 256);
+      const foto = canvas.toDataURL('image/jpeg', 0.85);
+      const r = await chamarApi('/api/configuracoes/minha-foto', { metodo: 'PUT', corpo: { foto: foto } });
+      if (!r.ok) return this.mostrarToast(r.dados.erro || 'Não foi possível salvar a foto.', 'erro');
+      document.dispatchEvent(new CustomEvent('dispatch:foto', { detail: foto }));
+      this.fotoRemover.hidden = false;
+      this.mostrarToast(r.dados.mensagem, 'ok');
+    } catch (erro) {
+      this.mostrarToast(erro.message, 'erro');
+    }
+  }
+
   async carregarPlano() {
     const resposta = await chamarApi('/api/configuracoes/plano');
     if (!resposta.ok) return;
     const r = resposta.dados;
-    const titulo = document.getElementById('plano-titulo');
-    const aviso = document.getElementById('plano-aviso');
-    const alvo = document.getElementById('plano-uso');
-    titulo.textContent = r.plano ? 'Plano ' + r.plano.nome : 'Sem plano definido';
+    const el = (tag, classe, texto) => {
+      const e = document.createElement(tag);
+      if (classe) e.className = classe;
+      if (texto !== undefined) e.textContent = texto;
+      return e;
+    };
+    const tag = (texto, bom) => {
+      const t = el('span', 'status-tag ' + (bom ? 'status-ativo' : 'status-atencao'));
+      t.append(el('span', 'status-ponto'), document.createTextNode(texto));
+      return t;
+    };
+    document.getElementById('plano-titulo').textContent = r.plano ? 'Plano ' + r.plano.nome : 'Sem plano definido';
     const partes = [];
-    if (!r.ativa) partes.push('Cobrança desativada: uso sem limites.');
-    else if (r.situacao.estado === 'suspensa') partes.push('Plano vencido: o sistema está só para consulta até a regularização.');
-    else if (r.situacao.estado === 'tolerancia') partes.push('Pagamento em atraso há ' + r.situacao.diasAtraso + ' dia(s). Regularize para não suspender.');
-    if (r.vencimento) partes.push('Vencimento: ' + r.vencimento.split('-').reverse().join('/') + '.');
-    if (r.plano && r.plano.precoCentavos) partes.push('Valor: R$ ' + (r.plano.precoCentavos / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) + '/mês.');
-    aviso.textContent = partes.join(' ');
-    alvo.replaceChildren();
-    const itens = [['usuarios', 'Usuários'], ['colaboradores', 'Colaboradores'], ['veiculos', 'Veículos'], ['alojamentos', 'Alojamentos']];
-    itens.forEach(([chave, rotulo]) => {
+    if (r.plano && r.plano.precoCentavos) partes.push('R$ ' + (r.plano.precoCentavos / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) + ' por mês');
+    partes.push(r.vencimento ? 'vence em ' + r.vencimento.split('-').reverse().join('/') : 'sem vencimento');
+    document.getElementById('plano-aviso').textContent = partes.join(' · ');
+    const situacao = document.getElementById('plano-situacao');
+    situacao.replaceChildren(
+      !r.ativa ? tag('Cobrança desativada', true)
+        : r.situacao.estado === 'suspensa' ? tag('Suspenso: só consulta', false)
+        : r.situacao.estado === 'tolerancia' ? tag('Atrasado há ' + r.situacao.diasAtraso + ' dia(s)', false)
+        : tag('Em dia', true)
+    );
+
+    const grade = document.getElementById('plano-uso');
+    grade.replaceChildren();
+    [['usuarios', 'Usuários'], ['colaboradores', 'Colaboradores'], ['veiculos', 'Veículos'], ['alojamentos', 'Alojamentos']].forEach(([chave, rotulo]) => {
       const limite = r.plano ? r.plano.limites[chave] : null;
       const usado = r.uso[chave] || 0;
-      const linha = document.createElement('div');
-      linha.className = 'plano-linha';
-      const texto = document.createElement('span');
-      texto.textContent = rotulo + ': ' + usado + ' de ' + (limite === null || limite === undefined ? 'ilimitado' : limite);
-      linha.appendChild(texto);
+      const card = el('div', 'bloco plano-card');
+      card.append(el('span', 'mini-rotulo', rotulo));
+      const valor = el('strong', 'mini-valor', String(usado));
+      valor.appendChild(el('span', 'plano-de', limite === null || limite === undefined ? ' · sem limite' : ' de ' + limite));
+      card.appendChild(valor);
       if (limite) {
-        const barra = document.createElement('progress');
-        barra.max = limite;
-        barra.value = Math.min(usado, limite);
-        linha.appendChild(barra);
+        const pct = Math.min(100, Math.round((usado / limite) * 100));
+        const trilho = el('div', 'plano-trilho');
+        const barra = el('div', 'plano-barra' + (pct >= 100 ? ' cheio' : pct >= 80 ? ' alerta' : ''));
+        barra.style.width = pct + '%';
+        trilho.appendChild(barra);
+        card.append(trilho, el('span', 'campo-dica', pct + '% do limite'));
       }
-      alvo.appendChild(linha);
+      grade.appendChild(card);
     });
-    if (r.plano) {
-      const rec = document.createElement('p');
-      rec.className = 'bloco-descricao';
-      rec.textContent = 'Assistente de IA: ' + (r.plano.ia ? 'incluído' : 'não incluído') + ' · Alertas por Telegram: ' + (r.plano.telegram ? 'incluído' : 'não incluído');
-      alvo.appendChild(rec);
-    }
+
+    const recursos = document.getElementById('plano-recursos');
+    recursos.replaceChildren();
+    [['Assistente de IA', !r.plano || r.plano.ia], ['Alertas por Telegram', !r.plano || r.plano.telegram]].forEach(([nome, incluso]) => {
+      const tr = el('tr');
+      const td = el('td');
+      td.appendChild(tag(incluso ? 'Incluído' : 'Não incluído', incluso));
+      tr.append(el('td', '', nome), td);
+      recursos.appendChild(tr);
+    });
   }
 
   async carregarSeguranca() {
@@ -1009,6 +1070,7 @@ export default class TelaConfiguracoes {
       this.contaLoginPrevia.textContent =
         '@' + eu.login + ' · Perfil ' + (eu.perfil === 'admin' ? 'administrador' : 'operador');
       this.contaAvatarPrevia.textContent = this.pegarIniciais(eu.nome);
+      this.ctx.sessao().then((s) => { this.fotoRemover.hidden = !(s && s.ok && s.dados.foto); }).catch(() => {});
 
       this.abrirAbaConfig(window.location.hash.slice(1));
     } catch (erro) {

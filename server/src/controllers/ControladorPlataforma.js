@@ -259,7 +259,58 @@ class ControladorPlataforma {
       .filter((e) => e.ativa)
       .reduce((t, e) => t + ((planos.find((p) => p.id === e.planoId) || {}).preco_centavos || 0), 0);
     const emails = plataformaDb.prepare('SELECT COUNT(*) AS t, SUM(usado_em IS NULL) AS livres FROM email_liberado').get();
+    // Séries dos gráficos: atividade (alterações registradas) dos últimos 14 dias em todas as empresas e cadastros por mês.
+    const dia = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const dias = [];
+    for (let i = 13; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      dias.push(dia(d));
+    }
+    const porDia = Object.fromEntries(dias.map((d) => [d, 0]));
+    plataformaDb.prepare('SELECT * FROM empresa').all().forEach((e) => {
+      try {
+        plataforma.naEmpresa(e, () => {
+          db.prepare('SELECT substr(quando, 1, 10) AS d, COUNT(*) AS t FROM log_auditoria WHERE quando >= ? GROUP BY d').all(dias[0]).forEach((l) => {
+            if (l.d in porDia) porDia[l.d] += l.t;
+          });
+        });
+      } catch (_) {}
+    });
+    const meses = [];
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(1);
+      d.setMonth(d.getMonth() - i);
+      meses.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'));
+    }
+    const cadastrosPorMes = meses.map((m) => ({ mes: m, total: empresas.filter((e) => String(e.criadaEm || '').startsWith(m)).length }));
+    const porPlano = planos
+      .map((p) => ({ nome: p.nome, total: empresas.filter((e) => e.planoId === p.id).length }))
+      .concat([{ nome: 'Sem plano', total: empresas.filter((e) => !e.planoId).length }])
+      .filter((x) => x.total > 0);
+    const hoje = dia(new Date());
+    const em7 = new Date();
+    em7.setDate(em7.getDate() + 7);
+    const alertas = [];
+    empresas.forEach((e) => {
+      if (!e.ativa) return;
+      if (e.situacao && e.situacao.estado === 'suspensa') alertas.push({ nivel: 'erro', texto: e.razaoSocial + ': plano suspenso por atraso.' });
+      else if (e.situacao && e.situacao.estado === 'tolerancia') alertas.push({ nivel: 'atencao', texto: e.razaoSocial + ': pagamento atrasado há ' + e.situacao.diasAtraso + ' dia(s).' });
+      else if (e.vencimento && e.vencimento >= hoje && e.vencimento <= dia(em7)) alertas.push({ nivel: 'atencao', texto: e.razaoSocial + ': vence em ' + e.vencimento.split('-').reverse().join('/') + '.' });
+      if (e.contagens.admins === 0) alertas.push({ nivel: 'erro', texto: e.razaoSocial + ': sem administrador ativo.' });
+    });
+    if (Number(emails.livres || 0) > 0) alertas.push({ nivel: 'info', texto: Number(emails.livres) + ' e-mail(s) liberado(s) aguardando cadastro.' });
+    const topEmpresas = empresas
+      .map((e) => ({ razaoSocial: e.razaoSocial, colaboradores: e.contagens.colaboradores, veiculos: e.contagens.veiculos, alojamentos: e.contagens.alojamentos, usuarios: e.contagens.usuarios, tamanhoKb: e.tamanhoKb }))
+      .sort((a, b) => b.colaboradores + b.veiculos + b.alojamentos - (a.colaboradores + a.veiculos + a.alojamentos))
+      .slice(0, 6);
     res.json({
+      atividade: dias.map((d) => ({ dia: d, total: porDia[d] })),
+      cadastrosPorMes: cadastrosPorMes,
+      porPlano: porPlano,
+      alertas: alertas,
+      topEmpresas: topEmpresas,
       empresas: empresas.length,
       ativas: empresas.filter((e) => e.ativa).length,
       usuarios: soma('usuarios'),

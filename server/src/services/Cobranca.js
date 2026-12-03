@@ -95,6 +95,15 @@ class Cobranca {
     inserir.run('Ilimitado', 79900, null, null, null, null, 1, 1);
     // Personalizado: sem limite no plano; os limites e o preço são combinados empresa a empresa (limites_json).
     inserir.run('Personalizado', 0, null, null, null, null, 1, 1);
+    // Primeira vez que os planos existem: quem já era cliente fica no Ilimitado (nada muda para ele).
+    const ilimitado = plataformaDb.prepare("SELECT id FROM plano WHERE nome = 'Ilimitado'").get();
+    plataformaDb.prepare('UPDATE empresa SET plano_id = ? WHERE plano_id IS NULL').run(ilimitado.id);
+  }
+
+  // Empresa nova começa no plano Básico.
+  planoInicialId() {
+    const basico = plataformaDb.prepare("SELECT id FROM plano WHERE nome = 'Básico'").get();
+    return basico ? basico.id : null;
   }
 
   // Middleware das rotas que criam itens contáveis: responde 402 quando o plano não comporta mais um.

@@ -430,6 +430,21 @@ class ControladorConfiguracoes {
     });
   }
 
+  // Foto do perfil: o navegador reduz para um quadrado pequeno e manda como data URL; aqui só conferimos o formato e o tamanho.
+  salvarFoto(req, res) {
+    const foto = typeof (req.body && req.body.foto) === 'string' ? req.body.foto : '';
+    if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(foto) || foto.length > 90000) {
+      return res.status(400).json({ erro: 'Envie uma imagem JPG, PNG ou WebP pequena.' });
+    }
+    db.prepare('UPDATE usuario SET foto = ? WHERE id = ?').run(foto, req.session.usuario.id);
+    res.json({ mensagem: 'Foto atualizada.', foto: foto });
+  }
+
+  removerFoto(req, res) {
+    db.prepare('UPDATE usuario SET foto = NULL WHERE id = ?').run(req.session.usuario.id);
+    res.json({ mensagem: 'Foto removida.' });
+  }
+
   async atualizarSenha(req, res, next) {
     try {
       const senhaAtual =
