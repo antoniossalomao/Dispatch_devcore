@@ -256,6 +256,14 @@
       const acoes = document.createElement('td');
       acoes.className = 'pl-linha-acoes';
       acoes.append(
+        botao('Abrir sistema', async () => {
+          try {
+            const r = await chamar('/empresas/' + e.id + '/entrar', { metodo: 'POST' });
+            window.location.href = r.destino;
+          } catch (erro) {
+            avisar(erro.message, true);
+          }
+        }),
         botao('Plano', () => planoDaEmpresa(e, plano)),
         botao('Convidar admin', () => convidarAdmin(e)),
         botao('Banco', () => verBanco(e)),

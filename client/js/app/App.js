@@ -284,6 +284,12 @@ class App {
             const usuario = resposta && resposta.ok && resposta.dados ? resposta.dados.usuario : null;
             if (usuario) this.usuario = usuario;
             else pedido = null;
+            const sair = document.getElementById('botao-sair');
+            if (sair && resposta && resposta.dados && resposta.dados.suporteDev) {
+              this.suporteDev = true;
+              const rotulo = sair.querySelector('span');
+              if (rotulo) rotulo.textContent = 'Voltar ao painel DevCore';
+            }
             // O que é só de administrador (ex.: Auditoria no menu) fica escondido para os outros perfis.
             this.ehAdmin = Boolean(usuario && usuario.perfil === 'admin');
             document.querySelectorAll('[data-somente-admin]').forEach((elemento) => {
@@ -304,6 +310,11 @@ class App {
     const botao = document.getElementById('botao-sair');
     if (!botao) return;
     botao.addEventListener('click', async () => {
+      if (this.suporteDev) {
+        await chamarApi('/api/auth/voltar-painel', { metodo: 'POST' });
+        window.location.href = 'plataforma';
+        return;
+      }
       await chamarApi('/api/auth/sair', { metodo: 'POST' });
       window.location.href = 'login';
     });

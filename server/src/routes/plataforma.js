@@ -13,6 +13,7 @@ router.delete('/emails-liberados/:id', controlador.removerEmail.bind(controlador
 router.get('/planos', controlador.listarPlanos.bind(controlador));
 router.post('/planos', controlador.salvarPlano.bind(controlador));
 router.put('/planos/:id', controlador.salvarPlano.bind(controlador));
+router.post('/empresas/:id/entrar', controlador.entrarNaEmpresa.bind(controlador));
 router.put('/empresas/:id/plano', controlador.definirPlanoDaEmpresa.bind(controlador));
 router.get('/empresas', controlador.listarEmpresas.bind(controlador));
 router.put('/empresas/:id/ativa', controlador.alterarAtiva.bind(controlador));

@@ -104,6 +104,29 @@ class ControladorPlataforma {
     return empresa;
   }
 
+  // Suporte: abre o sistema da empresa como o primeiro admin ativo, guardando quem é o dev para poder voltar.
+  entrarNaEmpresa(req, res, next) {
+    const empresa = this.empresaDaRota(req, res);
+    if (!empresa) return;
+    const dev = req.session.usuario;
+    let admin = null;
+    const banco = new DatabaseSync(empresa.caminho_banco);
+    try {
+      admin = banco.prepare("SELECT id, nome, login, perfil FROM usuario WHERE perfil = 'admin' AND ativo = 1 ORDER BY id LIMIT 1").get();
+    } finally {
+      banco.close();
+    }
+    if (!admin) return res.status(409).json({ erro: 'Essa empresa não tem admin ativo.' });
+    req.session.regenerate((erro) => {
+      if (erro) return next(erro);
+      req.session.entrouEm = Date.now();
+      req.session.ultimaAtividade = Date.now();
+      req.session.suporteDev = { id: dev.id, nome: dev.nome };
+      req.session.usuario = { id: admin.id, nome: admin.nome, login: admin.login, perfil: admin.perfil, empresaId: empresa.id };
+      req.session.save((e) => (e ? next(e) : res.json({ destino: '/resumo' })));
+    });
+  }
+
   alterarAtiva(req, res) {
     const empresa = this.empresaDaRota(req, res);
     if (!empresa) return;

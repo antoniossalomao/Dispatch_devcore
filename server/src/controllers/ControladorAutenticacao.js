@@ -272,7 +272,18 @@ class ControladorAutenticacao {
     }
     res.json({
       usuario: usuario,
+      suporteDev: req.session.suporteDev ? req.session.suporteDev.nome : null,
       nomeEmpresa: configuracao.lerConfig().nomeEmpresa
+    });
+  }
+
+  // Dev que entrou numa empresa pelo suporte volta ao painel da plataforma.
+  voltarAoPainel(req, res, next) {
+    const dev = req.session && req.session.suporteDev;
+    if (!dev) return res.status(400).json({ erro: 'Não há acesso de suporte aberto.' });
+    this.abrirSessao(req, { id: dev.id, nome: dev.nome, login: '', perfil: 'dev' }, null, (erro) => {
+      if (erro) return next(erro);
+      res.json({ destino: '/plataforma' });
     });
   }
 
