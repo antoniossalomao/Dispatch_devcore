@@ -50,6 +50,36 @@
           </section>
         </div>
 
+        <div id="pl-conta" class="config-secao" data-painel="conta" hidden>
+          <div class="bloco">
+            <div class="bloco-cabecalho">
+              <div class="conta-topo-perfil">
+                <button type="button" id="pl-foto-botao" class="conta-avatar-botao" title="Trocar foto" aria-label="Trocar foto de perfil">
+                  <span id="pl-avatar" class="conta-avatar-grande conta-avatar-xl">DC</span>
+                  <span class="conta-avatar-camera" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
+                </button>
+                <div>
+                  <h2 id="pl-conta-nome" class="bloco-titulo">Conta</h2>
+                  <p id="pl-conta-login" class="bloco-subtitulo">Equipe DevCore</p>
+                  <div class="conta-foto-acoes">
+                    <input type="file" id="pl-foto-arquivo" accept="image/jpeg,image/png,image/webp" hidden>
+                    <button type="button" id="pl-foto-trocar" class="conta-link-acao">Trocar foto</button>
+                    <button type="button" id="pl-foto-remover" class="conta-link-acao conta-link-perigo" hidden>Remover</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <form id="pl-form-senha" class="bloco">
+            <div class="bloco-cabecalho bloco-cabecalho-simples"><div><h2 class="bloco-titulo">Segurança e senha</h2><p class="bloco-subtitulo">Ao trocar a senha, os outros aparelhos são desconectados.</p></div></div>
+            <div class="grade-campos" style="padding:16px 20px">
+              <div class="campo-grupo"><label for="pl-senha-atual" class="campo-label">Senha atual</label><input type="password" id="pl-senha-atual" class="config-input" autocomplete="current-password" name="pl-senha-atual"></div>
+              <div class="campo-grupo"><label for="pl-senha-nova" class="campo-label">Nova senha</label><input type="password" id="pl-senha-nova" class="config-input" autocomplete="new-password" placeholder="Mínimo 8 caracteres" name="pl-senha-nova"></div>
+            </div>
+            <div class="modal-rodape"><button type="submit" class="btn-primario">Alterar senha</button></div>
+          </form>
+        </div>
+
         <div id="pl-empresas" class="config-secao" data-painel="empresas" hidden>
           <div class="bloco">
             <div class="bloco-cabecalho bloco-cabecalho-simples"><h2 class="bloco-titulo">Empresas clientes</h2></div>

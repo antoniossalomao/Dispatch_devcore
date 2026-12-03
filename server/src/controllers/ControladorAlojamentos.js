@@ -327,10 +327,20 @@ class ControladorAlojamentos {
       )
       .all(id);
 
+    // Histórico de ocupação: todas as estadias já registradas neste alojamento (as 200 mais recentes).
+    const estadias = db
+      .prepare(
+        'SELECT e.id, p.nome AS pessoa_nome, p.matricula, q.nome AS quarto, l.codigo AS leito, e.inicio, e.fim ' +
+          'FROM estadia e JOIN pessoa p ON p.id = e.pessoa_id JOIN leito l ON l.id = e.leito_id ' +
+          'JOIN quarto q ON q.id = l.quarto_id WHERE q.alojamento_id = ? ORDER BY e.inicio DESC LIMIT 200'
+      )
+      .all(id);
+
     res.json({
       alojamento: alojamento,
       quartos: quartos,
-      ocorrencias: ocorrencias
+      ocorrencias: ocorrencias,
+      estadias: estadias
     });
   }
 

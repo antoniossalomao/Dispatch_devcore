@@ -195,3 +195,20 @@
 .bloco-acoes { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 12px; margin-left: auto; }
 .bloco-acoes > :is(.btn-primario, .btn-secundario, .btn-fantasma) { height: 34px; padding: 0 14px; font-size: 13px; }
 .bloco-acoes > .seletor-status { margin: 0; }
+
+/* abas Pessoas e Movimentações */
+.rel-filtros { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 20px; border-bottom: 1px solid var(--claro-borda); }
+.rel-filtros .config-input { flex: 1 1 260px; min-width: 0; }
+.rel-filtros .config-select { flex: 0 1 200px; }
+.rel-mov-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; padding: 16px 20px 0; }
+.rel-mov-layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(220px, 2fr); gap: 20px; padding: 16px 20px 20px; align-items: start; }
+.rel-mov-layout .rel-filtros { padding: 0 0 12px; }
+.rel-mov-tabela { max-height: 340px; overflow: auto; }
+.rel-mov-grafico { border: 1px solid var(--claro-borda); border-radius: 12px; padding: 16px; background: var(--claro-cartao); }
+.rel-hbarras { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.rel-hbarra { display: grid; grid-template-columns: 34px minmax(0, 1fr) 36px; align-items: center; gap: 10px; font-size: 12px; color: var(--claro-texto-fraco); }
+.rel-htrilho { height: 10px; border-radius: 999px; background: var(--claro-suave); overflow: hidden; }
+.rel-hcol { display: block; height: 100%; border-radius: 999px; background: color-mix(in srgb, var(--destaque, #2f6fde) 55%, transparent); }
+.rel-hbarra.pico .rel-hcol { background: var(--destaque, #2f6fde); }
+.rel-hbarra b { text-align: right; font-weight: 500; color: var(--claro-texto); font-variant-numeric: tabular-nums; }
+@media (max-width: 900px) { .rel-mov-layout { grid-template-columns: 1fr; } }

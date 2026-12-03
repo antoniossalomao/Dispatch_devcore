@@ -1,8 +1,9 @@
+import { recortarFoto } from './recorte-foto.js';
 // Tela "Plataforma" (só perfil dev): visão geral, empresas, contas, bancos, planos e e-mails liberados.
 const num = (n) => Number(n || 0).toLocaleString('pt-BR');
 const dinheiro = (c) => 'R$ ' + (c / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
 const kbTexto = (kb) => (kb >= 1024 ? (kb / 1024).toFixed(1).replace('.', ',') + ' MB' : kb + ' KB');
-const ABAS = { geral: 'Visão geral', empresas: 'Empresas', contas: 'Contas', banco: 'Banco de dados', planos: 'Planos', cadastros: 'Cadastros liberados' };
+const ABAS = { geral: 'Visão geral', empresas: 'Empresas', contas: 'Contas', banco: 'Banco de dados', planos: 'Planos', cadastros: 'Cadastros liberados', conta: 'Minha conta' };
 const CORES = ['#3b82f6', '#14b8a6', '#f59e0b', '#a78bfa', '#94a3b8'];
 const NS = 'http://www.w3.org/2000/svg';
 const limiteTexto = (v) => (v === null || v === undefined ? '∞' : String(v));
@@ -24,13 +25,25 @@ export default class TelaPlataforma {
     this.carregadas = new Set();
     // O menu lateral (app.html) tem um link por seção; o roteador só troca o endereço, quem troca o painel é esta tela.
     document.addEventListener('click', (ev) => {
-      const link = ev.target.closest && ev.target.closest('a[data-pl-aba]');
-      if (link) this.abrirAba(link.dataset.plAba);
+      const link = ev.target.closest && ev.target.closest('a[data-pl-aba], a[href^="plataforma#"]');
+      if (!link) return;
+      const aba = link.dataset.plAba || link.getAttribute('href').split('#')[1];
+      if (ABAS[aba]) this.abrirAba(aba);
     }, { signal: ctx.sinal });
     document.getElementById('pl-busca-conta').addEventListener('input', () => this.desenharContas());
     document.getElementById('pl-filtro-perfil').addEventListener('change', () => this.desenharContas());
     document.getElementById('pl-novo-plano').addEventListener('click', () => this.editarPlano(null));
     document.getElementById('pl-form-email').addEventListener('submit', (ev) => this.liberarEmail(ev));
+    document.getElementById('pl-foto-trocar').addEventListener('click', () => document.getElementById('pl-foto-arquivo').click());
+    document.getElementById('pl-foto-botao').addEventListener('click', () => document.getElementById('pl-foto-arquivo').click());
+    document.getElementById('pl-foto-arquivo').addEventListener('change', () => this.tentar(() => this.enviarFotoConta()));
+    document.getElementById('pl-foto-remover').addEventListener('click', () => this.tentar(async () => {
+      const r = await this.chamar('/minha-foto', { metodo: 'DELETE' });
+      document.dispatchEvent(new CustomEvent('dispatch:foto', { detail: null }));
+      this.mostrarFotoConta(null);
+      return r.mensagem;
+    }));
+    document.getElementById('pl-form-senha').addEventListener('submit', (ev) => this.alterarSenha(ev));
     window.addEventListener('hashchange', () => this.abrirAba(this.abaDoEndereco()), { signal: ctx.sinal });
     this.pronto = this.iniciar();
   }
@@ -97,7 +110,7 @@ export default class TelaPlataforma {
     if (titulo) titulo.textContent = 'Plataforma · ' + ABAS[nome];
     document.querySelectorAll('[data-painel]').forEach((p) => { p.hidden = p.dataset.painel !== nome; });
     if (window.location.hash.slice(1) !== nome) history.replaceState(null, '', '#' + nome);
-    const carregar = { geral: 'carregarResumo', empresas: 'carregarEmpresas', contas: 'carregarContas', banco: 'carregarBanco', planos: 'carregarPlanos', cadastros: 'carregarEmails' }[nome];
+    const carregar = { geral: 'carregarResumo', empresas: 'carregarEmpresas', contas: 'carregarContas', banco: 'carregarBanco', planos: 'carregarPlanos', cadastros: 'carregarEmails', conta: 'carregarConta' }[nome];
     if (carregar) this.tentar(async () => { await this[carregar](); });
   }
 
@@ -164,6 +177,47 @@ export default class TelaPlataforma {
 
   janela(titulo, rotulo, montar) {
     return window.janelas.criarDialogo(titulo, montar, rotulo, 'Cancelar');
+  }
+
+  // ----- minha conta (equipe DevCore) -----
+  mostrarFotoConta(foto) {
+    const av = document.getElementById('pl-avatar');
+    av.classList.toggle('com-foto', Boolean(foto));
+    av.style.backgroundImage = foto ? 'url("' + foto + '")' : '';
+    document.getElementById('pl-foto-remover').hidden = !foto;
+  }
+
+  async carregarConta() {
+    const c = await this.chamar('/minha-conta');
+    document.getElementById('pl-conta-nome').textContent = c.nome;
+    document.getElementById('pl-conta-login').textContent = '@' + c.login + ' · Equipe DevCore';
+    document.getElementById('pl-avatar').textContent = (c.nome || 'DC').split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase();
+    this.mostrarFotoConta(c.foto);
+  }
+
+  async enviarFotoConta() {
+    const entrada = document.getElementById('pl-foto-arquivo');
+    const arquivo = entrada.files[0];
+    entrada.value = '';
+    if (!arquivo) return;
+    const foto = await recortarFoto(arquivo);
+    if (!foto) return;
+    const r = await this.chamar('/minha-foto', { metodo: 'PUT', corpo: { foto: foto } });
+    document.dispatchEvent(new CustomEvent('dispatch:foto', { detail: foto }));
+    this.mostrarFotoConta(foto);
+    return r.mensagem;
+  }
+
+  alterarSenha(ev) {
+    ev.preventDefault();
+    const atual = document.getElementById('pl-senha-atual');
+    const nova = document.getElementById('pl-senha-nova');
+    this.tentar(async () => {
+      const r = await this.chamar('/minha-senha', { metodo: 'PUT', corpo: { senhaAtual: atual.value, novaSenha: nova.value } });
+      atual.value = '';
+      nova.value = '';
+      return r.mensagem;
+    });
   }
 
   // ----- visão geral -----

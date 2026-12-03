@@ -268,7 +268,8 @@ class ControladorAutenticacao {
       return res.status(401).json({ erro: 'Não autenticado.' });
     }
     if (usuario.perfil === 'dev') {
-      return res.json({ usuario: usuario, nomeEmpresa: 'DevCore' });
+      const dev = plataformaDb.prepare('SELECT foto FROM usuario_dev WHERE id = ?').get(Number(usuario.id));
+      return res.json({ usuario: usuario, foto: (dev && dev.foto) || null, nomeEmpresa: 'DevCore' });
     }
     const linha = db.prepare('SELECT foto FROM usuario WHERE id = ?').get(Number(usuario.id));
     res.json({

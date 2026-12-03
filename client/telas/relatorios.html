@@ -1,7 +1,7 @@
 <!-- Fragmento da tela "Relatórios": a casca (app.html) encaixa cada parte no lugar certo. -->
 <template data-parte="cabecalho" data-titulo="Relatórios">
         <h1 class="topo-titulo">Relatórios</h1>
-        <span class="topo-data">Ocupação, uso da frota, gargalos e quem estava dirigindo</span>
+        <span class="topo-data">Ocupação, frota, pessoas, movimentações e gargalos</span>
 </template>
 <template data-parte="acoes" data-classe=""></template>
 <template data-parte="conteudo" data-classe="conteudo">
@@ -12,6 +12,8 @@
       <div class="filtro-abas rel-abas">
         <button type="button" class="aba-item rel-aba ativa" data-aba="ocupacao">Ocupação</button>
         <button type="button" class="aba-item rel-aba" data-aba="frota">Uso da frota</button>
+        <button type="button" class="aba-item rel-aba" data-aba="pessoas">Pessoas</button>
+        <button type="button" class="aba-item rel-aba" data-aba="movimentacoes">Movimentações</button>
         <button type="button" class="aba-item rel-aba" data-aba="gargalos">Gargalos</button>
         <button type="button" class="aba-item rel-aba" data-aba="dirigindo">Quem estava dirigindo</button>
       </div>
@@ -39,6 +41,55 @@
             <thead><tr><th>Veículo</th><th class="num">Viagens</th><th class="num">Km rodados</th><th class="num">Horas em uso</th><th>Utilização</th><th class="num">Dias sem uso</th></tr></thead>
             <tbody id="rel-frota"><tr class="linha-esqueleto" aria-hidden="true"><td colspan="7"><span class="esqueleto"></span></td></tr><tr class="linha-esqueleto" aria-hidden="true"><td colspan="7"><span class="esqueleto"></span></td></tr><tr class="linha-esqueleto" aria-hidden="true"><td colspan="7"><span class="esqueleto"></span></td></tr><tr class="linha-esqueleto" aria-hidden="true"><td colspan="7"><span class="esqueleto"></span></td></tr><tr class="linha-esqueleto" aria-hidden="true"><td colspan="7"><span class="esqueleto"></span></td></tr></tbody>
           </table>
+        </div>
+      </section>
+
+      <section id="aba-pessoas" class="bloco rel-secao" hidden>
+        <div class="bloco-cabecalho">
+          <div><h2 class="bloco-titulo">Quem está onde e quem usa o quê</h2><p id="rel-pessoas-resumo" class="bloco-subtitulo">Situação atual de cada colaborador ativo</p></div>
+        </div>
+        <div class="rel-filtros">
+          <input type="search" id="rel-pessoas-busca" class="config-input" placeholder="Buscar por nome, matrícula, alojamento ou veículo" name="rel-pessoas-busca" autocomplete="off">
+          <select id="rel-pessoas-situacao" class="config-select" name="rel-pessoas-situacao">
+            <option value="">Todos</option>
+            <option value="alojados">Alojados</option>
+            <option value="sem_alojamento">Sem alojamento</option>
+            <option value="em_viagem">Em viagem agora</option>
+          </select>
+          <select id="rel-pessoas-obra" class="config-select" name="rel-pessoas-obra"><option value="">Todas as obras</option></select>
+        </div>
+        <div class="tabela-area">
+          <table class="tabela">
+            <thead><tr><th>Colaborador</th><th>Obra</th><th>Alojamento</th><th>Veículo agora</th><th>Último deslocamento</th></tr></thead>
+            <tbody id="rel-pessoas"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="aba-movimentacoes" class="bloco rel-secao" hidden>
+        <div class="bloco-cabecalho">
+          <div><h2 class="bloco-titulo">Movimentações no período</h2><p id="rel-mov-resumo" class="bloco-subtitulo">Entradas, saídas, retiradas e devoluções</p></div>
+        </div>
+        <div id="rel-mov-kpis" class="rel-mov-kpis"></div>
+        <div class="rel-mov-layout">
+          <div class="rel-mov-lista">
+            <div class="rel-filtros">
+              <input type="search" id="rel-mov-busca" class="config-input" placeholder="Buscar colaborador ou recurso" name="rel-mov-busca" autocomplete="off">
+              <select id="rel-mov-tipo" class="config-select" name="rel-mov-tipo">
+                <option value="">Todos os tipos</option><option value="Entrada">Entrada</option><option value="Saída">Saída</option><option value="Retirada">Retirada</option><option value="Devolução">Devolução</option>
+              </select>
+            </div>
+            <div class="tabela-area rel-mov-tabela">
+              <table class="tabela">
+                <thead><tr><th>Quando</th><th>Tipo</th><th>Colaborador</th><th>Recurso</th></tr></thead>
+                <tbody id="rel-mov"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="rel-mov-grafico">
+            <h3 class="rel-gerado-subtitulo">Por dia da semana</h3>
+            <div id="rel-mov-semana" class="rel-hbarras"></div>
+          </div>
         </div>
       </section>
 

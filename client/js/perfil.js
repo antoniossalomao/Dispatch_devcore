@@ -66,8 +66,14 @@ class MenuPerfil {
         const t = tipo.textContent.trim();
         admin.hidden = t !== 'admin' && t !== 'dev';
         // Para a equipe DevCore o item leva ao painel da plataforma; para o admin da empresa, à gestão de usuários.
-        admin.setAttribute('href', t === 'dev' ? 'plataforma' : 'configuracoes#usuarios');
+        admin.setAttribute('href', t === 'dev' ? 'plataforma#geral' : 'configuracoes#usuarios');
       }
+      // Equipe DevCore: "Minha conta" abre a conta dela dentro da Plataforma e "Configurações" (da empresa) não se aplica.
+      const ehDev = tipo && tipo.textContent.trim() === 'dev';
+      const conta = document.getElementById('menu-perfil-conta');
+      const config = document.getElementById('menu-perfil-config');
+      if (conta) conta.setAttribute('href', ehDev ? 'plataforma#conta' : 'configuracoes#conta');
+      if (config) config.hidden = ehDev;
     };
     const observador = new MutationObserver(copiar);
     pares.forEach(([origem]) => {

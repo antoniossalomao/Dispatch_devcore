@@ -1,6 +1,7 @@
 // Painel da equipe DevCore: empresas clientes, e-mails liberados para cadastro, convite do admin de uma empresa,
 // e as coisas internas de cada empresa (banco, backup e integridade da auditoria), que o admin da empresa não vê.
 const crypto = require('crypto');
+const bcrypt = require('bcryptjs');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -448,6 +449,47 @@ class ControladorPlataforma {
       });
     }
   }
+  // ----- conta de quem é da equipe DevCore -----
+  minhaConta(req, res) {
+    const dev = plataformaDb.prepare('SELECT id, nome, login, foto FROM usuario_dev WHERE id = ?').get(Number(req.session.usuario.id));
+    if (!dev) return res.status(404).json({ erro: 'Conta não encontrada.' });
+    res.json({ nome: dev.nome, login: dev.login, foto: dev.foto || null });
+  }
+
+  salvarMinhaFoto(req, res) {
+    const foto = typeof (req.body && req.body.foto) === 'string' ? req.body.foto : '';
+    if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(foto) || foto.length > 90000) {
+      return res.status(400).json({ erro: 'Envie uma imagem JPG, PNG ou WebP pequena.' });
+    }
+    plataformaDb.prepare('UPDATE usuario_dev SET foto = ? WHERE id = ?').run(foto, Number(req.session.usuario.id));
+    res.json({ mensagem: 'Foto atualizada.', foto: foto });
+  }
+
+  removerMinhaFoto(req, res) {
+    plataformaDb.prepare('UPDATE usuario_dev SET foto = NULL WHERE id = ?').run(Number(req.session.usuario.id));
+    res.json({ mensagem: 'Foto removida.' });
+  }
+
+  async alterarMinhaSenha(req, res, next) {
+    try {
+      const atualTexto = typeof (req.body && req.body.senhaAtual) === 'string' ? req.body.senhaAtual : '';
+      const novaTexto = typeof (req.body && req.body.novaSenha) === 'string' ? req.body.novaSenha : '';
+      if (atualTexto === '' || novaTexto === '') return res.status(400).json({ erro: 'Preencha a senha atual e a nova senha.' });
+      const dev = plataformaDb.prepare('SELECT id, login, senha_hash FROM usuario_dev WHERE id = ?').get(Number(req.session.usuario.id));
+      const erroSenha = validador.validarSenha(novaTexto, dev ? dev.login : '');
+      if (erroSenha) return res.status(400).json({ erro: erroSenha });
+      if (!dev || atualTexto.length > 72 || !(await bcrypt.compare(atualTexto, dev.senha_hash))) {
+        return res.status(400).json({ erro: 'A senha atual está incorreta.' });
+      }
+      if (novaTexto === atualTexto) return res.status(400).json({ erro: 'A nova senha precisa ser diferente da atual.' });
+      plataformaDb.prepare('UPDATE usuario_dev SET senha_hash = ? WHERE id = ?').run(await bcrypt.hash(novaTexto, 10), dev.id);
+      sessionStore.revogarPorUsuario(dev.id, req.sessionID);
+      res.json({ mensagem: 'Senha alterada. Os outros aparelhos foram desconectados.' });
+    } catch (erro) {
+      next(erro);
+    }
+  }
+
 }
 
 module.exports = ControladorPlataforma;
