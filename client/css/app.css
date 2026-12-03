@@ -478,3 +478,13 @@
 .pl-alerta-atencao { border-left-color: #d99a2b; background: color-mix(in srgb, #d99a2b 10%, transparent); }
 .pl-alerta-ok { border-left-color: #2e9e6b; background: color-mix(in srgb, #2e9e6b 10%, transparent); }
 @media (max-width: 980px) { .pl-linha-graficos { grid-template-columns: minmax(0, 1fr); } }
+
+.pl-vazio { margin: 8px 0 0; text-align: center; color: var(--texto-fraco); font-size: var(--fs-13); }
+.pl-legenda li { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; min-width: 190px; }
+.pl-leg-valor { font-weight: 500; font-variant-numeric: tabular-nums; }
+.pl-legenda-linha li { display: flex; min-width: 0; }
+.pl-htrilho { height: 12px; border-radius: 6px; gap: 2px; }
+.pl-htrilho > div:first-child { border-radius: 6px 0 0 6px; }
+.pl-htrilho > div:last-child { border-radius: 0 6px 6px 0; }
+.pl-htrilho > div:only-child { border-radius: 6px; }
+.pl-grafico { padding: 8px 20px 20px; }

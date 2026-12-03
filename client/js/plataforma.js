@@ -196,54 +196,76 @@ export default class TelaPlataforma {
     return c;
   }
 
-  // Barras por dia (atividade). Dias sem registro ficam com a barra mínima.
+  // Área suave com os registros dos últimos 14 dias; passar o mouse num ponto mostra o dia e o total.
   graficoAtividade(alvo, serie) {
     alvo.replaceChildren();
-    const L = 620; const A = 210; const base = 170;
+    const L = 640; const A = 230; const e = 36; const d = 26; const topo = 16; const base = 188;
     const svg = this.svg(L, A);
-    const maximo = Math.max(1, ...serie.map((x) => x.total));
-    const w = L / serie.length;
-    [0, 0.5, 1].forEach((f) => {
-      const y = base - f * 140;
-      this.no(svg, 'line', { x1: 0, x2: L, y1: y, y2: y, stroke: 'currentColor', 'stroke-opacity': 0.12 });
-      this.no(svg, 'text', { x: 0, y: y - 4, fill: 'currentColor', 'fill-opacity': 0.55, 'font-size': 11 }, String(Math.round(maximo * f)));
-    });
-    serie.forEach((x, i) => {
-      const h = Math.max(2, (x.total / maximo) * 140);
+    const defs = this.no(svg, 'defs');
+    const grad = this.no(defs, 'linearGradient', { id: 'pl-grad', x1: 0, x2: 0, y1: 0, y2: 1 });
+    this.no(grad, 'stop', { offset: '0%', 'stop-color': CORES[0], 'stop-opacity': 0.35 });
+    this.no(grad, 'stop', { offset: '100%', 'stop-color': CORES[0], 'stop-opacity': 0 });
+    const total = serie.reduce((t, x) => t + x.total, 0);
+    const maximo = Math.max(4, ...serie.map((x) => x.total));
+    const passo = maximo <= 4 ? 1 : Math.ceil(maximo / 4);
+    const topoEscala = passo * 4;
+    const x = (i) => e + (i * (L - e - d)) / (serie.length - 1);
+    const y = (v) => base - (v / topoEscala) * (base - topo);
+    for (let k = 0; k <= 4; k++) {
+      const yy = y(k * passo);
+      this.no(svg, 'line', { x1: e, x2: L - d, y1: yy, y2: yy, stroke: 'currentColor', 'stroke-opacity': k === 0 ? 0.25 : 0.1, 'stroke-dasharray': k === 0 ? '' : '3 4' });
+      this.no(svg, 'text', { x: e - 8, y: yy + 4, 'text-anchor': 'end', fill: 'currentColor', 'fill-opacity': 0.55, 'font-size': 11 }, String(k * passo));
+    }
+    const pontos = serie.map((p, i) => [x(i), y(p.total)]);
+    // curva suave (Catmull-Rom simplificada) para a linha não ficar serrilhada
+    let linha = 'M' + pontos[0][0] + ',' + pontos[0][1];
+    for (let i = 0; i < pontos.length - 1; i++) {
+      const p0 = pontos[i - 1] || pontos[i]; const p1 = pontos[i]; const p2 = pontos[i + 1]; const p3 = pontos[i + 2] || p2;
+      const c1x = p1[0] + (p2[0] - p0[0]) / 6; const c1y = Math.min(base, Math.max(topo, p1[1] + (p2[1] - p0[1]) / 6));
+      const c2x = p2[0] - (p3[0] - p1[0]) / 6; const c2y = Math.min(base, Math.max(topo, p2[1] - (p3[1] - p1[1]) / 6));
+      linha += ' C' + c1x + ',' + c1y + ' ' + c2x + ',' + c2y + ' ' + p2[0] + ',' + p2[1];
+    }
+    this.no(svg, 'path', { d: linha + ' L' + pontos[pontos.length - 1][0] + ',' + base + ' L' + pontos[0][0] + ',' + base + ' Z', fill: 'url(#pl-grad)' });
+    this.no(svg, 'path', { d: linha, fill: 'none', stroke: CORES[0], 'stroke-width': 2.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+    serie.forEach((p, i) => {
+      if (i % 2 === 0 || i === serie.length - 1) this.no(svg, 'text', { x: x(i), y: base + 22, 'text-anchor': 'middle', fill: 'currentColor', 'fill-opacity': 0.6, 'font-size': 11 }, p.dia.slice(8) + '/' + p.dia.slice(5, 7));
       const g = this.no(svg, 'g');
-      this.no(g, 'title', {}, x.dia.split('-').reverse().join('/') + ': ' + x.total + ' alterações');
-      this.no(g, 'rect', { x: i * w + w * 0.18, y: base - h, width: w * 0.64, height: h, rx: 3, fill: CORES[0], 'fill-opacity': x.total ? 0.9 : 0.25 });
-      if (i % 2 === 0 || serie.length < 8) this.no(g, 'text', { x: i * w + w / 2, y: base + 20, 'text-anchor': 'middle', fill: 'currentColor', 'fill-opacity': 0.6, 'font-size': 11 }, x.dia.slice(8) + '/' + x.dia.slice(5, 7));
+      this.no(g, 'title', {}, p.dia.split('-').reverse().join('/') + ': ' + p.total + (p.total === 1 ? ' alteração' : ' alterações'));
+      this.no(g, 'circle', { cx: x(i), cy: y(p.total), r: 12, fill: 'transparent' });
+      if (p.total > 0) this.no(g, 'circle', { cx: x(i), cy: y(p.total), r: 3.5, fill: 'var(--cartao, #fff)', stroke: CORES[0], 'stroke-width': 2 });
     });
     alvo.appendChild(svg);
+    if (!total) alvo.appendChild(el('p', 'pl-vazio', 'Sem alterações registradas neste período.'));
   }
 
   graficoRosca(alvo, itens) {
     alvo.replaceChildren();
     const total = itens.reduce((t, x) => t + x.total, 0);
     if (!total) {
-      alvo.appendChild(el('p', 'bloco-subtitulo', 'Nenhuma empresa ainda.'));
+      alvo.appendChild(el('p', 'pl-vazio', 'Nenhuma empresa ainda.'));
       return;
     }
     const caixa = el('div', 'pl-rosca');
-    const svg = this.svg(160, 160);
-    svg.style.maxWidth = '160px';
-    const r = 62; const circ = 2 * Math.PI * r;
+    const svg = this.svg(180, 180);
+    svg.style.maxWidth = '180px';
+    const r = 70; const circ = 2 * Math.PI * r;
+    this.no(svg, 'circle', { cx: 90, cy: 90, r: r, fill: 'none', stroke: 'currentColor', 'stroke-opacity': 0.08, 'stroke-width': 18 });
     let acumulado = 0;
-    this.no(svg, 'circle', { cx: 80, cy: 80, r: r, fill: 'none', stroke: 'currentColor', 'stroke-opacity': 0.1, 'stroke-width': 22 });
+    const folga = itens.length > 1 ? 3 : 0;
     itens.forEach((x, i) => {
       const parte = (x.total / total) * circ;
-      const c = this.no(svg, 'circle', { cx: 80, cy: 80, r: r, fill: 'none', stroke: CORES[i % CORES.length], 'stroke-width': 22, 'stroke-dasharray': parte + ' ' + (circ - parte), 'stroke-dashoffset': -acumulado, transform: 'rotate(-90 80 80)' });
+      const c = this.no(svg, 'circle', { cx: 90, cy: 90, r: r, fill: 'none', stroke: CORES[i % CORES.length], 'stroke-width': 18, 'stroke-linecap': 'butt', 'stroke-dasharray': Math.max(0, parte - folga) + ' ' + (circ - Math.max(0, parte - folga)), 'stroke-dashoffset': -acumulado, transform: 'rotate(-90 90 90)' });
       this.no(c, 'title', {}, x.nome + ': ' + x.total);
       acumulado += parte;
     });
-    this.no(svg, 'text', { x: 80, y: 86, 'text-anchor': 'middle', fill: 'currentColor', 'font-size': 26, 'font-weight': 500 }, String(total));
+    this.no(svg, 'text', { x: 90, y: 92, 'text-anchor': 'middle', fill: 'var(--texto, currentColor)', 'font-size': 34, 'font-weight': 500 }, String(total));
+    this.no(svg, 'text', { x: 90, y: 112, 'text-anchor': 'middle', fill: 'currentColor', 'fill-opacity': 0.6, 'font-size': 12 }, total === 1 ? 'empresa' : 'empresas');
     const legenda = el('ul', 'pl-legenda');
     itens.forEach((x, i) => {
       const li = el('li');
       const bola = el('span', 'pl-bola');
       bola.style.background = CORES[i % CORES.length];
-      li.append(bola, document.createTextNode(x.nome + ' · ' + x.total));
+      li.append(bola, el('span', 'pl-leg-nome', x.nome), el('strong', 'pl-leg-valor', x.total + ' · ' + Math.round((x.total / total) * 100) + '%'));
       legenda.appendChild(li);
     });
     caixa.append(svg, legenda);
@@ -253,7 +275,7 @@ export default class TelaPlataforma {
   graficoEmpresas(alvo, lista) {
     alvo.replaceChildren();
     if (!lista.length) {
-      alvo.appendChild(el('p', 'bloco-subtitulo', 'Nenhuma empresa ainda.'));
+      alvo.appendChild(el('p', 'pl-vazio', 'Nenhuma empresa ainda.'));
       return;
     }
     const maximo = Math.max(1, ...lista.map((e) => e.colaboradores + e.veiculos + e.alojamentos));
