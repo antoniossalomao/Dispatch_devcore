@@ -41,39 +41,50 @@ class TelaApresentacao {
 
     // planos mostrados na seção "Planos" (a chave é o data-plano de cada linha no HTML)
     this.planos = {
-      essencial: {
-        nome: 'Essencial',
+      basico: {
+        nome: 'Básico',
         preco: 'R$ 149 / mês (previsto)',
         categoria: 'O primeiro passo',
-        descricao: 'Um ponto de partida para organizar os principais registros da operação.',
+        descricao: 'Um ponto de partida para organizar os principais registros de uma operação enxuta.',
         recursos: [
-          'Cadastro de colaboradores',
+          'Até 5 usuários e 100 colaboradores',
+          'Até 15 veículos e 5 alojamentos',
           'Alojamentos, quartos, leitos e estadias',
-          'Frota e movimentações',
-          'Resumo operacional'
+          'Frota, movimentações e resumo operacional'
         ]
       },
       profissional: {
         nome: 'Profissional',
         preco: 'R$ 349 / mês (previsto)',
         categoria: 'Mais profundidade',
-        descricao: 'Uma proposta para ampliar a análise e a rastreabilidade da operação.',
+        descricao: 'Amplia a análise e a rastreabilidade da operação, com assistente de IA e alertas.',
         recursos: [
-          'Escopo do Essencial',
-          'Relatórios de ocupação e frota',
-          'Histórico e auditoria com hashes encadeados',
-          'Assistente IA e central de notificações'
+          'Até 15 usuários e 500 colaboradores',
+          'Até 50 veículos e 20 alojamentos',
+          'Assistente IA e alertas no Telegram',
+          'Relatórios (pessoas, movimentações, frota), exportação CSV e auditoria com hashes encadeados'
         ]
       },
-      'sob-medida': {
-        nome: 'Sob medida',
+      ilimitado: {
+        nome: 'Ilimitado',
+        preco: 'R$ 799 / mês (previsto)',
+        categoria: 'Sem teto',
+        descricao: 'Para operações grandes: todos os recursos, sem limite de cadastros.',
+        recursos: [
+          'Usuários, colaboradores, veículos e alojamentos sem limite',
+          'Tudo do Profissional',
+          'Assistente IA e Telegram incluídos'
+        ]
+      },
+      personalizado: {
+        nome: 'Personalizado',
         preco: 'Sob consulta, após o levantamento',
         categoria: 'Seu contexto no centro',
         descricao:
-          'Um convite para mapear necessidades e avaliar possibilidades. Novos recursos e integrações dependem de análise de viabilidade.',
+          'Um convite para mapear necessidades e avaliar possibilidades. Limites, preço, novos recursos e integrações são combinados e dependem de análise de viabilidade.',
         recursos: [
           'Levantamento de necessidades',
-          'Definição conjunta de escopo',
+          'Limites e preço combinados',
           'Análise de integrações',
           'Planejamento de implantação'
         ]
