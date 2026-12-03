@@ -193,5 +193,5 @@
 
 /* ações da tela (novo, registrar, atualizar...) no cabeçalho da grade, à esquerda do último controle */
 .bloco-acoes { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 12px; margin-left: auto; }
-.bloco-acoes > :is(.btn-primario, .btn-secundario, .btn-fantasma) { height: 40px; padding-inline: 18px; font-size: 14px; }
+.bloco-acoes > :is(.btn-primario, .btn-secundario, .btn-fantasma) { height: 34px; padding: 0 14px; font-size: 13px; }
 .bloco-acoes > .seletor-status { margin: 0; }
