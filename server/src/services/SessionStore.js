@@ -1,24 +1,14 @@
 // Guarda os logins ativos dentro do SQLite para ninguém perder a sessão se o servidor reiniciar
 // e permitir encerrar sessões na hora quando um usuário é bloqueado ou troca a senha.
 const session = require('express-session');
-const db = require('../db/conexao');
+const db = require('../db/plataforma');
+const contexto = require('../db/contexto');
 
 class SqliteSessionStore extends session.Store {
   constructor(conexao, opcoes = {}) {
     super();
     this.db = conexao;
     this.ttlMs = opcoes.ttlMs || 1000 * 60 * 60 * 8;
-
-    this.db.exec(
-      'CREATE TABLE IF NOT EXISTS sessao (' +
-        'sid TEXT PRIMARY KEY, ' +
-        'usuario_id INTEGER REFERENCES usuario(id) ON DELETE CASCADE, ' +
-        'dados TEXT NOT NULL, ' +
-        'expira_em INTEGER NOT NULL' +
-        ');' +
-        'CREATE INDEX IF NOT EXISTS idx_sessao_usuario ON sessao (usuario_id);' +
-        'CREATE INDEX IF NOT EXISTS idx_sessao_expira ON sessao (expira_em);'
-    );
 
     // Faxina automática a cada 15 minutos para apagar sessões antigas que já venceram.
     this.timerLimpeza = setInterval(() => {
@@ -55,14 +45,15 @@ class SqliteSessionStore extends session.Store {
         sess && sess.usuario && Number.isInteger(Number(sess.usuario.id))
           ? Number(sess.usuario.id)
           : null;
+      const empresaId = sess && sess.usuario && sess.usuario.empresaId ? Number(sess.usuario.empresaId) : null;
       const dadosJson = JSON.stringify(sess);
 
       this.db
         .prepare(
-          'INSERT INTO sessao (sid, usuario_id, dados, expira_em) VALUES (?, ?, ?, ?) ' +
-            'ON CONFLICT(sid) DO UPDATE SET usuario_id = excluded.usuario_id, dados = excluded.dados, expira_em = excluded.expira_em'
+          'INSERT INTO sessao (sid, empresa_id, usuario_id, dados, expira_em) VALUES (?, ?, ?, ?, ?) ' +
+            'ON CONFLICT(sid) DO UPDATE SET empresa_id = excluded.empresa_id, usuario_id = excluded.usuario_id, dados = excluded.dados, expira_em = excluded.expira_em'
         )
-        .run(sid, uid, dadosJson, expiraEm);
+        .run(sid, empresaId, uid, dadosJson, expiraEm);
       if (cb) cb(null);
     } catch (erro) {
       if (cb) cb(erro);
@@ -95,14 +86,7 @@ class SqliteSessionStore extends session.Store {
         sess && sess.cookie && sess.cookie.expires
           ? new Date(sess.cookie.expires).getTime()
           : Date.now() + this.ttlMs;
-      const uid =
-        sess && sess.usuario && Number.isInteger(Number(sess.usuario.id))
-          ? Number(sess.usuario.id)
-          : null;
-
-      this.db
-        .prepare('UPDATE sessao SET expira_em = ?, usuario_id = ? WHERE sid = ?')
-        .run(expiraEm, uid, sid);
+      this.db.prepare('UPDATE sessao SET expira_em = ? WHERE sid = ?').run(expiraEm, sid);
       if (cb) cb(null);
     } catch (erro) {
       if (cb) cb(erro);
@@ -117,16 +101,26 @@ class SqliteSessionStore extends session.Store {
     }
   }
 
-  // Derruba todas as sessões de um usuário (opcionalmente mantendo a sessão atual se ele mesmo trocou a senha).
+  // Derruba todas as sessões de um usuário da empresa da requisição atual
+  // (opcionalmente mantendo a sessão atual se ele mesmo trocou a senha).
   revogarPorUsuario(usuarioId, excetoSid) {
     const uid = Number(usuarioId);
     if (!Number.isInteger(uid) || uid <= 0) return;
+    const empresa = contexto.atual();
+    const empresaId = empresa ? empresa.id : null;
 
     if (excetoSid) {
-      this.db.prepare('DELETE FROM sessao WHERE usuario_id = ? AND sid != ?').run(uid, excetoSid);
+      this.db
+        .prepare('DELETE FROM sessao WHERE empresa_id IS ? AND usuario_id = ? AND sid != ?')
+        .run(empresaId, uid, excetoSid);
     } else {
-      this.db.prepare('DELETE FROM sessao WHERE usuario_id = ?').run(uid);
+      this.db.prepare('DELETE FROM sessao WHERE empresa_id IS ? AND usuario_id = ?').run(empresaId, uid);
     }
+  }
+
+  // Derruba todas as sessões de uma empresa (quando a DevCore a desativa).
+  revogarPorEmpresa(empresaId) {
+    this.db.prepare('DELETE FROM sessao WHERE empresa_id = ?').run(Number(empresaId));
   }
 }
 

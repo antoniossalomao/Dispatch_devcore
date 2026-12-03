@@ -15,6 +15,7 @@
 const db = require('./colunasUsuario');
 const bcrypt = require('bcryptjs');
 const auditoria = require('../services/Auditoria');
+const contexto = require('./contexto');
 
 class CargaExemplos {
   constructor() {
@@ -852,6 +853,9 @@ class CargaExemplos {
   }
 
   criarUsuarios() {
+    // Usuários de demonstração (com senha pública) só existem no banco de apresentação gerado pelo script.
+    // Quando uma empresa de verdade carrega os exemplos pela tela, ela fica só com os próprios usuários.
+    if (contexto.emRequisicao()) return 0;
     const senhaHash = bcrypt.hashSync('Aguapei@2026', 10);
     const inserir = db.prepare(
       'INSERT INTO usuario (nome, login, senha_hash, perfil, ativo, email, documento, telefone) VALUES (?, ?, ?, ?, 1, ?, ?, ?)'
@@ -879,16 +883,16 @@ class CargaExemplos {
     if (db.prepare('SELECT COUNT(*) AS n FROM pessoa').get().n > 0) {
       throw new Error('O banco já possui colaboradores cadastrados.');
     }
-    const admin = db.prepare("SELECT id FROM usuario WHERE perfil = 'admin' ORDER BY id LIMIT 1").get();
-    if (!admin) {
-      throw new Error('Rode "npm run criar-banco" antes (precisa do usuário administrador).');
-    }
-
     // Transação: se algo falhar no meio, nada fica gravado pela metade.
     db.exec('BEGIN');
     try {
-      this.atores = [{ id: admin.id }];
+      this.atores = [];
       const usuarios = this.criarUsuarios();
+      const admin = db.prepare("SELECT id FROM usuario WHERE perfil = 'admin' ORDER BY id LIMIT 1").get();
+      if (!admin) {
+        throw new Error('Não há nenhum usuário administrador para registrar a carga.');
+      }
+      this.atores.unshift({ id: admin.id });
       const pessoas = this.criarEquipe();
       const alojamentos = this.criarAlojamentos(pessoas);
       const alojadosAgora = this.criarEstadias(pessoas, alojamentos.ids, alojamentos.leitos);

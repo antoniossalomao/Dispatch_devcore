@@ -6,7 +6,7 @@ Objetivo: QA exploratório de todos os módulos do Dispatch (front `client/` + A
 
 - Subir localmente: `cd server && npm install && npm run criar-banco && npm run seed && npm start` → `http://localhost:3001`.
 - Usar só o banco local (`server/data/dispatch.db` ou um `DB_CAMINHO` de teste). Nunca apontar para banco ou conta reais.
-- Login admin de desenvolvimento (`admin` / `admin123`) só no banco local. Trocar a senha no primeiro teste de "Minha conta" e registrar isso.
+- Não há senha padrão. Crie um admin de teste: cadastre uma empresa de teste (e-mail liberado em `/plataforma` por um login dev criado com `npm run criar-dev`) ou convide o usuário em Configurações.
 - Credenciais de Google, Groq e Telegram: não usar tokens reais. Testar com valores falsos e com campos vazios. Sem `GROQ_API_KEY` e sem `TELEGRAM_*`, registrar o comportamento de "desligado".
 - Método de automação: computer use (controle de mouse, teclado e captura de tela no desktop, via app Claude com Computer use ligado). Usar o navegador já aberto na máquina; não usar Playwright nem outra automação de browser. Registrar o método no relatório.
 - Print antes e depois de cada ação relevante em `relatorio/prints/NN-tela-acao.png`.

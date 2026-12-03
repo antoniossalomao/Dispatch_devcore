@@ -49,6 +49,9 @@ class Seletor {
   sincronizar() {
     const opcao = this.select.options[this.select.selectedIndex];
     this.texto.textContent = opcao ? opcao.textContent : '';
+    // O nome acessível precisa conter o texto visível (WCAG 2.5.3): "Rótulo: opção".
+    const rotulo = this.select.getAttribute('aria-label');
+    if (rotulo) this.botao.setAttribute('aria-label', rotulo + ': ' + this.texto.textContent);
     this.texto.classList.toggle('sel-vazio', !opcao || opcao.value === '');
     this.botao.disabled = this.select.disabled;
     if (this.aberto) this.montarLista();

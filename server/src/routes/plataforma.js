@@ -1,0 +1,19 @@
+// Rotas do painel da DevCore (perfil dev): empresas, e-mails liberados e o que é interno de cada empresa.
+const express = require('express');
+const ControladorPlataforma = require('../controllers/ControladorPlataforma');
+const controleAcesso = require('../middlewares/autenticacao');
+
+const controlador = new ControladorPlataforma();
+const router = express.Router();
+
+router.use(controleAcesso.exigirDev);
+router.get('/emails-liberados', controlador.listarEmails.bind(controlador));
+router.post('/emails-liberados', controlador.liberarEmail.bind(controlador));
+router.delete('/emails-liberados/:id', controlador.removerEmail.bind(controlador));
+router.get('/empresas', controlador.listarEmpresas.bind(controlador));
+router.put('/empresas/:id/ativa', controlador.alterarAtiva.bind(controlador));
+router.post('/empresas/:id/admin', controlador.convidarAdmin.bind(controlador));
+router.get('/empresas/:id/banco', controlador.consultarBanco.bind(controlador));
+router.get('/empresas/:id/backup', controlador.baixarBackup.bind(controlador));
+
+module.exports = router;

@@ -1,44 +1,38 @@
-// O servidor na nuvem costuma rodar em UTC, o que deixava todos os horários 3 h adiantados.
-// Fixa o fuso do Brasil (a menos que o ambiente já defina TZ); vale para o Date do JavaScript e para o 'localtime' do SQLite.
+// O servidor atende várias empresas, cada uma com o seu banco SQLite. Quem importa este arquivo continua usando
+// db.prepare(...) e db.exec(...) como sempre: a chamada vai para o banco da empresa da requisição atual (db/contexto.js).
+// Fora de uma requisição (scripts como o seed, testes) usa o banco padrão do DB_CAMINHO.
+//
+// O servidor Express roda sempre dentro de uma requisição; se uma rota da empresa for chamada sem empresa no contexto
+// (ex.: sessão de dev), o acesso é negado em vez de cair num banco por engano.
+// O fuso do Brasil vem fixo: o servidor na nuvem costuma rodar em UTC e os horários ficavam 3 h adiantados.
 process.env.TZ = process.env.TZ || 'America/Sao_Paulo';
 
-// Abre a conexão com o SQLite para todas as consultas do servidor.
-const fs = require('fs');
-const path = require('path');
-const { DatabaseSync } = require('node:sqlite');
+const contexto = require('./contexto');
+const bancos = require('./bancosEmpresa');
 
-class ConexaoBanco {
-  constructor() {
-    const caminhoPadrao = path.join(__dirname, '..', '..', 'data', 'dispatch.db');
-    this.caminho = process.env.DB_CAMINHO || caminhoPadrao;
+function bancoAtual() {
+  const empresa = contexto.atual();
+  if (empresa) return bancos.abrir(empresa.caminhoBanco);
+  if (contexto.emRequisicao()) {
+    throw new Error('Esta requisição não pertence a nenhuma empresa.');
   }
-
-  conectar() {
-    if (!fs.existsSync(this.caminho)) {
-      console.log('Banco não encontrado em: ' + this.caminho);
-      console.log('Rode antes o comando: npm run criar-banco');
-      process.exit(1);
-    }
-
-    const db = new DatabaseSync(this.caminho);
-
-    // No SQLite a conferência de chave estrangeira vem desligada por padrão.
-    // Ligando aqui, o banco barra registros ligados a um ID que não existe.
-    db.exec('PRAGMA foreign_keys = ON');
-
-    // Se dois pedidos tentarem gravar ao mesmo tempo, espera até 5 segundos antes de dar erro de ocupado.
-    db.exec('PRAGMA busy_timeout = 5000');
-
-    // Desempenho (principalmente no Azure, onde o arquivo fica em disco de rede):
-    // - cache_size negativo = KB: 32 MB de cache guardam o banco inteiro na memória e evitam reler o disco;
-    // - synchronous NORMAL: menos esperas de gravação no disco (o risco só existe em queda de energia no meio de uma gravação);
-    // - temp_store em memória: ordenações e índices temporários não vão para o disco.
-    db.exec('PRAGMA cache_size = -32000');
-    db.exec('PRAGMA synchronous = NORMAL');
-    db.exec('PRAGMA temp_store = MEMORY');
-
-    return db;
+  const padrao = bancos.caminhoPadrao();
+  try {
+    return bancos.abrir(padrao);
+  } catch (erro) {
+    console.log('Banco não encontrado em: ' + padrao);
+    console.log('Rode antes o comando: npm run criar-banco');
+    process.exit(1);
   }
 }
 
-module.exports = new ConexaoBanco().conectar();
+module.exports = new Proxy(
+  {},
+  {
+    get(_alvo, propriedade) {
+      const real = bancoAtual();
+      const valor = real[propriedade];
+      return typeof valor === 'function' ? valor.bind(real) : valor;
+    }
+  }
+);

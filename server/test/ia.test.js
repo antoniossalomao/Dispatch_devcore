@@ -8,6 +8,7 @@ const { execFileSync } = require('node:child_process');
 // O controlador abre o banco ao ser carregado: usa um banco temporário, como os outros testes.
 const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-ia-'));
 process.env.DB_CAMINHO = path.join(pasta, 'teste.db');
+process.env.ADMIN_INICIAL_SENHA = 'Teste!Dispatch-2026';
 execFileSync(process.execPath, [path.join(__dirname, '../src/db/criar-banco.js')]);
 const ia = require('../src/services/InteligenciaArtificial');
 
