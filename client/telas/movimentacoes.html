@@ -3,12 +3,7 @@
         <h1 class="topo-titulo">Movimentações</h1>
         <span class="topo-data">Entradas e saídas de alojamento, retiradas e devoluções de veículos</span>
 </template>
-<template data-parte="acoes" data-classe="periodo-filtro"><label class="campo-label" for="mov-de">De</label>
-        <input type="date" id="mov-de" class="config-input campo-data periodo-data" name="mov-de" autocomplete="off">
-        <label class="campo-label" for="mov-ate">Até</label>
-        <input type="date" id="mov-ate" class="config-input campo-data periodo-data" name="mov-ate" autocomplete="off">
-        <button type="button" id="botao-atualizar" class="btn-secundario">Atualizar</button>
-</template>
+<template data-parte="acoes" data-classe=""></template>
 <template data-parte="conteudo" data-classe="conteudo">
 
       <section class="indicadores">
@@ -58,6 +53,15 @@
           </div>
           <div class="mov-acoes">
             <span id="mov-total" class="kpi-complemento"></span>
+            <div class="filtro-periodo" data-filtro-periodo>
+              <button type="button" class="btn-secundario btn-pequeno filtro-periodo-botao" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg><span class="filtro-periodo-texto">Período</span></button>
+              <div class="filtro-periodo-painel" role="group" aria-label="Período" hidden>
+                <label class="campo-label" for="mov-de">De</label>
+                <input type="date" id="mov-de" class="config-input campo-data periodo-data" name="mov-de" autocomplete="off">
+                <label class="campo-label" for="mov-ate">Até</label>
+                <input type="date" id="mov-ate" class="config-input campo-data periodo-data" name="mov-ate" autocomplete="off">
+              </div>
+            </div>
             <button type="button" id="botao-exportar" class="btn-secundario btn-pequeno">Exportar CSV</button>
           </div>
         </div>

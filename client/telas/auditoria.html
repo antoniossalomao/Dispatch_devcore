@@ -3,9 +3,7 @@
         <h1 class="topo-titulo">Auditoria</h1>
         <span class="topo-data">Quem alterou o quê, quando e como estava antes</span>
 </template>
-<template data-parte="acoes" data-classe="">
-        <button type="button" id="botao-verificar" class="btn-secundario">Verificar integridade</button>
-</template>
+<template data-parte="acoes" data-classe=""></template>
 <template data-parte="conteudo" data-classe="conteudo">
 
       <div id="aud-integridade" class="resultado-caixa" hidden></div>
@@ -28,7 +26,10 @@
               <option value="arquivou">Arquivou</option>
             </select>
           </div>
-          <span id="aud-total" class="kpi-complemento"></span>
+          <div class="bloco-acoes">
+            <button type="button" id="botao-verificar" class="btn-secundario">Verificar integridade</button>
+            <span id="aud-total" class="kpi-complemento"></span>
+          </div>
         </div>
         <div class="tabela-area">
           <table class="tabela">

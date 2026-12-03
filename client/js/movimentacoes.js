@@ -41,9 +41,8 @@ export default class TelaMovimentacoes {
       });
     });
 
-    document
-      .getElementById('botao-atualizar')
-      .addEventListener('click', this.recarregarDoInicio.bind(this));
+    this.campoDe.addEventListener('change', this.recarregarDoInicio.bind(this));
+    this.campoAte.addEventListener('change', this.recarregarDoInicio.bind(this));
 
     this.seletorCategoria.addEventListener('change', () => {
       this.ajustarTipos();
@@ -259,6 +258,7 @@ export default class TelaMovimentacoes {
     const hoje = new Date();
     this.campoAte.value = this.paraInputData(hoje);
     this.campoDe.value = this.paraInputData(new Date(hoje.getTime() - 30 * 86400000));
+    if (window.filtroPeriodo) window.filtroPeriodo.rotular();
     this.carregar();
   }
 

@@ -223,9 +223,8 @@ export default class TelaRelatorios {
       });
     });
 
-    document
-      .getElementById('botao-atualizar')
-      .addEventListener('click', this.carregarTudo.bind(this));
+    this.campoDe.addEventListener('change', this.carregarTudo.bind(this));
+    this.campoAte.addEventListener('change', this.carregarTudo.bind(this));
 
     document
       .getElementById('form-dirigindo')
@@ -540,6 +539,7 @@ export default class TelaRelatorios {
     const inicio = new Date(hoje.getTime() - 30 * 86400000);
     this.campoAte.value = this.paraInputData(hoje);
     this.campoDe.value = this.paraInputData(inicio);
+    if (window.filtroPeriodo) window.filtroPeriodo.rotular();
 
     const aba = window.location.hash.replace('#', '');
     if (aba === 'ia') {

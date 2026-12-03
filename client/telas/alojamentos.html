@@ -3,8 +3,7 @@
         <h1 class="topo-titulo">Alojamentos</h1>
         <span class="topo-data">Repúblicas, quartos, leitos e ocorrências</span>
 </template>
-<template data-parte="acoes" data-classe=""><button type="button" id="botao-novo-alojamento" class="btn-primario">+ Novo alojamento</button>
-</template>
+<template data-parte="acoes" data-classe=""></template>
 <template data-parte="conteudo" data-classe="conteudo">
 
       <section class="indicadores">
@@ -45,11 +44,14 @@
       <section class="bloco">
         <div class="bloco-cabecalho">
           <h2 class="bloco-titulo">Alojamentos</h2>
-          <select id="seletor-status" class="config-select select-curto" aria-label="Filtrar alojamentos por situação" name="seletor-status">
+          <div class="bloco-acoes">
+            <button type="button" id="botao-novo-alojamento" class="btn-primario">+ Novo alojamento</button>
+            <select id="seletor-status" class="config-select select-curto" aria-label="Filtrar alojamentos por situação" name="seletor-status">
             <option value="ativos">Apenas ativos</option>
             <option value="inativos">Apenas inativos</option>
             <option value="todos">Todos</option>
           </select>
+          </div>
         </div>
         <div id="grade-alojamentos" class="aloj-grade"></div>
       </section>
