@@ -25,5 +25,10 @@ for (const [coluna, definicao] of [
   if (!existe) db.exec('ALTER TABLE empresa ADD COLUMN ' + coluna + ' ' + definicao);
 }
 
+// Foto de perfil da equipe dev (data URL pequena), igual à dos usuários das empresas.
+if (!db.prepare('PRAGMA table_info(usuario_dev)').all().some((c) => c.name === 'foto')) {
+  db.exec('ALTER TABLE usuario_dev ADD COLUMN foto TEXT');
+}
+
 module.exports = db;
 module.exports.caminho = caminho;

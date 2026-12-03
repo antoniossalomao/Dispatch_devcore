@@ -7,6 +7,10 @@ const controlador = new ControladorPlataforma();
 const router = express.Router();
 
 router.use(controleAcesso.exigirDev);
+router.get('/minha-conta', controlador.minhaConta.bind(controlador));
+router.put('/minha-foto', controlador.salvarMinhaFoto.bind(controlador));
+router.delete('/minha-foto', controlador.removerMinhaFoto.bind(controlador));
+router.put('/minha-senha', controlador.alterarMinhaSenha.bind(controlador));
 router.get('/emails-liberados', controlador.listarEmails.bind(controlador));
 router.post('/emails-liberados', controlador.liberarEmail.bind(controlador));
 router.delete('/emails-liberados/:id', controlador.removerEmail.bind(controlador));
