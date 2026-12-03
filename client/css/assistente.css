@@ -403,3 +403,13 @@
   .ia-mensagens { padding: 16px 12px; }
   .ia-aviso { display: none; }
 }
+
+/* o anel de foco fica no compositor inteiro; o campo de texto não ganha contorno próprio */
+.ia-compositor .ia-entrada,
+.ia-compositor .ia-entrada:focus,
+.ia-compositor .ia-entrada:focus-visible {
+  outline: none;
+  box-shadow: none;
+  border: 0;
+  background: none;
+}
