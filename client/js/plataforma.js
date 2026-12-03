@@ -196,114 +196,154 @@ export default class TelaPlataforma {
     return c;
   }
 
-  // Área suave com os registros dos últimos 14 dias; passar o mouse num ponto mostra o dia e o total.
+  // Atividade dos últimos 14 dias: mesmo desenho do gráfico de ocupação do Resumo (classes graf-*),
+  // desenhado na largura real do cartão para o texto dos eixos não esticar.
   graficoAtividade(alvo, serie) {
-    alvo.replaceChildren();
-    const L = 640; const A = 230; const e = 36; const d = 26; const topo = 16; const base = 188;
-    const svg = this.svg(L, A);
-    const defs = this.no(svg, 'defs');
-    const grad = this.no(defs, 'linearGradient', { id: 'pl-grad', x1: 0, x2: 0, y1: 0, y2: 1 });
-    this.no(grad, 'stop', { offset: '0%', 'stop-color': CORES[0], 'stop-opacity': 0.35 });
-    this.no(grad, 'stop', { offset: '100%', 'stop-color': CORES[0], 'stop-opacity': 0 });
-    const total = serie.reduce((t, x) => t + x.total, 0);
-    const maximo = Math.max(4, ...serie.map((x) => x.total));
-    const passo = maximo <= 4 ? 1 : Math.ceil(maximo / 4);
-    const topoEscala = passo * 4;
-    const x = (i) => e + (i * (L - e - d)) / (serie.length - 1);
-    const y = (v) => base - (v / topoEscala) * (base - topo);
-    for (let k = 0; k <= 4; k++) {
-      const yy = y(k * passo);
-      this.no(svg, 'line', { x1: e, x2: L - d, y1: yy, y2: yy, stroke: 'currentColor', 'stroke-opacity': k === 0 ? 0.25 : 0.1, 'stroke-dasharray': k === 0 ? '' : '3 4' });
-      this.no(svg, 'text', { x: e - 8, y: yy + 4, 'text-anchor': 'end', fill: 'currentColor', 'fill-opacity': 0.55, 'font-size': 11 }, String(k * passo));
-    }
-    const pontos = serie.map((p, i) => [x(i), y(p.total)]);
-    // curva suave (Catmull-Rom simplificada) para a linha não ficar serrilhada
-    let linha = 'M' + pontos[0][0] + ',' + pontos[0][1];
-    for (let i = 0; i < pontos.length - 1; i++) {
-      const p0 = pontos[i - 1] || pontos[i]; const p1 = pontos[i]; const p2 = pontos[i + 1]; const p3 = pontos[i + 2] || p2;
-      const c1x = p1[0] + (p2[0] - p0[0]) / 6; const c1y = Math.min(base, Math.max(topo, p1[1] + (p2[1] - p0[1]) / 6));
-      const c2x = p2[0] - (p3[0] - p1[0]) / 6; const c2y = Math.min(base, Math.max(topo, p2[1] - (p3[1] - p1[1]) / 6));
-      linha += ' C' + c1x + ',' + c1y + ' ' + c2x + ',' + c2y + ' ' + p2[0] + ',' + p2[1];
-    }
-    this.no(svg, 'path', { d: linha + ' L' + pontos[pontos.length - 1][0] + ',' + base + ' L' + pontos[0][0] + ',' + base + ' Z', fill: 'url(#pl-grad)' });
-    this.no(svg, 'path', { d: linha, fill: 'none', stroke: CORES[0], 'stroke-width': 2.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
-    serie.forEach((p, i) => {
-      if (i % 2 === 0 || i === serie.length - 1) this.no(svg, 'text', { x: x(i), y: base + 22, 'text-anchor': 'middle', fill: 'currentColor', 'fill-opacity': 0.6, 'font-size': 11 }, p.dia.slice(8) + '/' + p.dia.slice(5, 7));
-      const g = this.no(svg, 'g');
-      this.no(g, 'title', {}, p.dia.split('-').reverse().join('/') + ': ' + p.total + (p.total === 1 ? ' alteração' : ' alterações'));
-      this.no(g, 'circle', { cx: x(i), cy: y(p.total), r: 12, fill: 'transparent' });
-      if (p.total > 0) this.no(g, 'circle', { cx: x(i), cy: y(p.total), r: 3.5, fill: 'var(--cartao, #fff)', stroke: CORES[0], 'stroke-width': 2 });
-    });
-    alvo.appendChild(svg);
-    if (!total) alvo.appendChild(el('p', 'pl-vazio', 'Sem alterações registradas neste período.'));
-  }
-
-  graficoRosca(alvo, itens) {
-    alvo.replaceChildren();
-    const total = itens.reduce((t, x) => t + x.total, 0);
-    if (!total) {
-      alvo.appendChild(el('p', 'pl-vazio', 'Nenhuma empresa ainda.'));
+    this.serieAtividade = serie;
+    const pico = document.getElementById('pl-atividade-pico');
+    const resumo = document.getElementById('pl-atividade-resumo');
+    resumo.replaceChildren();
+    if (serie.length < 2) {
+      alvo.replaceChildren(el('p', 'texto-vazio', 'Ainda não há histórico suficiente para o gráfico.'));
+      pico.textContent = '—';
       return;
     }
-    const caixa = el('div', 'pl-rosca');
-    const svg = this.svg(180, 180);
-    svg.style.maxWidth = '180px';
-    const r = 70; const circ = 2 * Math.PI * r;
-    this.no(svg, 'circle', { cx: 90, cy: 90, r: r, fill: 'none', stroke: 'currentColor', 'stroke-opacity': 0.08, 'stroke-width': 18 });
-    let acumulado = 0;
-    const folga = itens.length > 1 ? 3 : 0;
-    itens.forEach((x, i) => {
-      const parte = (x.total / total) * circ;
-      const c = this.no(svg, 'circle', { cx: 90, cy: 90, r: r, fill: 'none', stroke: CORES[i % CORES.length], 'stroke-width': 18, 'stroke-linecap': 'butt', 'stroke-dasharray': Math.max(0, parte - folga) + ' ' + (circ - Math.max(0, parte - folga)), 'stroke-dashoffset': -acumulado, transform: 'rotate(-90 90 90)' });
-      this.no(c, 'title', {}, x.nome + ': ' + x.total);
-      acumulado += parte;
+    const maximo = Math.max(...serie.map((p) => p.total), 0);
+    const total = serie.reduce((t, p) => t + p.total, 0);
+    pico.textContent = 'Pico ' + maximo;
+    const hoje = serie[serie.length - 1].total;
+    const ref = serie[Math.max(0, serie.length - 8)].total;
+    const delta = hoje - ref;
+    [
+      ['Hoje', hoje],
+      ['Total em 14 dias', total],
+      ['Média por dia', (total / serie.length).toFixed(1).replace('.', ',')],
+      ['Vs. 7 dias atrás', (delta > 0 ? '+' : delta < 0 ? '−' : '') + Math.abs(delta)]
+    ].forEach(([r, v]) => {
+      const i = el('div', 'ocup-item');
+      i.append(el('span', 'ocup-rotulo', r), el('strong', 'ocup-valor', String(v)));
+      resumo.appendChild(i);
     });
-    this.no(svg, 'text', { x: 90, y: 92, 'text-anchor': 'middle', fill: 'var(--texto, currentColor)', 'font-size': 34, 'font-weight': 500 }, String(total));
-    this.no(svg, 'text', { x: 90, y: 112, 'text-anchor': 'middle', fill: 'currentColor', 'fill-opacity': 0.6, 'font-size': 12 }, total === 1 ? 'empresa' : 'empresas');
-    const legenda = el('ul', 'pl-legenda');
-    itens.forEach((x, i) => {
-      const li = el('li');
-      const bola = el('span', 'pl-bola');
-      bola.style.background = CORES[i % CORES.length];
-      li.append(bola, el('span', 'pl-leg-nome', x.nome), el('strong', 'pl-leg-valor', x.total + ' · ' + Math.round((x.total / total) * 100) + '%'));
-      legenda.appendChild(li);
-    });
-    caixa.append(svg, legenda);
-    alvo.appendChild(caixa);
+    if (!this.observadorAtividade && typeof ResizeObserver === 'function') {
+      this.observadorAtividade = new ResizeObserver(() => this.desenharAtividade(alvo));
+      this.observadorAtividade.observe(alvo);
+      this.ctx.sinal.addEventListener('abort', () => this.observadorAtividade.disconnect());
+    }
+    this.desenharAtividade(alvo);
   }
 
+  desenharAtividade(alvo) {
+    const serie = this.serieAtividade;
+    if (!serie || serie.length < 2 || !alvo.clientWidth) return;
+    const w = Math.max(280, Math.round(alvo.clientWidth - 40));
+    const h = 168; const padL = 36; const padR = 12; const padT = 14; const padB = 26;
+    const maximo = Math.max(4, ...serie.map((p) => p.total));
+    const passo = Math.ceil(maximo / 4);
+    const topo = passo * 4;
+    const plotW = w - padL - padR; const plotH = h - padT - padB;
+    const c = serie.map((p, i) => ({ x: padL + (i / (serie.length - 1)) * plotW, y: padT + plotH - (p.total / topo) * plotH, p }));
+    let grade = '';
+    for (let k = 0; k <= 4; k += 2) {
+      const y = padT + plotH * (1 - k / 4);
+      grade += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (w - padR) + '" y2="' + y.toFixed(1) + '" class="graf-grade"/>' +
+        '<text x="' + (padL - 8) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="end" class="graf-eixo">' + (k * passo) + '</text>';
+    }
+    const rotulos = c.map((q, i) => ((serie.length - 1 - i) % 3 === 0
+      ? '<text x="' + q.x.toFixed(1) + '" y="' + (h - 6) + '" text-anchor="' + (i === 0 ? 'start' : i === serie.length - 1 ? 'end' : 'middle') + '" class="graf-eixo">' + q.p.dia.slice(8) + '/' + q.p.dia.slice(5, 7) + '</text>' : '')).join('');
+    // linha suave (Catmull-Rom limitada ao quadro, para a curva não inventar picos)
+    let d = 'M' + c[0].x.toFixed(1) + ' ' + c[0].y.toFixed(1);
+    const base = padT + plotH;
+    for (let i = 0; i < c.length - 1; i++) {
+      const a = c[i - 1] || c[i]; const b = c[i]; const e = c[i + 1]; const f = c[i + 2] || e;
+      const y1 = Math.min(base, Math.max(padT, b.y + (e.y - a.y) / 6));
+      const y2 = Math.min(base, Math.max(padT, e.y - (f.y - b.y) / 6));
+      d += ' C' + (b.x + (e.x - a.x) / 6).toFixed(1) + ' ' + y1.toFixed(1) + ' ' + (e.x - (f.x - b.x) / 6).toFixed(1) + ' ' + y2.toFixed(1) + ' ' + e.x.toFixed(1) + ' ' + e.y.toFixed(1);
+    }
+    const ult = c[c.length - 1];
+    alvo.innerHTML =
+      '<svg class="graf-svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="Alterações registradas nos últimos 14 dias; hoje ' + ult.p.total + '">' +
+      '<defs><linearGradient id="pl-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--destaque, #2f6fde)" stop-opacity="0.28"/><stop offset="100%" stop-color="var(--destaque, #2f6fde)" stop-opacity="0"/></linearGradient></defs>' +
+      grade + rotulos +
+      '<path d="' + d + ' L' + ult.x.toFixed(1) + ' ' + base + ' L' + c[0].x.toFixed(1) + ' ' + base + ' Z" fill="url(#pl-area)"/>' +
+      '<path d="' + d + '" fill="none" stroke="var(--destaque, #2f6fde)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<line class="graf-guia" x1="0" y1="' + padT + '" x2="0" y2="' + base + '" visibility="hidden"/>' +
+      '<circle class="graf-ponto-hover" r="3.5" visibility="hidden"/>' +
+      '<circle class="graf-destaque" cx="' + ult.x.toFixed(1) + '" cy="' + ult.y.toFixed(1) + '" r="4"/>' +
+      '<text class="graf-valor" x="' + (ult.x - 10).toFixed(1) + '" y="' + (ult.y - 10).toFixed(1) + '" text-anchor="end">' + ult.p.total + '</text>' +
+      '</svg><div class="graf-dica" role="status" hidden></div>';
+    const svg = alvo.querySelector('svg'); const dica = alvo.querySelector('.graf-dica');
+    const guia = svg.querySelector('.graf-guia'); const bola = svg.querySelector('.graf-ponto-hover');
+    const mostrar = (ev) => {
+      const cx = svg.getBoundingClientRect();
+      const x = ev.clientX - cx.left;
+      let m = 0;
+      c.forEach((q, i) => { if (Math.abs(q.x - x) < Math.abs(c[m].x - x)) m = i; });
+      const q = c[m];
+      guia.setAttribute('x1', q.x.toFixed(1)); guia.setAttribute('x2', q.x.toFixed(1));
+      bola.setAttribute('cx', q.x.toFixed(1)); bola.setAttribute('cy', q.y.toFixed(1));
+      guia.setAttribute('visibility', 'visible'); bola.setAttribute('visibility', 'visible');
+      dica.textContent = q.p.dia.split('-').reverse().join('/') + ' · ' + q.p.total + (q.p.total === 1 ? ' alteração' : ' alterações');
+      dica.hidden = false;
+      const larg = dica.offsetWidth; const ca = alvo.getBoundingClientRect();
+      dica.style.left = (cx.left - ca.left) + Math.min(Math.max(q.x - larg / 2, 0), w - larg) + 'px';
+      dica.style.top = (cx.top - ca.top) + Math.max(q.y - 42, 0) + 'px';
+    };
+    const esconder = () => { guia.setAttribute('visibility', 'hidden'); bola.setAttribute('visibility', 'hidden'); dica.hidden = true; };
+    svg.addEventListener('pointermove', mostrar);
+    svg.addEventListener('pointerdown', mostrar);
+    svg.addEventListener('pointerleave', esconder);
+  }
+
+  // Empresas por plano: barra única em fatias + lista com número e percentual (igual à "Distribuição da frota").
+  graficoPlanos(alvo, itens) {
+    alvo.replaceChildren();
+    const total = itens.reduce((t, x) => t + x.total, 0);
+    document.getElementById('pl-planos-total').textContent = total + (total === 1 ? ' empresa' : ' empresas');
+    if (!total) {
+      alvo.appendChild(el('p', 'texto-vazio', 'Nenhuma empresa ainda.'));
+      return;
+    }
+    const classes = ['frota-disp', 'frota-uso', 'frota-manut', 'frota-disp', 'frota-uso'];
+    const barra = el('div', 'frota-barra');
+    itens.filter((x) => x.total > 0).forEach((x, i) => {
+      const seg = el('span', 'frota-seg ' + classes[i % classes.length]);
+      seg.style.flexGrow = String(x.total);
+      seg.title = x.nome + ': ' + x.total;
+      barra.appendChild(seg);
+    });
+    const lista = el('ul', 'frota-lista');
+    itens.forEach((x, i) => {
+      const li = el('li');
+      const ponto = el('i', 'frota-ponto ' + classes[i % classes.length]);
+      li.append(ponto, el('span', 'frota-rotulo', x.nome), el('strong', 'frota-valor', String(x.total)), el('span', 'frota-pct', Math.round((x.total / total) * 100) + '%'));
+      lista.appendChild(li);
+    });
+    alvo.append(barra, lista);
+  }
+
+  // Maiores operações: uma linha por empresa, como "Ocupação por unidade" do Resumo.
   graficoEmpresas(alvo, lista) {
     alvo.replaceChildren();
     if (!lista.length) {
-      alvo.appendChild(el('p', 'pl-vazio', 'Nenhuma empresa ainda.'));
+      alvo.appendChild(el('p', 'texto-vazio', 'Nenhuma empresa ainda.'));
       return;
     }
     const maximo = Math.max(1, ...lista.map((e) => e.colaboradores + e.veiculos + e.alojamentos));
-    const series = [['colaboradores', 'Colaboradores'], ['veiculos', 'Veículos'], ['alojamentos', 'Alojamentos']];
     lista.forEach((e) => {
-      const linha = el('div', 'pl-hbarra');
       const total = e.colaboradores + e.veiculos + e.alojamentos;
-      linha.appendChild(el('span', 'pl-hnome', e.razaoSocial));
-      const trilho = el('div', 'pl-htrilho');
-      series.forEach(([k, rot], i) => {
-        if (!e[k]) return;
-        const seg = el('div');
-        seg.style.cssText = 'height:100%;background:' + CORES[i] + ';width:' + (e[k] / maximo) * 100 + '%';
-        seg.title = rot + ': ' + e[k];
-        trilho.appendChild(seg);
-      });
-      linha.append(trilho, el('span', 'pl-hvalor', num(total)));
-      alvo.appendChild(linha);
+      const caixa = el('div', 'unidade-resumo');
+      const topo = el('div', 'unidade-topo');
+      const nome = el('span', 'unidade-nome', e.razaoSocial);
+      nome.prepend(el('i', 'ponto-unidade'));
+      topo.append(nome, el('span', 'unidade-numeros', num(total) + ' itens'));
+      const fundo = el('div', 'barra-fundo');
+      const cheio = el('div', 'barra-preenchimento barra-verde');
+      cheio.style.width = Math.max(3, (total / maximo) * 100) + '%';
+      fundo.appendChild(cheio);
+      const det = el('p', 'unidade-disponibilidade', num(e.colaboradores) + ' colaboradores · ' + num(e.veiculos) + ' veículos · ' + num(e.alojamentos) + ' alojamentos');
+      caixa.append(topo, fundo, det);
+      alvo.appendChild(caixa);
     });
-    const legenda = el('ul', 'pl-legenda pl-legenda-linha');
-    series.forEach(([, rot], i) => {
-      const li = el('li');
-      const bola = el('span', 'pl-bola');
-      bola.style.background = CORES[i];
-      li.append(bola, document.createTextNode(rot));
-      legenda.appendChild(li);
-    });
-    alvo.appendChild(legenda);
   }
 
   async carregarResumo() {
@@ -315,17 +355,21 @@ export default class TelaPlataforma {
       this.cartaoKpi(r.cobrancaAtiva ? 'Receita mensal' : 'Receita mensal estimada', dinheiro(r.receitaMensalCentavos), r.cobrancaAtiva ? 'cobrança ligada' : 'cobrança desligada'),
       this.cartaoKpi('Bancos', kbTexto(r.bancoKb), num(r.veiculos) + ' veículos · ' + num(r.alojamentos) + ' alojamentos', false)
     );
-    this.graficoAtividade(document.getElementById('pl-graf-atividade'), r.atividade);
-    this.graficoRosca(document.getElementById('pl-graf-planos'), r.porPlano);
-    this.graficoEmpresas(document.getElementById('pl-graf-empresas'), r.topEmpresas);
+    this.graficoAtividade(document.getElementById('pl-graf-atividade'), r.atividade || []);
+    this.graficoPlanos(document.getElementById('pl-graf-planos'), r.porPlano || []);
+    this.graficoEmpresas(document.getElementById('pl-graf-empresas'), r.topEmpresas || []);
     const caixaAlertas = document.getElementById('pl-alertas');
     caixaAlertas.replaceChildren();
-    if (!r.alertas.length) caixaAlertas.appendChild(el('p', 'pl-alerta pl-alerta-ok', 'Tudo em ordem: nenhuma pendência.'));
-    r.alertas.forEach((a) => caixaAlertas.appendChild(el('p', 'pl-alerta pl-alerta-' + a.nivel, a.texto)));
+    if (!(r.alertas || []).length) caixaAlertas.appendChild(el('p', 'texto-vazio', 'Tudo em ordem: nenhuma pendência.'));
+    (r.alertas || []).forEach((a) => {
+      const item = el('div', 'alerta-item' + (a.nivel === 'erro' ? ' alerta-problema' : a.nivel === 'atencao' ? ' alerta-atencao' : ''));
+      item.appendChild(el('div', 'alerta-titulo', a.texto));
+      caixaAlertas.appendChild(item);
+    });
     const t = document.getElementById('pl-recentes');
     t.replaceChildren();
-    if (!r.recentes.length) this.vazio(t, 3, 'Nenhuma empresa ainda.');
-    r.recentes.forEach((e) => {
+    if (!(r.recentes || []).length) this.vazio(t, 3, 'Nenhuma empresa ainda.');
+    (r.recentes || []).forEach((e) => {
       const tr = el('tr');
       const plano = this.planos.find((p) => p.id === e.planoId);
       tr.append(this.celula(e.razaoSocial), this.celula(e.criadaEm || ''), this.celula(plano ? plano.nome : 'Sem plano'));
@@ -510,9 +554,9 @@ export default class TelaPlataforma {
         const tr = el('tr');
         const tdB = el('td');
         const trilho = el('div');
-        trilho.style.cssText = 'height:6px;border-radius:3px;background:var(--borda);overflow:hidden;min-width:80px';
+        trilho.style.cssText = 'height:6px;border-radius:3px;background:var(--claro-borda);overflow:hidden;min-width:80px';
         const barra = el('div');
-        barra.style.cssText = 'height:100%;background:var(--azul);width:' + Math.max(2, Math.round((x.linhas / maior) * 100)) + '%';
+        barra.style.cssText = 'height:100%;background:#3b82f6;width:' + Math.max(2, Math.round((x.linhas / maior) * 100)) + '%';
         trilho.appendChild(barra);
         tdB.appendChild(trilho);
         const tdN = this.celula(num(x.linhas));

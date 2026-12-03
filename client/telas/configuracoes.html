@@ -531,19 +531,20 @@
           <form id="form-minha-conta" class="bloco">
             <div class="bloco-cabecalho">
               <div class="conta-topo-perfil">
-                <div id="conta-avatar-previa" class="conta-avatar-grande">AD</div>
+                <button type="button" id="conta-avatar-botao" class="conta-avatar-botao" title="Trocar foto" aria-label="Trocar foto de perfil">
+                  <span id="conta-avatar-previa" class="conta-avatar-grande conta-avatar-xl">AD</span>
+                  <span class="conta-avatar-camera" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
+                </button>
                 <div>
                   <h2 id="conta-titulo-previa" class="bloco-titulo">Administrador</h2>
                   <p id="conta-login-previa" class="bloco-subtitulo">@admin · Perfil administrador</p>
+                  <div class="conta-foto-acoes">
+                    <input type="file" id="conta-foto-arquivo" accept="image/jpeg,image/png,image/webp" hidden>
+                    <button type="button" id="conta-foto-trocar" class="conta-link-acao">Trocar foto</button>
+                    <button type="button" id="conta-foto-remover" class="conta-link-acao conta-link-perigo" hidden>Remover</button>
+                  </div>
                 </div>
               </div>
-            </div>
-
-            <div class="conta-foto-acoes">
-              <input type="file" id="conta-foto-arquivo" accept="image/jpeg,image/png,image/webp" hidden>
-              <button type="button" id="conta-foto-trocar" class="btn-secundario btn-pequeno">Trocar foto</button>
-              <button type="button" id="conta-foto-remover" class="btn-secundario btn-pequeno" hidden>Remover foto</button>
-              <span class="campo-dica">JPG, PNG ou WebP. A imagem é reduzida e cortada em quadrado.</span>
             </div>
 
             <div class="grade-campos duas-colunas">
