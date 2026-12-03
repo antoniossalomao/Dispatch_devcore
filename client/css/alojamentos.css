@@ -183,6 +183,9 @@
 }
 .modal-card-aloj .gaveta-corpo { background-color: var(--claro-fundo); }
 .modal-card-aloj .quarto-card { background-color: var(--claro-cartao); }
+/* o detalhe fica ABAIXO dos modais que abrem por cima dele (alojar, novo quarto, ocorrência, editar):
+   todos têm z-index 100 e o detalhe vem depois no HTML, então sem isto ele cobria os outros */
+.modal-sobre-conteudo { z-index: 90; }
 @media (min-width: 781px) {
   .modal-sobre-conteudo { left: 256px; }
 }
