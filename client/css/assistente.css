@@ -393,7 +393,37 @@
   40% { opacity: 1; transform: scale(1); }
 }
 
+/* entrada da tela: o logo surge do centro com um anel suave e o resto sai dele, em cascata (~0,7 s) */
+.ia-boas-vindas .ia-avatar-grande { position: relative; overflow: visible; animation: ia-logo-entra 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.ia-boas-vindas .ia-avatar-grande::after {
+  content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  border: 1px solid var(--capacete, #cfad68); opacity: 0;
+  animation: ia-anel 0.7s ease-out 0.1s both;
+}
+.ia-boas-titulo { animation: ia-sobe 0.4s ease-out 0.15s both; }
+.ia-boas-texto { animation: ia-sobe 0.4s ease-out 0.22s both; }
+.ia-sugestoes-grade > * { animation: ia-sobe 0.4s ease-out both; }
+.ia-sugestoes-grade > :nth-child(1) { animation-delay: 0.28s; }
+.ia-sugestoes-grade > :nth-child(2) { animation-delay: 0.33s; }
+.ia-sugestoes-grade > :nth-child(3) { animation-delay: 0.38s; }
+.ia-sugestoes-grade > :nth-child(4) { animation-delay: 0.43s; }
+.ia-sugestoes-grade > :nth-child(n+5) { animation-delay: 0.48s; }
+
+@keyframes ia-logo-entra {
+  from { opacity: 0; transform: scale(0.55); filter: blur(6px); }
+  to { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+@keyframes ia-anel {
+  0% { opacity: 0.55; transform: scale(1); }
+  100% { opacity: 0; transform: scale(2.1); }
+}
+@keyframes ia-sobe {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .ia-boas-vindas .ia-avatar-grande, .ia-boas-vindas .ia-avatar-grande::after, .ia-boas-titulo, .ia-boas-texto, .ia-sugestoes-grade > * { animation: none; }
   .ia-msg, .ia-digitando i { animation: none; }
   .ia-mensagens { scroll-behavior: auto; }
 }
