@@ -869,6 +869,7 @@ class CargaExemplos {
       this.atores.push({ id: id });
       criados++;
     });
+    require('../services/FotosDemo').aplicar(db);
     // O admin do criar-banco também ganha e-mail, para entrar pelo e-mail na apresentação.
     db.prepare(
       "UPDATE usuario SET email = 'administracao@construtora-aguapei.com.br' WHERE login = 'admin' AND email IS NULL"

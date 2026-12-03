@@ -304,6 +304,7 @@ class Plataforma {
     this.registrarBancoLegado();
     this.garantirDevDoAmbiente();
     require('./Cobranca').semearPlanos();
+    require('./FotosDemo').aplicar(db);
   }
 }
 
