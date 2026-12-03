@@ -47,10 +47,6 @@ export default class TelaAlertas {
 
     this.campoBusca.addEventListener('input', () => this.desenhar());
 
-    document.getElementById('botao-atualizar-alertas').addEventListener('click', () => {
-      this.carregar();
-    });
-
     this.botaoMarcarTodas.addEventListener('click', () => {
       this.marcarTodas();
     });
