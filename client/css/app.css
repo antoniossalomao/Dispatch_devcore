@@ -455,7 +455,7 @@
 @media (max-width: 640px) { .pl-bancos { grid-template-columns: minmax(0, 1fr); } }
 
 /* Foto do perfil no lugar das iniciais */
-.com-foto { background-size: cover; background-position: center; color: transparent !important; font-size: 0 !important; }
+.com-foto { background-size: cover !important; background-position: center !important; background-repeat: no-repeat !important; color: transparent !important; font-size: 0 !important; }
 .conta-foto-acoes { display: flex; align-items: center; gap: 14px; margin-top: 6px; }
 .conta-avatar-botao { position: relative; padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; flex: none; }
 .conta-avatar-xl { width: 64px; height: 64px; font-size: 20px; }

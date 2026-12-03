@@ -177,7 +177,8 @@
         <div class="modal-corpo">
           <div class="campo-grupo">
             <label for="alojar-pessoa" class="campo-label">Colaborador *</label>
-            <select id="alojar-pessoa" class="config-select" required name="alojar-pessoa"></select>
+            <input type="text" id="alojar-pessoa" class="config-input" list="lista-alojar-pessoa" required name="alojar-pessoa" placeholder="Digite o nome ou a matrícula" autocomplete="off">
+            <datalist id="lista-alojar-pessoa"></datalist>
           </div>
         </div>
         <div class="modal-rodape">
@@ -213,7 +214,8 @@
             </div>
             <div class="campo-grupo">
               <label for="ocor-pessoa" class="campo-label">Pessoa envolvida</label>
-              <select id="ocor-pessoa" class="config-select" name="ocor-pessoa"></select>
+              <input type="text" id="ocor-pessoa" class="config-input" list="lista-ocor-pessoa" name="ocor-pessoa" placeholder="Ninguém (digite para buscar)" autocomplete="off">
+              <datalist id="lista-ocor-pessoa"></datalist>
             </div>
           </div>
           <div class="campo-grupo">
@@ -244,6 +246,7 @@
         <div class="filtro-abas">
           <button type="button" class="aba-item gaveta-aba ativa" data-gaveta="leitos">Mapa de leitos</button>
           <button type="button" class="aba-item gaveta-aba" data-gaveta="ocorrencias">Ocorrências (<span id="cont-ocorrencias">0</span>)</button>
+          <button type="button" class="aba-item gaveta-aba" data-gaveta="historico">Histórico (<span id="cont-historico">0</span>)</button>
         </div>
       </div>
 
@@ -255,6 +258,9 @@
         <div id="gaveta-secao-ocorrencias" class="gaveta-conteudo" hidden>
           <button type="button" id="botao-nova-ocorrencia" class="btn-secundario">+ Nova ocorrência</button>
           <div id="gaveta-lista-ocorrencias" class="timeline-lista"></div>
+        </div>
+        <div id="gaveta-secao-historico" class="gaveta-conteudo" hidden>
+          <div id="gaveta-lista-historico" class="timeline-lista"></div>
         </div>
       </div>
 
