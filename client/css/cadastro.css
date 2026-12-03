@@ -29,11 +29,14 @@
 }
 .cadastro-card.unico .login-entrar {
   width: 100%;
-  max-width: 520px;
+  max-width: 820px;
   background: transparent;
 }
 
 /* cadastro de empresa: tela própria, só o cartão no meio */
-.modal-cadastro .login-entrar { max-width: 600px; }
+.modal-cadastro .login-entrar { max-width: 820px; }
 .modal-cadastro .login-logo { font-size: var(--fs-20); margin: 0 0 14px; }
-.modal-cadastro .login-caixa { max-width: 520px; }
+.modal-cadastro .login-caixa { max-width: 720px; }
+.modal-cadastro .cadastro-form { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.modal-cadastro .cadastro-form > *, .modal-cadastro .campo-duplo { grid-column: 1 / -1; }
+.modal-cadastro .campo-duplo { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
