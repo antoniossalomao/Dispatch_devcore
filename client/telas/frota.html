@@ -3,9 +3,7 @@
         <h1 class="topo-titulo">Frota</h1>
         <span class="topo-data">Veículos, saídas, voltas e manutenções</span>
 </template>
-<template data-parte="acoes" data-classe=""><button type="button" id="botao-saida-geral" class="btn-secundario">Registrar saída</button>
-        <button type="button" id="botao-novo-veiculo" class="btn-primario">+ Novo veículo</button>
-</template>
+<template data-parte="acoes" data-classe=""></template>
 <template data-parte="conteudo" data-classe="conteudo">
 
       <section class="indicadores">
@@ -34,11 +32,15 @@
       <section class="bloco">
         <div class="bloco-cabecalho">
           <h2 class="bloco-titulo">Veículos</h2>
-          <select id="seletor-status" class="config-select select-curto" aria-label="Filtrar veículos por situação" name="seletor-status">
+          <div class="bloco-acoes">
+            <button type="button" id="botao-saida-geral" class="btn-secundario">Registrar saída</button>
+            <button type="button" id="botao-novo-veiculo" class="btn-primario">+ Novo veículo</button>
+            <select id="seletor-status" class="config-select select-curto" aria-label="Filtrar veículos por situação" name="seletor-status">
             <option value="ativos">Apenas ativos</option>
             <option value="inativos">Apenas inativos</option>
             <option value="todos">Todos</option>
           </select>
+          </div>
         </div>
         <div class="tabela-area">
           <table class="tabela">
