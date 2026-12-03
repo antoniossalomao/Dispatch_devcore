@@ -545,3 +545,12 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* detalhe do colaborador e do veículo: card central, igual às janelas de edição.
+   Fica abaixo dos modais que abrem por cima dele (editar, desativar), que têm z-index 100. */
+.modal-detalhe { z-index: 90; }
+.modal-card-detalhe {
+  max-width: 720px;
+  height: min(780px, calc(var(--alt-tela-d, 100dvh) - 32px));
+}
+.modal-card-detalhe .gaveta-corpo { background-color: var(--claro-fundo); }
