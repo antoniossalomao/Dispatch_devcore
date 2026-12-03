@@ -644,3 +644,6 @@ body::before {
 .hero .hm-por { padding: 0 0 0 14px; align-self: center; margin-left: 0; }
 .hero .hp-janela { max-height: 440px; }
 .hero-conteudo { padding-bottom: 0; }
+.hp-tela { display: block; width: 100%; height: auto; }
+.hero .hp-janela { max-height: none; }
+.hero .hero-produto { width: min(1180px, 100%); }
