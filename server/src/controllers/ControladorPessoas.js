@@ -462,6 +462,27 @@ class ControladorPessoas {
   // Só funciona com o banco ainda sem colaboradores, para nunca misturar com dados de verdade.
   carregarExemplos(req, res, next) {
     try {
+      const emProducao =
+        process.env.NODE_ENV === 'production' || Boolean(process.env.WEBSITE_SITE_NAME);
+      if (emProducao) {
+        return res.status(403).json({ erro: 'Carga de dados de demonstração indisponível em produção.' });
+      }
+      const cobranca = require('../services/Cobranca');
+      if (cobranca.ativa()) {
+        const contexto = require('../db/contexto');
+        const plataforma = require('../services/Plataforma');
+        const empresa = contexto.atual() ? plataforma.empresaPorId(contexto.atual().id) : null;
+        const plano = cobranca.planoDaEmpresa(empresa);
+        const limitado = ['colaboradores', 'alojamentos', 'veiculos'].some(
+          (recurso) => cobranca.limiteEfetivo(empresa, plano, recurso) !== null
+        );
+        if (limitado) {
+          return res.status(402).json({
+            erro: 'Carga de exemplos indisponível para planos com limite de recursos.',
+            limite: true
+          });
+        }
+      }
       const resumo = new CargaExemplos().carregar();
       res.json({
         mensagem:

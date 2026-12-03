@@ -492,8 +492,15 @@ class ControladorConfiguracoes {
       });
 
       const usuarioAtualizado = Object.assign({}, req.session.usuario);
+      const entrouEm = req.session.entrouEm || Date.now();
+      const agente = req.session.agente || String(req.get('user-agent') || '').slice(0, 200);
+      const suporteDev = req.session.suporteDev || null;
       req.session.regenerate((erroRegen) => {
         if (erroRegen) return next(erroRegen);
+        req.session.entrouEm = entrouEm;
+        req.session.ultimaAtividade = Date.now();
+        req.session.agente = agente;
+        if (suporteDev) req.session.suporteDev = suporteDev;
         req.session.usuario = usuarioAtualizado;
         req.session.save((erroSalvar) => {
           if (erroSalvar) return next(erroSalvar);
@@ -534,13 +541,12 @@ class ControladorConfiguracoes {
       }
 
       const empresa = plataforma.empresaPorId(contexto.atual().id);
-      const configurado = (process.env.APP_URL || '').trim().replace(/\/+$/, '');
       const resultado = await plataforma.convidarUsuario({
         empresa: empresa,
         nome: nome,
         email: emailConvidado,
         perfil: perfil,
-        enderecoBase: configurado || req.protocol + '://' + req.get('host'),
+        enderecoBase: plataforma.enderecoPublico(req),
         convidadoPor: req.session.usuario.nome
       });
 

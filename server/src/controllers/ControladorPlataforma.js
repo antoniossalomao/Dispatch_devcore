@@ -118,11 +118,20 @@ class ControladorPlataforma {
       banco.close();
     }
     if (!admin) return res.status(409).json({ erro: 'Essa empresa não tem admin ativo.' });
+    plataforma.naEmpresa(empresa, () => {
+      auditoria.registrarLog({
+        usuarioId: admin.id,
+        acao: 'alterou',
+        tabela: 'usuario',
+        registroId: admin.id,
+        resumo: 'Acesso de suporte DevCore iniciado por ' + dev.nome + ' (@' + dev.login + ')'
+      });
+    });
     req.session.regenerate((erro) => {
       if (erro) return next(erro);
       req.session.entrouEm = Date.now();
       req.session.ultimaAtividade = Date.now();
-      req.session.suporteDev = { id: dev.id, nome: dev.nome };
+      req.session.suporteDev = { id: dev.id, nome: dev.nome, login: dev.login };
       req.session.usuario = { id: admin.id, nome: admin.nome, login: admin.login, perfil: admin.perfil, empresaId: empresa.id };
       req.session.save((e) => (e ? next(e) : res.json({ destino: '/resumo' })));
     });
@@ -148,13 +157,12 @@ class ControladorPlataforma {
       if (plataforma.emailJaCadastrado(emailConvidado)) {
         return res.status(400).json({ erro: 'Já existe uma conta com esse e-mail.' });
       }
-      const configurado = (process.env.APP_URL || '').trim().replace(/\/+$/, '');
       const resultado = await plataforma.convidarUsuario({
         empresa: empresa,
         nome: nome,
         email: emailConvidado,
         perfil: 'admin',
-        enderecoBase: configurado || req.protocol + '://' + req.get('host'),
+        enderecoBase: plataforma.enderecoPublico(req),
         convidadoPor: 'A equipe DevCore'
       });
       res.status(201).json({
@@ -356,6 +364,7 @@ class ControladorPlataforma {
         if (outros === 0) return { status: 409, erro: 'Não dá para desativar o único admin ativo da empresa.' };
       }
       db.prepare('UPDATE usuario SET ativo = ? WHERE id = ?').run(ativo, uid);
+      if (!ativo) sessionStore.revogarPorUsuario(uid);
       return { status: 200 };
     });
     if (resultado.status !== 200) return res.status(resultado.status).json({ erro: resultado.erro });

@@ -375,6 +375,11 @@ class Servidor {
       if (err && err.type === 'entity.too.large') {
         return res.status(413).json({ erro: 'Os dados enviados são grandes demais para este pedido.' });
       }
+      if (err && err.mensagemPublica) {
+        console.error('Erro de configuração/requisição:', err.message);
+        if (res.headersSent) return next(err);
+        return res.status(err.status || 500).json({ erro: err.mensagemPublica });
+      }
       console.error('Erro não tratado no servidor:', err);
       if (res.headersSent) return next(err);
       res.status(500).json({ erro: 'Erro interno no servidor.' });
