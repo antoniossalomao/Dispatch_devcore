@@ -319,6 +319,14 @@ class TelaApresentacao {
           corpo.appendChild(tr);
         });
     };
+    // As abas têm quantidades diferentes de linhas (4, 3 e 2): o cartão reserva a altura da aba mais cheia para não ficar crescendo e encolhendo.
+    const caixa = cartao.querySelector('.pc-mov');
+    const medir = () => {
+      caixa.style.minHeight = '';
+      desenhar(0);
+      caixa.style.minHeight = caixa.offsetHeight + 'px';
+      desenhar(atual);
+    };
     const mostrar = (i) => {
       atual = i;
       abas.forEach((aba, n) => aba.setAttribute('aria-selected', n === i ? 'true' : 'false'));
@@ -333,8 +341,9 @@ class TelaApresentacao {
       });
     });
     mostrar(0);
-    window.addEventListener('resize', () => mostrar(atual));
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => mostrar(atual));
+    medir();
+    window.addEventListener('resize', () => { medir(); mostrar(atual); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { medir(); mostrar(atual); });
     if (this.reduzirMovimento) return;
     setInterval(() => {
       if (cartao.dataset.manual || document.hidden || !cartao.classList.contains('in')) return;
