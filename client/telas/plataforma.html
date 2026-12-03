@@ -8,31 +8,46 @@
 
       <div class="pl-paineis">
         <div id="pl-geral" class="config-secao" data-painel="geral">
-          <section class="indicadores pl-indicadores" id="pl-kpis"></section>
-          <div class="pl-linha-graficos">
-            <div class="bloco">
-              <div class="bloco-cabecalho bloco-cabecalho-simples"><div><h2 class="bloco-titulo">Atividade</h2><p class="bloco-subtitulo">Alterações registradas nos últimos 14 dias, todas as empresas</p></div></div>
-              <div class="pl-grafico" id="pl-graf-atividade"></div>
-            </div>
-            <div class="bloco">
-              <div class="bloco-cabecalho bloco-cabecalho-simples"><div><h2 class="bloco-titulo">Empresas por plano</h2></div></div>
-              <div class="pl-grafico" id="pl-graf-planos"></div>
-            </div>
+          <section class="indicadores" id="pl-kpis"></section>
+
+          <div class="grade-graficos">
+            <section class="bloco">
+              <div class="bloco-cabecalho bloco-cabecalho-simples">
+                <div><h2 class="bloco-titulo">Atividade</h2><p class="bloco-subtitulo">Alterações registradas nos últimos 14 dias, todas as empresas</p></div>
+                <span id="pl-atividade-pico" class="kpi-complemento">—</span>
+              </div>
+              <div id="pl-graf-atividade" class="grafico-area"></div>
+            </section>
+            <section class="bloco">
+              <div class="bloco-cabecalho bloco-cabecalho-simples">
+                <div><h2 class="bloco-titulo">Resumo da atividade</h2><p class="bloco-subtitulo">Indicadores da série ao lado</p></div>
+              </div>
+              <div id="pl-atividade-resumo" class="ocupacao-resumo"></div>
+            </section>
+            <section class="bloco">
+              <div class="bloco-cabecalho bloco-cabecalho-simples">
+                <div><h2 class="bloco-titulo">Empresas por plano</h2><p class="bloco-subtitulo">Distribuição atual</p></div>
+                <span id="pl-planos-total" class="kpi-complemento">—</span>
+              </div>
+              <div id="pl-graf-planos" class="plateau-grade pl-planos"></div>
+            </section>
           </div>
-          <div class="pl-linha-graficos">
-            <div class="bloco">
+
+          <div class="pl-duas">
+            <section class="bloco">
               <div class="bloco-cabecalho bloco-cabecalho-simples"><div><h2 class="bloco-titulo">Maiores operações</h2><p class="bloco-subtitulo">Colaboradores, veículos e alojamentos ativos</p></div></div>
-              <div class="pl-grafico" id="pl-graf-empresas"></div>
-            </div>
-            <div class="bloco">
+              <div id="pl-graf-empresas" class="lista-unidades"></div>
+            </section>
+            <section class="bloco">
               <div class="bloco-cabecalho bloco-cabecalho-simples"><div><h2 class="bloco-titulo">Atenção</h2><p class="bloco-subtitulo">O que precisa de ação</p></div></div>
-              <div class="pl-alertas" id="pl-alertas"></div>
-            </div>
+              <div id="pl-alertas" class="lista-alertas"></div>
+            </section>
           </div>
-          <div class="bloco">
+
+          <section class="bloco pl-bloco-solto">
             <div class="bloco-cabecalho bloco-cabecalho-simples"><h2 class="bloco-titulo">Cadastros recentes</h2></div>
             <div class="tabela-area"><table class="tabela"><thead><tr><th>Empresa</th><th>Criada em</th><th>Plano</th></tr></thead><tbody id="pl-recentes"></tbody></table></div>
-          </div>
+          </section>
         </div>
 
         <div id="pl-empresas" class="config-secao" data-painel="empresas" hidden>
