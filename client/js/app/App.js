@@ -127,7 +127,7 @@ class App {
       if (acao.de && acao.ate) {
         document.getElementById('rel-de').value = acao.de;
         document.getElementById('rel-ate').value = acao.ate;
-        document.getElementById('botao-atualizar').click();
+        document.getElementById('rel-ate').dispatchEvent(new Event('change', { bubbles: true }));
       }
       if (acao.aba) {
         const aba = document.querySelector('.rel-aba[data-aba="' + acao.aba + '"]');

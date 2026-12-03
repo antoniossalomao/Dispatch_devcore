@@ -165,3 +165,33 @@
   body.imprimindo-relatorio .rel-gerado { border: none; box-shadow: none; background: #fff; color: #000; }
   body.imprimindo-relatorio .rel-gerado * { color: #000 !important; border-color: #ccc !important; animation: none !important; }
 }
+
+/* Filtro de período: botão no cabeçalho da grade, com painel De/Até */
+.filtro-periodo { position: relative; }
+.filtro-periodo-botao { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.filtro-periodo-painel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 40;
+  display: grid;
+  grid-template-columns: auto 150px;
+  align-items: center;
+  gap: 10px 12px;
+  padding: 14px 16px;
+  background: var(--claro-cartao, #fff);
+  border: 1px solid var(--claro-borda, #e5e7eb);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.35);
+}
+.filtro-periodo-painel[hidden] { display: none; }
+.rel-topo { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+.rel-topo .rel-abas { margin-bottom: 0; }
+@media (max-width: 780px) {
+  .filtro-periodo-painel { right: auto; left: 0; }
+}
+
+/* ações da tela (novo, registrar, atualizar...) no cabeçalho da grade, à esquerda do último controle */
+.bloco-acoes { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 12px; margin-left: auto; }
+.bloco-acoes > :is(.btn-primario, .btn-secundario, .btn-fantasma) { height: 40px; padding-inline: 18px; font-size: 14px; }
+.bloco-acoes > .seletor-status { margin: 0; }

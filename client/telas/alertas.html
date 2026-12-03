@@ -3,10 +3,7 @@
         <h1 class="topo-titulo">Alertas e pendências</h1>
         <span class="topo-data">CNH, documentos, ocorrências e devoluções atrasadas</span>
 </template>
-<template data-parte="acoes" data-classe="">
-        <button type="button" id="botao-atualizar-alertas" class="btn-secundario">Atualizar</button>
-        <button type="button" id="botao-marcar-todas-alertas" class="btn-primario" disabled>Marcar todas como lidas</button>
-</template>
+<template data-parte="acoes" data-classe=""></template>
 <template data-parte="conteudo" data-classe="conteudo">
 
       <section class="indicadores">
@@ -65,7 +62,11 @@
               <button type="button" class="aba-item alerta-aba" data-filtro="todos">Todos</button>
             </div>
           </div>
-          <span id="alertas-contagem" class="kpi-complemento"></span>
+          <div class="bloco-acoes">
+            <button type="button" id="botao-atualizar-alertas" class="btn-secundario">Atualizar</button>
+            <button type="button" id="botao-marcar-todas-alertas" class="btn-primario" disabled>Marcar todas como lidas</button>
+            <span id="alertas-contagem" class="kpi-complemento"></span>
+          </div>
         </div>
 
         <div id="alertas-lista" class="lista-alertas">
