@@ -199,6 +199,10 @@ export default class TelaPlataforma {
   // Área suave com os registros dos últimos 14 dias; passar o mouse num ponto mostra o dia e o total.
   graficoAtividade(alvo, serie) {
     alvo.replaceChildren();
+    if (serie.length < 2) {
+      alvo.appendChild(el('p', 'pl-vazio', 'Sem dados de atividade ainda.'));
+      return;
+    }
     const L = 640; const A = 230; const e = 36; const d = 26; const topo = 16; const base = 188;
     const svg = this.svg(L, A);
     const defs = this.no(svg, 'defs');
@@ -315,17 +319,17 @@ export default class TelaPlataforma {
       this.cartaoKpi(r.cobrancaAtiva ? 'Receita mensal' : 'Receita mensal estimada', dinheiro(r.receitaMensalCentavos), r.cobrancaAtiva ? 'cobrança ligada' : 'cobrança desligada'),
       this.cartaoKpi('Bancos', kbTexto(r.bancoKb), num(r.veiculos) + ' veículos · ' + num(r.alojamentos) + ' alojamentos', false)
     );
-    this.graficoAtividade(document.getElementById('pl-graf-atividade'), r.atividade);
-    this.graficoRosca(document.getElementById('pl-graf-planos'), r.porPlano);
-    this.graficoEmpresas(document.getElementById('pl-graf-empresas'), r.topEmpresas);
+    this.graficoAtividade(document.getElementById('pl-graf-atividade'), r.atividade || []);
+    this.graficoRosca(document.getElementById('pl-graf-planos'), r.porPlano || []);
+    this.graficoEmpresas(document.getElementById('pl-graf-empresas'), r.topEmpresas || []);
     const caixaAlertas = document.getElementById('pl-alertas');
     caixaAlertas.replaceChildren();
-    if (!r.alertas.length) caixaAlertas.appendChild(el('p', 'pl-alerta pl-alerta-ok', 'Tudo em ordem: nenhuma pendência.'));
-    r.alertas.forEach((a) => caixaAlertas.appendChild(el('p', 'pl-alerta pl-alerta-' + a.nivel, a.texto)));
+    if (!(r.alertas || []).length) caixaAlertas.appendChild(el('p', 'pl-alerta pl-alerta-ok', 'Tudo em ordem: nenhuma pendência.'));
+    (r.alertas || []).forEach((a) => caixaAlertas.appendChild(el('p', 'pl-alerta pl-alerta-' + a.nivel, a.texto)));
     const t = document.getElementById('pl-recentes');
     t.replaceChildren();
-    if (!r.recentes.length) this.vazio(t, 3, 'Nenhuma empresa ainda.');
-    r.recentes.forEach((e) => {
+    if (!(r.recentes || []).length) this.vazio(t, 3, 'Nenhuma empresa ainda.');
+    (r.recentes || []).forEach((e) => {
       const tr = el('tr');
       const plano = this.planos.find((p) => p.id === e.planoId);
       tr.append(this.celula(e.razaoSocial), this.celula(e.criadaEm || ''), this.celula(plano ? plano.nome : 'Sem plano'));
