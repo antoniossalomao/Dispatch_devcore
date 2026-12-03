@@ -297,6 +297,8 @@ class App {
             this.aplicarFoto(resposta && resposta.ok && resposta.dados ? resposta.dados.foto : null);
             this.ehDev = Boolean(usuario && usuario.perfil === 'dev');
             document.body.classList.toggle('modo-dev', this.ehDev);
+            const logo = document.querySelector('.menu-marca-link');
+            if (logo) logo.setAttribute('href', this.ehDev ? 'plataforma' : 'resumo');
             document.querySelectorAll('[data-somente-dev]').forEach((e) => { e.hidden = !this.ehDev; });
             const sair = document.getElementById('botao-sair');
             if (sair && resposta && resposta.dados && resposta.dados.suporteDev) {
@@ -440,11 +442,17 @@ class App {
       this.perfilConferido = true;
       if (eu && eu.ok && eu.dados.usuario) {
         const dev = eu.dados.usuario.perfil === 'dev';
+        this.perfilDev = dev;
         if (dev !== Boolean(TELAS[rota] && TELAS[rota].somenteDev)) {
           window.location.replace(dev ? '/plataforma' : '/resumo');
           return false;
         }
       }
+    }
+    // Clique no logo ou em qualquer link de empresa: a equipe DevCore continua só na Plataforma.
+    if (this.perfilDev && !(TELAS[rota] && TELAS[rota].somenteDev)) {
+      this.roteador.ir('plataforma');
+      return false;
     }
     if (this.telaAtual && !(await this.podeSair())) return false;
     if (numero !== this.pedido) return true;
