@@ -32,3 +32,8 @@
   max-width: 520px;
   background: transparent;
 }
+
+/* cadastro de empresa: tela própria, só o cartão no meio */
+.modal-cadastro .login-entrar { max-width: 600px; }
+.modal-cadastro .login-logo { font-size: var(--fs-20); margin: 0 0 14px; }
+.modal-cadastro .login-caixa { max-width: 520px; }
