@@ -217,6 +217,7 @@ export default class TelaRelatorios {
       });
     });
 
+    document.getElementById('rel-exportar').addEventListener('click', () => this.exportarCsv());
     document.querySelectorAll('.rel-aba').forEach((botao) => {
       botao.addEventListener('click', () => {
         this.mostrarAba(botao.dataset.aba);
@@ -356,6 +357,29 @@ export default class TelaRelatorios {
       secao.hidden = secao.id !== 'aba-' + nome;
     });
     if (nome === 'dirigindo') this.carregarVeiculosSelect();
+    this.abaAtual = nome;
+    const exp = document.getElementById('rel-exportar');
+    if (exp) exp.hidden = ['frota', 'pessoas', 'movimentacoes'].indexOf(nome) === -1;
+  }
+
+  // Exporta a tabela da aba atual (o que está na tela, com os filtros aplicados) em CSV para planilha.
+  exportarCsv() {
+    const tabela = document.querySelector('#aba-' + this.abaAtual + ' table');
+    if (!tabela) return;
+    const celula = (valor) => {
+      const bruto = String(valor || '').replace(/\s+/g, ' ').trim();
+      const seguro = /^[=+\-@]/.test(bruto) ? "'" + bruto : bruto;
+      return /[;"\r\n]/.test(seguro) ? '"' + seguro.replace(/"/g, '""') + '"' : seguro;
+    };
+    const linhas = Array.from(tabela.querySelectorAll('tr'))
+      .filter((tr) => !tr.classList.contains('linha-esqueleto') && !tr.querySelector('.texto-vazio'))
+      .map((tr) => Array.from(tr.children).map((td) => celula(Array.from(td.childNodes).map((n) => n.textContent.trim()).filter(Boolean).join(' · '))).join(';'));
+    if (linhas.length < 2) return;
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob(['\ufeff' + linhas.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+    link.download = 'relatorio-' + this.abaAtual + '-' + new Date().toISOString().slice(0, 10) + '.csv';
+    link.click();
+    URL.revokeObjectURL(link.href);
   }
 
   barra(classeExtra) {

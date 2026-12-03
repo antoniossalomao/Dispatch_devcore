@@ -212,3 +212,5 @@
 .rel-hbarra.pico .rel-hcol { background: var(--destaque, #2f6fde); }
 .rel-hbarra b { text-align: right; font-weight: 500; color: var(--claro-texto); font-variant-numeric: tabular-nums; }
 @media (max-width: 900px) { .rel-mov-layout { grid-template-columns: 1fr; } }
+.rel-topo #rel-exportar { margin-left: auto; }
+.rel-topo #rel-exportar[hidden] { display: none; }
