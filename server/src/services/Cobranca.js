@@ -86,7 +86,7 @@ class Cobranca {
 
   // Planos iniciais (só se a tabela estiver vazia). Preços e limites são pontos de partida: a DevCore ajusta em /plataforma.
   semearPlanos() {
-    if (plataformaDb.prepare('SELECT 1 FROM plano LIMIT 1').get()) return;
+    if (plataformaDb.prepare('SELECT 1 FROM plano LIMIT 1').get()) return this.migrarPlanoInicial();
     const inserir = plataformaDb.prepare(
       'INSERT INTO plano (nome, preco_centavos, limite_usuarios, limite_colaboradores, limite_veiculos, limite_alojamentos, ia, telegram) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
     );
@@ -95,9 +95,16 @@ class Cobranca {
     inserir.run('Ilimitado', 79900, null, null, null, null, 1, 1);
     // Personalizado: sem limite no plano; os limites e o preço são combinados empresa a empresa (limites_json).
     inserir.run('Personalizado', 0, null, null, null, null, 1, 1);
-    // Primeira vez que os planos existem: quem já era cliente fica no Ilimitado (nada muda para ele).
+    this.migrarPlanoInicial();
+  }
+
+  // Uma vez só (marcado em user_version): quem já era cliente antes dos planos fica no Ilimitado, sem mudar nada para ele.
+  migrarPlanoInicial() {
+    const versao = plataformaDb.prepare('PRAGMA user_version').get().user_version;
+    if (versao >= 1) return;
     const ilimitado = plataformaDb.prepare("SELECT id FROM plano WHERE nome = 'Ilimitado'").get();
-    plataformaDb.prepare('UPDATE empresa SET plano_id = ? WHERE plano_id IS NULL').run(ilimitado.id);
+    if (ilimitado) plataformaDb.prepare('UPDATE empresa SET plano_id = ? WHERE plano_id IS NULL').run(ilimitado.id);
+    plataformaDb.exec('PRAGMA user_version = 1');
   }
 
   // Empresa nova começa no plano Básico.
