@@ -57,6 +57,16 @@
           </div>
         </button>
 
+        <button type="button" class="config-nav-item" data-aba="plano" data-admin>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>
+          </svg>
+          <div>
+            <span class="nav-item-titulo">Plano</span>
+            <span class="nav-item-sub">Uso, limites e vencimento</span>
+          </div>
+        </button>
+
         <button type="button" class="config-nav-item" data-aba="conta">
           <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
@@ -439,6 +449,19 @@
             </div>
           </div>
 
+        </div>
+
+        <!-- PLANO -->
+        <div id="painel-plano" class="config-secao" data-admin hidden>
+          <div class="bloco">
+            <div class="bloco-cabecalho bloco-cabecalho-simples">
+              <div>
+                <h2 class="bloco-titulo" id="plano-titulo">Plano</h2>
+                <p class="bloco-descricao" id="plano-aviso"></p>
+              </div>
+            </div>
+            <div class="bloco-corpo" id="plano-uso"></div>
+          </div>
         </div>
 
         <!-- SEGURANÇA E DADOS -->

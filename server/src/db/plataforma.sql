@@ -68,3 +68,28 @@ CREATE TABLE IF NOT EXISTS sessao (
 );
 CREATE INDEX IF NOT EXISTS idx_sessao_usuario ON sessao (empresa_id, usuario_id);
 CREATE INDEX IF NOT EXISTS idx_sessao_expira ON sessao (expira_em);
+
+
+-- planos que a DevCore vende. Os limites só valem com a cobrança ligada (COBRANCA_ATIVA=true). NULL = sem limite
+CREATE TABLE IF NOT EXISTS plano (
+    id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+    nome                TEXT NOT NULL UNIQUE,
+    preco_centavos      INTEGER NOT NULL DEFAULT 0, -- por mês
+    limite_usuarios     INTEGER,
+    limite_colaboradores INTEGER,
+    limite_veiculos     INTEGER,
+    limite_alojamentos  INTEGER,
+    ia                  INTEGER NOT NULL DEFAULT 1, -- assistente de IA liberado
+    telegram            INTEGER NOT NULL DEFAULT 1,
+    ativo               INTEGER NOT NULL DEFAULT 1
+);
+
+-- cada pagamento recebido ou cobrado (alimentado pelo webhook do provedor de cobrança)
+CREATE TABLE IF NOT EXISTS pagamento (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    empresa_id   INTEGER NOT NULL REFERENCES empresa(id),
+    externo_id   TEXT UNIQUE, -- id do pagamento no provedor
+    evento       TEXT NOT NULL,
+    valor_centavos INTEGER,
+    recebido_em  TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+);

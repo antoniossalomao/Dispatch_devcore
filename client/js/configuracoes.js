@@ -19,6 +19,7 @@ export default class TelaConfiguracoes {
       alertas: document.getElementById('painel-alertas'),
       usuarios: document.getElementById('painel-usuarios'),
       seguranca: document.getElementById('painel-seguranca'),
+      plano: document.getElementById('painel-plano'),
       conta: document.getElementById('painel-conta'),
       personalizacao: document.getElementById('painel-personalizacao')
     };
@@ -389,6 +390,47 @@ export default class TelaConfiguracoes {
     this.usuarioRedefinindoId = null;
     this.mostrarToast(resposta.dados.mensagem, 'ok');
     this.carregarDados();
+  }
+
+  async carregarPlano() {
+    const resposta = await chamarApi('/api/configuracoes/plano');
+    if (!resposta.ok) return;
+    const r = resposta.dados;
+    const titulo = document.getElementById('plano-titulo');
+    const aviso = document.getElementById('plano-aviso');
+    const alvo = document.getElementById('plano-uso');
+    titulo.textContent = r.plano ? 'Plano ' + r.plano.nome : 'Sem plano definido';
+    const partes = [];
+    if (!r.ativa) partes.push('Cobrança desativada: uso sem limites.');
+    else if (r.situacao.estado === 'suspensa') partes.push('Plano vencido: o sistema está só para consulta até a regularização.');
+    else if (r.situacao.estado === 'tolerancia') partes.push('Pagamento em atraso há ' + r.situacao.diasAtraso + ' dia(s). Regularize para não suspender.');
+    if (r.vencimento) partes.push('Vencimento: ' + r.vencimento.split('-').reverse().join('/') + '.');
+    if (r.plano && r.plano.precoCentavos) partes.push('Valor: R$ ' + (r.plano.precoCentavos / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) + '/mês.');
+    aviso.textContent = partes.join(' ');
+    alvo.replaceChildren();
+    const itens = [['usuarios', 'Usuários'], ['colaboradores', 'Colaboradores'], ['veiculos', 'Veículos'], ['alojamentos', 'Alojamentos']];
+    itens.forEach(([chave, rotulo]) => {
+      const limite = r.plano ? r.plano.limites[chave] : null;
+      const usado = r.uso[chave] || 0;
+      const linha = document.createElement('div');
+      linha.className = 'plano-linha';
+      const texto = document.createElement('span');
+      texto.textContent = rotulo + ': ' + usado + ' de ' + (limite === null || limite === undefined ? 'ilimitado' : limite);
+      linha.appendChild(texto);
+      if (limite) {
+        const barra = document.createElement('progress');
+        barra.max = limite;
+        barra.value = Math.min(usado, limite);
+        linha.appendChild(barra);
+      }
+      alvo.appendChild(linha);
+    });
+    if (r.plano) {
+      const rec = document.createElement('p');
+      rec.className = 'bloco-descricao';
+      rec.textContent = 'Assistente de IA: ' + (r.plano.ia ? 'incluído' : 'não incluído') + ' · Alertas por Telegram: ' + (r.plano.telegram ? 'incluído' : 'não incluído');
+      alvo.appendChild(rec);
+    }
   }
 
   async carregarSeguranca() {
@@ -957,6 +999,7 @@ export default class TelaConfiguracoes {
         this.desenharUsuarios();
         this.desenharConvites(resposta.dados.convites || []);
         this.carregarSeguranca();
+        this.carregarPlano();
       }
 
       const eu = resposta.dados.meuUsuario;

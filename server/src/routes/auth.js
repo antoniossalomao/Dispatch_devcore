@@ -14,6 +14,7 @@ router.post('/confirmar-empresa', controlador.confirmarEmpresa.bind(controlador)
 router.get('/convite/:token', controlador.consultarConvite.bind(controlador));
 router.post('/convite/:token', controlador.aceitarConvite.bind(controlador));
 router.get('/eu', controlador.consultarSessao.bind(controlador));
+router.post('/voltar-painel', controlador.voltarAoPainel.bind(controlador));
 router.post('/sair', controlador.sair.bind(controlador));
 // Login com Google: status (mostra ou esconde o botão), ida ao Google e volta com o código.
 router.get('/google/status', controladorGoogle.googleStatus.bind(controladorGoogle));
