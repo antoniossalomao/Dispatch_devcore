@@ -456,7 +456,24 @@
 
 /* Foto do perfil no lugar das iniciais */
 .com-foto { background-size: cover; background-position: center; color: transparent !important; font-size: 0 !important; }
-.conta-foto-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.conta-foto-acoes { display: flex; align-items: center; gap: 14px; margin-top: 6px; }
+.conta-avatar-botao { position: relative; padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; flex: none; }
+.conta-avatar-xl { width: 64px; height: 64px; font-size: 20px; }
+.conta-avatar-camera { position: absolute; right: -2px; bottom: -2px; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--claro-cartao); color: var(--claro-texto); border: 1px solid var(--claro-borda); box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+.conta-avatar-botao:hover .conta-avatar-camera { background: var(--destaque, #2f6fde); color: #fff; border-color: transparent; }
+.conta-avatar-botao:focus-visible { outline: 2px solid var(--foco, #2f6fde); outline-offset: 2px; }
+.conta-link-acao { padding: 0; border: 0; background: none; font: inherit; font-size: 13px; color: var(--destaque, #2f6fde); cursor: pointer; }
+.conta-link-acao:hover { text-decoration: underline; }
+.conta-link-perigo { color: var(--erro-claro-texto, #b3403a); }
+.recorte-area { display: grid; gap: 14px; justify-items: center; }
+.recorte-quadro { position: relative; width: 280px; height: 280px; border-radius: 12px; overflow: hidden; background: #111; touch-action: none; cursor: grab; }
+.recorte-quadro:active { cursor: grabbing; }
+.recorte-quadro canvas { display: block; }
+.recorte-mascara { position: absolute; inset: 0; pointer-events: none; border-radius: 50%; box-shadow: 0 0 0 200px rgba(0,0,0,.55); outline: 2px solid rgba(255,255,255,.85); outline-offset: -1px; }
+.recorte-zoom { display: flex; align-items: center; gap: 10px; width: 280px; font-size: 12px; color: var(--claro-texto-fraco); }
+.recorte-zoom input { flex: 1; }
+.recorte-dica { margin: 0; font-size: 12px; color: var(--claro-texto-fraco); text-align: center; }
+
 
 /* Tela Plataforma (equipe DevCore) */
 .pl-paineis { min-width: 0; }
