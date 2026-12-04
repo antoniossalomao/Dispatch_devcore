@@ -413,6 +413,7 @@ class TelaApresentacao {
     const rostos = Array.from(document.querySelectorAll('.rosto'));
     const nome = document.getElementById('rosto-nome');
     const posicao = document.getElementById('rosto-pos');
+    const cargo = document.getElementById('rosto-cargo');
     if (!rostos.length) return;
     let atual = 0;
     const mostrar = (indice) => {
@@ -424,6 +425,8 @@ class TelaApresentacao {
         rosto.setAttribute('aria-current', distancia === 0 ? 'true' : 'false');
       });
       nome.textContent = rostos[atual].dataset.nome;
+      cargo.textContent = rostos[atual].dataset.cargo || '';
+      cargo.hidden = !cargo.textContent;
       posicao.textContent = 'Integrante ' + (atual + 1) + ' de ' + rostos.length;
     };
     document.getElementById('rosto-prox').addEventListener('click', () => mostrar(atual + 1));
