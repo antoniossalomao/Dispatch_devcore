@@ -151,7 +151,7 @@ class TelaApresentacao {
     return elemento;
   }
 
-  /* ===== seção Dispatch: uma linha por tela ===== */
+  // seção Dispatch: uma linha por tela
 
   montarTelas() {
     const lista = document.getElementById('lista-telas');
@@ -206,7 +206,7 @@ class TelaApresentacao {
     ]);
   }
 
-  /* ===== seção Planos: cada linha abre a janela com os recursos ===== */
+  // seção Planos: cada linha abre a janela com os recursos
 
   configurarPlanos() {
     const cartoes = Array.from(document.querySelectorAll('.plano'));
@@ -448,7 +448,7 @@ class TelaApresentacao {
     );
   }
 
-  /* ===== janela de detalhes (usada pelas telas e pelos planos) ===== */
+  // janela de detalhes (usada pelas telas e pelos planos)
 
   configurarJanela() {
     this.botaoAnterior.addEventListener('click', () => this.irPara(this.listaJanela, this.indiceJanela - 1));
@@ -513,7 +513,7 @@ class TelaApresentacao {
     this.textoPosicao.textContent = indice + 1 + ' de ' + lista.length;
   }
 
-  /* ===== menu do celular ===== */
+  // menu do celular
 
   configurarMenuCelular() {
     this.botaoMenu.addEventListener('click', () => this.abrirMenu(this.gaveta.hidden));
@@ -536,7 +536,7 @@ class TelaApresentacao {
     this.botaoMenu.textContent = aberto ? 'Fechar' : 'Menu';
   }
 
-  /* ===== animações de entrada ===== */
+  // animações de entrada
 
   // Marca os elementos que vão animar. Cada classe tem a animação dela no CSS:
   // rv = sobe e aparece, wipe = imagem abre como cortina, split = título sobe palavra por palavra.
@@ -633,7 +633,7 @@ class TelaApresentacao {
     requestAnimationFrame(passo);
   }
 
-  /* ===== rolagem ===== */
+  // rolagem
 
   // Lenis deixa a rolagem do mouse suave. O arquivo fica em js/vendor porque o site só aceita scripts do próprio domínio.
   configurarRolagemSuave() {
@@ -794,7 +794,7 @@ class TelaApresentacao {
     }, 900);
   }
 
-  /* ===== cursor sobre as telas ===== */
+  // cursor sobre as telas
 
   configurarCursor() {
     if (!this.mouseFino) return;
@@ -819,7 +819,7 @@ class TelaApresentacao {
       'translate(' + this.cursorX.toFixed(1) + 'px, ' + this.cursorY.toFixed(1) + 'px)';
   }
 
-  /* ===== laço de animação: roda a cada quadro da tela ===== */
+  // laço de animação: roda a cada quadro da tela
 
   iniciarLaco() {
     const quadro = (tempo) => {
