@@ -253,3 +253,16 @@ html[data-tema="claro"] .faixa { background: transparent; border-block-color: va
   .hero-ctas .btn { width: min(320px, 100%); justify-content: center; }
   .hero-titulo { font-size: clamp(32px, 9.4vw, 40px); }
 }
+
+
+/* ===== desempenho: menos trabalho de pintura por quadro ===== */
+/* névoa do fundo: parada e sem blur (os gradientes já são suaves); a animação e o filtro repintavam a tela inteira a cada quadro */
+html[data-tema="claro"] body::before { filter: none; animation: none; }
+/* curvas de nível: só a entrada, sem loop de escala/rotação (eram 30+ caminhos SVG animados para sempre) */
+.rota-topo path { animation: topo-entra 1.8s ease-out backwards; }
+.topo-secao .rota-topo path { animation: none; }
+/* pontos que andam nas rotas: sem sombra por filtro */
+.rota-ponto { filter: none; }
+/* o que está fora da tela não anima */
+.hero-fundo.fora *, .hero-fundo.fora { animation-play-state: paused !important; }
+.hero-fundo.fora .rota-ponto { display: none; }
