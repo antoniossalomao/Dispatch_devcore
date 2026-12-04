@@ -1,0 +1,126 @@
+/* Landing: tema claro (opcional, botão no cabeçalho).
+   Só vale com <html data-tema="claro">. Fundo cinza-azulado suave (nada de branco puro);
+   "Peças do sistema" (+ faixa) e "Planos" continuam escuros, com gradiente nas bordas, sem corte seco. */
+
+.alterna-tema {
+  display: inline-grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 1px solid var(--line-forte); border-radius: 9px;
+  background: transparent; color: var(--fg); cursor: pointer; transition: background 0.25s, border-color 0.25s;
+}
+.alterna-tema:hover { background: var(--line); }
+.alterna-tema svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.alterna-tema .i-sol { display: none; }
+html[data-tema="claro"] .alterna-tema .i-sol { display: block; }
+html[data-tema="claro"] .alterna-tema .i-lua { display: none; }
+nav .alterna-tema { margin-left: 4px; }
+
+html[data-tema="claro"] {
+  --bg: #e3e8ef;
+  --bg2: #dbe1e9;
+  --card: #eef1f6;
+  --fg: #10161d;
+  --muted: #536071;
+  --line: rgba(16, 24, 40, 0.10);
+  --line-forte: rgba(16, 24, 40, 0.18);
+  --accent: #2f6fde;
+  --accent-forte: #2f6fde;
+  --escuro: #0b0d0f;
+  --claro: #e3e8ef;
+  --claro2: #dbe1e9;
+  color-scheme: light;
+}
+html[data-tema="claro"] body { background: var(--bg); }
+html[data-tema="claro"] ::selection { color: #fff; }
+
+/* névoa e véus */
+html[data-tema="claro"] body::before {
+  background:
+    radial-gradient(55% 45% at 16% 14%, rgba(47, 111, 222, 0.14), transparent 70%),
+    radial-gradient(50% 42% at 86% 86%, rgba(47, 111, 222, 0.10), transparent 70%);
+}
+html[data-tema="claro"] .faq { background: rgba(255, 255, 255, 0.28); }
+html[data-tema="claro"] .equipe, html[data-tema="claro"] .faq, html[data-tema="claro"] .projetos, html[data-tema="claro"] .manifesto, html[data-tema="claro"] .contato { border-top-color: var(--line); }
+
+/* cabeçalho */
+html[data-tema="claro"] header.solido, html[data-tema="claro"] header.aberto { background: rgba(227, 232, 239, 0.82); }
+html[data-tema="claro"] #gaveta { background: rgba(227, 232, 239, 0.98); }
+html[data-tema="claro"] .marca img, html[data-tema="claro"] .dc-marca img, html[data-tema="claro"] footer img[src*="devcore"] { filter: invert(1) brightness(0.28); }
+
+/* abertura */
+html[data-tema="claro"] .hf-brilho { background: radial-gradient(closest-side, rgba(47, 111, 222, 0.22), rgba(47, 111, 222, 0.05) 60%, transparent); }
+html[data-tema="claro"] .hero-produto::before { background: radial-gradient(closest-side, rgba(47, 111, 222, 0.28), transparent); }
+html[data-tema="claro"] .hp-janela { box-shadow: 0 40px 90px -35px rgba(16, 24, 40, 0.55), 0 0 0 1px rgba(16, 24, 40, 0.06); }
+html[data-tema="claro"] .hero-titulo em { background-image: linear-gradient(95deg, #2f6fde 0%, #4f8cff 50%, #2f6fde 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; }
+html[data-tema="claro"] .hero-ctas .btn.solido { background: var(--fg); color: #fff; box-shadow: 0 10px 26px -12px rgba(16, 24, 40, 0.6); }
+html[data-tema="claro"] .hero-ctas .btn.solido:hover { background: #28313c; }
+html[data-tema="claro"] .hero-ctas .btn:not(.solido) { background: rgba(255, 255, 255, 0.5); }
+html[data-tema="claro"] .btn { background: rgba(255, 255, 255, 0.4); }
+html[data-tema="claro"] .btn:hover { background: rgba(255, 255, 255, 0.75); border-color: var(--line-forte); }
+html[data-tema="claro"] .btn.solido { background: linear-gradient(180deg, #4f8cff, #2f6fde); color: #fff; }
+
+/* números e cartões das seções claras */
+html[data-tema="claro"] .dc-numeros .num b { background: linear-gradient(180deg, #10161d, #2f6fde); -webkit-background-clip: text; background-clip: text; }
+html[data-tema="claro"] .frente:hover { background: #f3f6fa; }
+html[data-tema="claro"] .faq details[open] summary, html[data-tema="claro"] .faq summary:hover { color: var(--fg); }
+html[data-tema="claro"] .contato .dentro { background: var(--card); }
+
+/* ===== blocos escuros dentro do tema claro: variáveis escuras de volta ===== */
+html[data-tema="claro"] .pecas, html[data-tema="claro"] .indice {
+  --bg: #0b0d0f; --bg2: #101316; --card: #13171b; --fg: #f2f4f6; --muted: #98a1ab;
+  --line: rgba(255, 255, 255, 0.08); --line-forte: rgba(255, 255, 255, 0.16); --accent: #4f8cff;
+  color: var(--fg); color-scheme: dark;
+}
+html[data-tema="claro"] .pecas .btn, html[data-tema="claro"] .indice .btn { background: rgba(255, 255, 255, 0.03); }
+html[data-tema="claro"] .indice .btn:hover { background: rgba(255, 255, 255, 0.08); }
+html[data-tema="claro"] .indice .plano.destaque .btn { background: var(--accent-forte); color: #fff; }
+
+/* gradientes: claro -> escuro (entrada) e escuro -> claro (saída), suaves, em vários pontos */
+html[data-tema="claro"] .pecas {
+  border-top: 0; padding-bottom: calc(clamp(72px, 9vw, 128px) + 60px);
+  background: linear-gradient(to bottom,
+    #e3e8ef 0, color-mix(in srgb, #e3e8ef 82%, #0b0d0f) 28px, color-mix(in srgb, #e3e8ef 55%, #0b0d0f) 64px,
+    color-mix(in srgb, #e3e8ef 25%, #0b0d0f) 100px, color-mix(in srgb, #e3e8ef 8%, #0b0d0f) 132px, #0b0d0f 170px,
+    #0b0d0f calc(100% - 190px),
+    color-mix(in srgb, #e3e8ef 8%, #0b0d0f) calc(100% - 150px), color-mix(in srgb, #e3e8ef 25%, #0b0d0f) calc(100% - 115px),
+    color-mix(in srgb, #e3e8ef 55%, #0b0d0f) calc(100% - 75px), color-mix(in srgb, #e3e8ef 82%, #0b0d0f) calc(100% - 35px), #e3e8ef 100%);
+}
+html[data-tema="claro"] .pecas h2, html[data-tema="claro"] .pecas-topo { position: relative; z-index: 1; }
+html[data-tema="claro"] .indice {
+  --bg: #0b0d0f; --bg2: #101316; --card: #13171b; --fg: #f2f4f6; --muted: #98a1ab;
+  --line: rgba(255, 255, 255, 0.08); --line-forte: rgba(255, 255, 255, 0.16); --accent: #4f8cff;
+  color: var(--fg); color-scheme: dark;
+}
+html[data-tema="claro"] .pecas .btn, html[data-tema="claro"] .indice .btn { background: rgba(255, 255, 255, 0.03); }
+html[data-tema="claro"] .indice .btn:hover { background: rgba(255, 255, 255, 0.08); }
+html[data-tema="claro"] .indice .plano.destaque .btn { background: var(--accent-forte); color: #fff; }
+
+/* gradientes: claro -> escuro (entrada) e escuro -> claro (saída), suaves, em vários pontos */
+html[data-tema="claro"] .pecas {
+  border-top: 0; padding-bottom: calc(clamp(72px, 9vw, 128px) + 60px);
+  background: linear-gradient(to bottom,
+    #e3e8ef 0, color-mix(in srgb, #e3e8ef 82%, #0b0d0f) 28px, color-mix(in srgb, #e3e8ef 55%, #0b0d0f) 64px,
+    color-mix(in srgb, #e3e8ef 25%, #0b0d0f) 100px, color-mix(in srgb, #e3e8ef 8%, #0b0d0f) 132px, #0b0d0f 170px,
+    #0b0d0f calc(100% - 190px),
+    color-mix(in srgb, #e3e8ef 8%, #0b0d0f) calc(100% - 150px), color-mix(in srgb, #e3e8ef 25%, #0b0d0f) calc(100% - 115px),
+    color-mix(in srgb, #e3e8ef 55%, #0b0d0f) calc(100% - 75px), color-mix(in srgb, #e3e8ef 82%, #0b0d0f) calc(100% - 35px), #e3e8ef 100%);
+}
+html[data-tema="claro"] .pecas h2, html[data-tema="claro"] .pecas-topo { position: relative; z-index: 1; }
+html[data-tema="claro"] .faixa::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; z-index: 0; height: clamp(120px, 20vh, 200px); pointer-events: none;
+  background: linear-gradient(to bottom, transparent 0, color-mix(in srgb, var(--claro) 8%, transparent) 18%, color-mix(in srgb, var(--claro) 28%, transparent) 40%,
+    color-mix(in srgb, var(--claro) 58%, transparent) 65%, color-mix(in srgb, var(--claro) 86%, transparent) 88%, var(--claro) 100%);
+}
+html[data-tema="claro"] .faixa q, html[data-tema="claro"] .faixa .label { position: relative; z-index: 1; }
+html[data-tema="claro"] .indice {
+  border-top: 0; --claro-fim: #e3e8ef;
+  background: linear-gradient(to bottom,
+    #e3e8ef 0, color-mix(in srgb, #e3e8ef 82%, #0b0d0f) 28px, color-mix(in srgb, #e3e8ef 55%, #0b0d0f) 64px,
+    color-mix(in srgb, #e3e8ef 25%, #0b0d0f) 100px, color-mix(in srgb, #e3e8ef 8%, #0b0d0f) 132px, #0b0d0f 170px,
+    #0b0d0f calc(100% - 190px),
+    color-mix(in srgb, #e3e8ef 8%, #0b0d0f) calc(100% - 150px), color-mix(in srgb, #e3e8ef 25%, #0b0d0f) calc(100% - 115px),
+    color-mix(in srgb, #e3e8ef 55%, #0b0d0f) calc(100% - 75px), color-mix(in srgb, #e3e8ef 82%, #0b0d0f) calc(100% - 35px), #e3e8ef 100%);
+  padding-bottom: calc(clamp(72px, 9vw, 128px) + 70px);
+}
+html[data-tema="claro"] .indice > .wrap { position: relative; z-index: 1; }
+html[data-tema="claro"] .equipe { border-top: 0; }
+html[data-tema="claro"] .hm-nome { color: var(--fg); -webkit-text-fill-color: var(--fg); }
+html[data-tema="claro"] .hm-por { color: var(--muted); }
