@@ -279,11 +279,11 @@ dispatch/
 │   │   ├── services/       # configurações, relatórios, auditoria, sessões no SQLite, notificações, IA e Telegram
 │   │   ├── regras/         # datas.js (Datas) e validacao.js (Validador)
 │   │   └── db/             # schema.sql, ConexaoBanco, CriadorBanco, CargaExemplos (seed)
-│   ├── test/               # testes automatizados (api, api-cliente, modelos, ia)
+│   ├── test/               # testes automatizados (api, api-cliente, modelos, ia, seed)
 │   ├── .env.example
 │   └── package.json
 │
-├── docs/                   # planejamento.md, estrutura-codigo.md, identidade-visual.md, ui-ux.md, prints/
+├── docs/                   # planejamento.md, estrutura-codigo.md, identidade-visual.md, ui-ux.md, qa/, prints/
 └── README.md
 ```
 
@@ -330,17 +330,17 @@ Alojamentos e Frota são as partes maiores. Se alguém tiver menos tempo, vale c
 
 ## 12. Cronograma
 
-| Semana | O que entregar |
-|---|---|
-| 0 | Apresentação (telas do Figma + solução) |
-| 1 | Base do server e do front, login funcionando, banco com dados de exemplo |
-| 2 | Cadastros (colaboradores, alojamentos, veículos) com log de auditoria |
-| 3 | Estadias, ocorrências, saída/volta de veículo, manutenções e as regras |
-| 4 | Relatórios, "quem estava dirigindo" e tela de auditoria. **Aqui tudo que o professor pediu tem que estar pronto** |
-| 5 | IA e notificações |
-| 6 | Telegram, ajustes visuais e ensaio da apresentação |
+O projeto começou em 21/08 e fechou em 04/12, em 5 fases:
 
-Se o prazo apertar, corta do fim pro começo: primeiro o Telegram, depois a IA. As semanas 1 a 4 não podem ser cortadas.
+| Fase | Período | O que foi feito |
+|---|---|---|
+| 1. Debate e definição do problema | 21/08 a 28/08 | Escolha do tema, entendimento do problema e definição do escopo |
+| 2. Estruturação e prototipação | 28/08 a 11/09 | Repositório e pastas, diagramas do funcionamento, protótipo no Figma, logo e documentação inicial |
+| 3. Base do sistema | 14/09 a 30/10 | Base do server e do front, banco SQLite, login, cadastro de colaboradores com regras de CNH, auditoria e configurações |
+| 4. Módulos principais e integrações | 31/10 a 13/11 | Alojamentos, frota, movimentações, relatórios, IA (Groq), Telegram e notificações, padronização visual e do código em classes |
+| 5. Publicação, testes e finalização | 14/11 a 04/12 | Publicação na Azure com HTTPS e segurança reforçada, login com Google, banco de demonstração, teste exploratório e correção dos bugs, documentação final e apresentação |
+
+Tudo que o professor pediu ficou pronto até o fim da fase 4. A fase 5 foi pra deixar o sistema publicado, testado e com acabamento.
 
 
 ## 13. Roteiro da apresentação
@@ -376,6 +376,8 @@ Os dados são inventados, mas a gente levou em conta:
 
 - [x] Banco adotado: SQLite nativo (`node:sqlite`) com caminho configurável em `DB_CAMINHO`.
 - [x] Publicação na internet: deploy automático na Azure Web App via `.github/workflows/main_dispach.yml`.
+- [x] Login com Google e cadastro com código de convite.
+- [x] Teste exploratório de todas as telas e correção dos bugs encontrados (roteiro em `docs/qa/dispatch-teste-exploratorio.md`).
 - [ ] Prazo final e entrega formal para a disciplina.
 - [ ] No relatório de uso da frota, confirmar se fica em 24 h por dia ou só horário comercial.
 - [ ] Atualizar o Figma caso queiram espelhar todas as telas extras já prontas no sistema (seção 4).
