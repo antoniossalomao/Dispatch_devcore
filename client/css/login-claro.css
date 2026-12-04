@@ -130,3 +130,8 @@ html[data-tema="claro"] .login-mostrar input, html[data-tema="claro"] .login-for
 }
 @media (prefers-reduced-motion: reduce) { .login-ponto { display: none; } }
 html:not([data-tema="claro"]) .login-ponto { display: none; }
+
+/* assinatura com a logo do DevCore */
+html[data-tema="claro"] .login-assinatura { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+html[data-tema="claro"] .login-assinatura img { width: 24px; height: 24px; filter: invert(1) brightness(0.28); opacity: 0.9; }
+html[data-tema="claro"] .login-assinatura b { color: var(--texto); font-weight: 600; }
