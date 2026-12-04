@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS pessoa (
 );
 
 
--- ===== alojamento =====
+-- alojamento
 
 CREATE TABLE IF NOT EXISTS alojamento (
     id              INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -91,7 +91,7 @@ CREATE TABLE IF NOT EXISTS ocorrencia (
 );
 
 
--- ===== frota =====
+-- frota
 
 CREATE TABLE IF NOT EXISTS veiculo (
     id                     INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -140,7 +140,7 @@ CREATE TABLE IF NOT EXISTS manutencao (
 );
 
 
--- ===== auditoria e avisos =====
+-- auditoria e avisos
 
 -- toda alteração no sistema vira uma linha aqui. essa tabela só recebe INSERT, nunca UPDATE ou DELETE
 CREATE TABLE IF NOT EXISTS log_auditoria (
@@ -179,7 +179,7 @@ CREATE TABLE IF NOT EXISTS sessao (
     expira_em   INTEGER NOT NULL
 );
 
--- ===== índices =====
+-- índices
 -- deixam as buscas mais rápidas. principalmente a de "esse leito/carro já ta ocupado nesse horário?"
 CREATE INDEX IF NOT EXISTS idx_estadia_pessoa ON estadia (pessoa_id, inicio);
 CREATE INDEX IF NOT EXISTS idx_estadia_leito ON estadia (leito_id, inicio);
