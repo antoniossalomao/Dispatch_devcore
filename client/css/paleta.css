@@ -19,8 +19,8 @@
   --op-fundo: #111315;
   --op-painel: #191c20;
   --op-elevado: #24282d;
-  --op-borda: #30353b;
-  --op-texto: #eceef0;
-  --op-secundario: #a8afb8;
-  --op-mudo: #939ba5;
+  --op-borda: rgba(255, 255, 255, 0.08);
+  --op-texto: #f3f5f7;
+  --op-secundario: #b8bfc7;
+  --op-mudo: #a2aab4;
 }

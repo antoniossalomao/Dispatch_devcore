@@ -1,5 +1,6 @@
 // Analisa o banco em busca de pendências (CNH, documentos de carro, viagens atrasadas, lotação etc.) e cria os alertas.
 const db = require('../db/conexao');
+const contexto = require('../db/contexto');
 const auditoria = require('./Auditoria');
 const telegram = require('./Telegram');
 const ia = require('./InteligenciaArtificial');
@@ -8,8 +9,25 @@ const datas = require('../regras/datas');
 
 class Notificacoes {
   constructor() {
-    this.ultimaVerificacao = 0;
+    this.ultimaVerificacaoPorEmpresa = new Map();
     this.aindaValendo = new Set();
+  }
+
+  chaveEmpresa() {
+    const empresa = contexto.atual();
+    return empresa ? String(empresa.id) : 'padrao';
+  }
+
+  get ultimaVerificacao() {
+    return this.ultimaVerificacaoPorEmpresa.get(this.chaveEmpresa()) || 0;
+  }
+
+  set ultimaVerificacao(valor) {
+    if (!valor) {
+      this.ultimaVerificacaoPorEmpresa.clear();
+    } else {
+      this.ultimaVerificacaoPorEmpresa.set(this.chaveEmpresa(), valor);
+    }
   }
 
   // Só grava um alerta novo se ainda não existir outro igual sem leitura ou criado nas últimas 24h.
@@ -33,6 +51,7 @@ class Notificacoes {
 
     lista.push({
       id: Number(resultado.lastInsertRowid),
+      tipo: tipo,
       severidade: severidade,
       mensagem: mensagem
     });
@@ -280,7 +299,7 @@ class Notificacoes {
       });
 
     // 8. Integridade do histórico de auditoria
-    const integridade = auditoria.verificarIntegridadeLog();
+    const integridade = auditoria.verificarIntegridadeLogEmCache();
     if (!integridade.integro) {
       this.criar(
         novos,
@@ -297,14 +316,18 @@ class Notificacoes {
   }
 
   async verificar(cfg) {
-    this.ultimaVerificacao = Date.now();
+    this.ultimaVerificacaoPorEmpresa.set(this.chaveEmpresa(), Date.now());
     const novos = this.gerarAvisos(cfg);
     if (cfg.telegramCriticos) {
-      const criticos = novos.filter((aviso) => aviso.severidade === 'critico');
+      // Só vão pelo Telegram os tipos que o administrador marcou na personalização.
+      const tipos = Array.isArray(cfg.telegramTipos) ? cfg.telegramTipos : [];
+      const criticos = novos.filter(
+        (aviso) => aviso.severidade === 'critico' && tipos.includes(aviso.tipo)
+      );
+      const prefixo = cfg.telegramPrefixo || 'DISPATCH · ' + cfg.nomeEmpresa;
       for (let i = 0; i < criticos.length; i++) {
-        const texto = await ia.redigirAlerta(
-          '[DISPATCH · ' + cfg.nomeEmpresa + '] ' + criticos[i].mensagem
-        );
+        const bruto = '[' + prefixo + '] ' + criticos[i].mensagem;
+        const texto = cfg.telegramRedigirIa === false ? bruto : await ia.redigirAlerta(bruto);
         const admins = db
           .prepare(
             "SELECT telegram_chat_id FROM usuario WHERE perfil = 'admin' AND ativo = 1 AND telegram_chat_id IS NOT NULL"
@@ -328,9 +351,10 @@ class Notificacoes {
     return novos;
   }
 
-  // Evita rodar toda a varredura de avisos a cada clique: limita a uma vez por minuto.
+  // Evita rodar toda a varredura de avisos a cada clique: limita a uma vez por minuto por empresa.
   precisaVerificar() {
-    return Date.now() - this.ultimaVerificacao > 60000;
+    const ultima = this.ultimaVerificacaoPorEmpresa.get(this.chaveEmpresa()) || 0;
+    return Date.now() - ultima > 60000;
   }
 }
 

@@ -1,0 +1,44 @@
+<!-- Fragmento da tela "Auditoria": a casca (app.html) encaixa cada parte no lugar certo. -->
+<template data-parte="cabecalho" data-titulo="Auditoria">
+        <h1 class="topo-titulo">Auditoria</h1>
+        <span class="topo-data">Quem alterou o quê, quando e como estava antes</span>
+</template>
+<template data-parte="acoes" data-classe=""></template>
+<template data-parte="conteudo" data-classe="conteudo">
+
+      <div id="aud-integridade" class="resultado-caixa" hidden></div>
+
+      <section class="bloco">
+        <div class="bloco-cabecalho">
+          <div class="colab-filtros-topo">
+            <div class="busca-caixa busca-larga">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <circle cx="11" cy="11" r="7"/>
+                <line x1="16.5" y1="16.5" x2="21" y2="21"/>
+              </svg>
+              <input type="text" id="aud-busca" placeholder="Buscar no histórico" aria-label="Buscar por descrição ou usuário" name="aud-busca" autocomplete="off">
+            </div>
+            <select id="aud-tabela" class="config-select select-curto" aria-label="Filtrar por tabela" name="aud-tabela"><option value="">Todas as tabelas</option></select>
+            <select id="aud-acao" class="config-select select-curto" aria-label="Filtrar por ação" name="aud-acao">
+              <option value="">Todas as ações</option>
+              <option value="criou">Criou</option>
+              <option value="alterou">Alterou</option>
+              <option value="arquivou">Arquivou</option>
+            </select>
+          </div>
+          <div class="bloco-acoes">
+            <button type="button" id="botao-verificar" class="btn-secundario">Verificar integridade</button>
+            <span id="aud-total" class="kpi-complemento"></span>
+          </div>
+        </div>
+        <div class="tabela-area">
+          <table class="tabela">
+            <thead><tr><th>Quando</th><th>Usuário</th><th>Ação</th><th>Descrição</th><th>Antes → Depois</th></tr></thead>
+            <tbody id="aud-lista"></tbody>
+          </table>
+        </div>
+      </section>
+
+</template>
+<template data-parte="extras">
+</template>

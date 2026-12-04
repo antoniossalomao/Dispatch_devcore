@@ -145,3 +145,72 @@
 .periodo-filtro .campo-label {
   margin: 0;
 }
+
+/* relatório montado pela IA (ferramenta gerar_relatorio do chat) */
+.rel-gerado { margin-bottom: 20px; scroll-margin-top: 88px; }
+.rel-gerado-topo { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 16px; padding: 20px; border-bottom: 1px solid var(--claro-borda); }
+.rel-gerado-botoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.rel-gerado-corpo { display: grid; gap: 28px; padding: 20px; }
+.rel-gerado-subtitulo { margin-bottom: 10px; font-size: 14px; font-weight: 500; color: var(--claro-texto); }
+.rel-gerado-resumo { margin-bottom: 8px; font-size: 14px; line-height: 1.65; color: var(--claro-texto); white-space: pre-wrap; }
+.rel-gerado-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.rel-gerado-kpi { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border: 1px solid var(--claro-borda); border-radius: 10px; }
+.rel-gerado-lista { display: grid; gap: 6px; padding-left: 18px; font-size: 14px; color: var(--claro-texto); }
+.rel-gerado-tabela { min-width: 560px; }
+
+@media print {
+  body.imprimindo-relatorio { background: #fff; color: #000; }
+  body.imprimindo-relatorio :is(.menu-lateral, .topo, .chat-caixa, .rel-abas, .rel-secao, .barra-carregando, .rel-gerado-botoes, .toast) { display: none !important; }
+  body.imprimindo-relatorio .area-conteudo { width: 100%; }
+  body.imprimindo-relatorio .rel-gerado { border: none; box-shadow: none; background: #fff; color: #000; }
+  body.imprimindo-relatorio .rel-gerado * { color: #000 !important; border-color: #ccc !important; animation: none !important; }
+}
+
+/* Filtro de período: botão no cabeçalho da grade, com painel De/Até */
+.filtro-periodo { position: relative; }
+.filtro-periodo-botao { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.filtro-periodo-painel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 40;
+  display: grid;
+  grid-template-columns: auto 150px;
+  align-items: center;
+  gap: 10px 12px;
+  padding: 14px 16px;
+  background: var(--claro-cartao, #fff);
+  border: 1px solid var(--claro-borda, #e5e7eb);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.35);
+}
+.filtro-periodo-painel[hidden] { display: none; }
+.rel-topo { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+.rel-topo .rel-abas { margin-bottom: 0; }
+@media (max-width: 780px) {
+  .filtro-periodo-painel { right: auto; left: 0; }
+}
+
+/* ações da tela (novo, registrar, atualizar...) no cabeçalho da grade, à esquerda do último controle */
+.bloco-acoes { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 12px; margin-left: auto; }
+.bloco-acoes > :is(.btn-primario, .btn-secundario, .btn-fantasma) { height: 34px; padding: 0 14px; font-size: 13px; }
+.bloco-acoes > .seletor-status { margin: 0; }
+
+/* abas Pessoas e Movimentações */
+.rel-filtros { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 20px; border-bottom: 1px solid var(--claro-borda); }
+.rel-filtros .config-input { flex: 1 1 260px; min-width: 0; }
+.rel-filtros .config-select { flex: 0 1 200px; }
+.rel-mov-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; padding: 16px 20px 0; }
+.rel-mov-layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(220px, 2fr); gap: 20px; padding: 16px 20px 20px; align-items: start; }
+.rel-mov-layout .rel-filtros { padding: 0 0 12px; }
+.rel-mov-tabela { max-height: 340px; overflow: auto; }
+.rel-mov-grafico { border: 1px solid var(--claro-borda); border-radius: 12px; padding: 16px; background: var(--claro-cartao); }
+.rel-hbarras { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.rel-hbarra { display: grid; grid-template-columns: 34px minmax(0, 1fr) 36px; align-items: center; gap: 10px; font-size: 12px; color: var(--claro-texto-fraco); }
+.rel-htrilho { height: 10px; border-radius: 999px; background: var(--claro-suave); overflow: hidden; }
+.rel-hcol { display: block; height: 100%; border-radius: 999px; background: color-mix(in srgb, var(--destaque, #2f6fde) 55%, transparent); }
+.rel-hbarra.pico .rel-hcol { background: var(--destaque, #2f6fde); }
+.rel-hbarra b { text-align: right; font-weight: 500; color: var(--claro-texto); font-variant-numeric: tabular-nums; }
+@media (max-width: 900px) { .rel-mov-layout { grid-template-columns: 1fr; } }
+.rel-topo #rel-exportar { margin-left: auto; }
+.rel-topo #rel-exportar[hidden] { display: none; }

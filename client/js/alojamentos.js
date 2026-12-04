@@ -23,7 +23,8 @@ export default class TelaAlojamentos {
     this.gavetaBotaoStatus = document.getElementById('gaveta-botao-status');
     this.secoesGaveta = {
       leitos: document.getElementById('gaveta-secao-leitos'),
-      ocorrencias: document.getElementById('gaveta-secao-ocorrencias')
+      ocorrencias: document.getElementById('gaveta-secao-ocorrencias'),
+      historico: document.getElementById('gaveta-secao-historico')
     };
 
     this.alojamentoAtual = null;
@@ -59,6 +60,10 @@ export default class TelaAlojamentos {
     });
 
     this.seletorStatus.addEventListener('change', this.carregarAlojamentos.bind(this));
+
+    // Fechar por qualquer caminho (X, Esc, clique fora) devolve o globo ao normal; sair da tela também.
+    new MutationObserver(() => { if (this.gaveta.hidden) this.focarMapa(null); }).observe(this.gaveta, { attributes: true, attributeFilter: ['hidden'] });
+    this.ctx.sinal.addEventListener('abort', () => this.focarMapa(null));
 
     document.getElementById('fechar-gaveta').addEventListener('click', () => {
       this.gaveta.hidden = true;
@@ -151,6 +156,14 @@ export default class TelaAlojamentos {
   async alterarStatusAlojamento() {
     if (!this.alojamentoAtual) return;
     const alojamento = this.alojamentoAtual.alojamento;
+    if (
+      alojamento.ativo === 1 &&
+      !(await window.confirmar('Desativar ' + alojamento.nome + '? Ele deixa de receber novas estadias, mas o histórico fica guardado e dá para reativar depois.', {
+        titulo: 'Desativar alojamento',
+        confirmar: 'Desativar'
+      }))
+    )
+      return;
     const resposta = await chamarApi('/api/alojamentos/' + alojamento.id + '/status', {
       metodo: 'PUT',
       corpo: { ativo: alojamento.ativo === 1 ? 0 : 1 }
@@ -210,12 +223,48 @@ export default class TelaAlojamentos {
     this.recarregarTudo();
   }
 
+  // Campo de colaborador digitável com sugestões (datalist): o texto vira o id conferindo com a lista.
+  rotuloColab(colab) {
+    return colab.nome + ' (' + colab.matricula + ')';
+  }
+
+  sugerir(inputId, lista) {
+    const dl = document.getElementById(inputId).getAttribute('list');
+    const caixa = document.getElementById(dl);
+    caixa.innerHTML = '';
+    lista.forEach((colab) => {
+      const o = document.createElement('option');
+      o.value = this.rotuloColab(colab);
+      caixa.appendChild(o);
+    });
+    this.sugestoes = this.sugestoes || {};
+    this.sugestoes[inputId] = lista;
+    document.getElementById(inputId).value = '';
+  }
+
+  // Devolve o id do colaborador digitado, '' se o campo está vazio ou null se não casa com ninguém (ou com mais de um).
+  idDigitado(inputId) {
+    const texto = document.getElementById(inputId).value.trim().toLowerCase();
+    if (texto === '') return '';
+    const lista = (this.sugestoes && this.sugestoes[inputId]) || [];
+    const exato = lista.filter((c) => this.rotuloColab(c).toLowerCase() === texto);
+    if (exato.length === 1) return exato[0].id;
+    const parecidos = lista.filter((c) => this.rotuloColab(c).toLowerCase().includes(texto));
+    return parecidos.length === 1 ? parecidos[0].id : null;
+  }
+
   async alojarColaborador(evento) {
     evento.preventDefault();
+    const pessoaId = this.idDigitado('alojar-pessoa');
+    if (!pessoaId) {
+      this.mostrarToast('Escolha um colaborador da lista de sugestões.', 'erro');
+      document.getElementById('alojar-pessoa').focus();
+      return;
+    }
     const resposta = await chamarApi('/api/alojamentos/estadias', {
       metodo: 'POST',
       corpo: {
-        pessoa_id: Number(document.getElementById('alojar-pessoa').value),
+        pessoa_id: pessoaId,
         leito_id: Number(document.getElementById('alojar-leito-id').value)
       }
     });
@@ -233,26 +282,24 @@ export default class TelaAlojamentos {
 
   novaOcorrencia() {
     document.getElementById('form-ocorrencia').reset();
-    const select = document.getElementById('ocor-pessoa');
-    select.innerHTML = '<option value="">Ninguém</option>';
-    this.colaboradoresAtivos.forEach((colab) => {
-      const opcao = document.createElement('option');
-      opcao.value = colab.id;
-      opcao.textContent = colab.nome;
-      select.appendChild(opcao);
-    });
+    this.sugerir('ocor-pessoa', this.colaboradoresAtivos);
     this.abrirModal('modal-ocorrencia');
   }
 
   async salvarOcorrencia(evento) {
     evento.preventDefault();
+    const envolvido = this.idDigitado('ocor-pessoa');
+    if (envolvido === null) {
+      this.mostrarToast('Escolha a pessoa da lista de sugestões ou deixe o campo vazio.', 'erro');
+      return;
+    }
     const resposta = await chamarApi(
       '/api/alojamentos/' + this.alojamentoAtual.alojamento.id + '/ocorrencias',
       {
         metodo: 'POST',
         corpo: {
           tipo: document.getElementById('ocor-tipo').value,
-          pessoa_id: document.getElementById('ocor-pessoa').value,
+          pessoa_id: envolvido,
           descricao: document.getElementById('ocor-descricao').value
         }
       }
@@ -266,6 +313,27 @@ export default class TelaAlojamentos {
     this.mostrarToast(resposta.dados.mensagem, 'ok');
     this.fecharModal('modal-ocorrencia');
     this.recarregarTudo();
+  }
+
+  // Quem já dormiu aqui, quando entrou e quando saiu (a estadia em aberto fica destacada).
+  desenharHistorico(estadias) {
+    document.getElementById('cont-historico').textContent = estadias.length;
+    const lista = document.getElementById('gaveta-lista-historico');
+    lista.innerHTML = '';
+    if (estadias.length === 0) {
+      lista.innerHTML = '<p class="texto-vazio">Nenhuma estadia registrada neste alojamento.</p>';
+      return;
+    }
+    estadias.forEach((e) => {
+      const item = document.createElement('div');
+      item.className = 'timeline-item' + (!e.fim ? ' timeline-ativo' : '');
+      item.innerHTML =
+        '<span class="timeline-titulo">' + this.esc(e.pessoa_nome) + '</span>' +
+        '<span class="timeline-detalhe">Quarto ' + this.esc(e.quarto) + ' · Leito ' + this.esc(e.leito) +
+        (e.fim ? '' : ' · Estadia atual') + '</span>' +
+        '<span class="timeline-data">Entrada: ' + e.inicio.slice(0, 16) + (e.fim ? ' | Saída: ' + e.fim.slice(0, 16) : '') + '</span>';
+      lista.appendChild(item);
+    });
   }
 
   esc(texto) {
@@ -382,6 +450,12 @@ export default class TelaAlojamentos {
     this.alojamentoAtual = resposta.dados;
     this.desenharGaveta();
     this.gaveta.hidden = false;
+    this.focarMapa((this.alojamentoAtual.alojamento && this.alojamentoAtual.alojamento.cidade) || null);
+  }
+
+  // O globo do menu lateral dá zoom na cidade do alojamento aberto e esconde os pontos; null volta ao normal.
+  focarMapa(cidade) {
+    document.dispatchEvent(new CustomEvent('dispatch:alojamento-foco', { detail: { cidade: cidade } }));
   }
 
   desenharGaveta() {
@@ -443,6 +517,8 @@ export default class TelaAlojamentos {
       card.appendChild(gradeLeitos);
       this.gavetaQuartos.appendChild(card);
     });
+
+    this.desenharHistorico(this.alojamentoAtual.estadias || []);
 
     this.contOcorrencias.textContent = this.alojamentoAtual.ocorrencias.length;
     this.gavetaOcorrencias.innerHTML = '';
@@ -537,15 +613,7 @@ export default class TelaAlojamentos {
   }
 
   abrirAlojar(leito) {
-    const select = document.getElementById('alojar-pessoa');
-    select.innerHTML = '';
-    this.colaboradoresAtivos.forEach((colab) => {
-      const opcao = document.createElement('option');
-      opcao.value = colab.id;
-      opcao.textContent = colab.nome + (colab.alojamento_atual ? ' (já alojado)' : '');
-      opcao.disabled = !!colab.alojamento_atual;
-      select.appendChild(opcao);
-    });
+    this.sugerir('alojar-pessoa', this.colaboradoresAtivos.filter((colab) => !colab.alojamento_atual));
     document.getElementById('alojar-leito-id').value = leito.id;
     document.getElementById('alojar-leito-txt').textContent =
       'Leito ' + leito.codigo + ' · ' + this.nomesTipoLeito[leito.tipo];

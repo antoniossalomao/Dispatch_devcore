@@ -15,6 +15,11 @@ const rotasRelatorios = require('./routes/relatorios');
 const rotasAuditoria = require('./routes/auditoria');
 const rotasIa = require('./routes/ia');
 const rotasNotificacoes = require('./routes/notificacoes');
+const rotasPlataforma = require('./routes/plataforma');
+const rotasCobranca = require('./routes/cobranca');
+const cobranca = require('./services/Cobranca');
+const plataforma = require('./services/Plataforma');
+const contexto = require('./db/contexto');
 const configuracao = require('./services/Configuracao');
 const notificacoes = require('./services/Notificacoes');
 const sessionStore = require('./services/SessionStore');
@@ -22,6 +27,8 @@ const sessionStore = require('./services/SessionStore');
 class Servidor {
   constructor() {
     this.app = express();
+    // Registra o banco que existia antes do multiempresa e cria o dev do ambiente, se pedido.
+    plataforma.iniciar();
     this.porta = process.env.PORT || 3001;
     // No Azure ou quando NODE_ENV está como production, ligamos as regras mais rígidas de publicação.
     this.emProducao =
@@ -52,6 +59,7 @@ class Servidor {
     // Limita o tamanho do JSON recebido para evitar que travem o servidor enviando textos gigantes.
     this.app.use(express.json({ limit: '100kb' }));
     this.configurarSessao();
+    this.configurarEmpresaDaRequisicao();
     this.configurarProtecaoCsrf();
     this.configurarLimitesRequisicao();
     this.configurarRotas();
@@ -171,6 +179,23 @@ class Servidor {
     );
   }
 
+  // Descobre de qual empresa é a requisição (pela sessão) e roda o resto dela no banco dessa empresa.
+  // Sessão sem empresa (equipe dev, visitante) roda sem banco de empresa: as rotas da empresa nem chegam a abrir um.
+  configurarEmpresaDaRequisicao() {
+    this.app.use((req, res, next) => {
+      const sessao = req.session && req.session.usuario;
+      if (sessao && sessao.empresaId) {
+        const empresa = plataforma.empresaPorId(sessao.empresaId);
+        if (!empresa || empresa.ativa !== 1) {
+          // Empresa desativada pela DevCore: derruba a sessão na hora.
+          return req.session.destroy(() => contexto.executar(null, next));
+        }
+        return contexto.executar({ id: empresa.id, caminhoBanco: empresa.caminho_banco }, next);
+      }
+      contexto.executar(null, next);
+    });
+  }
+
   // Proteção contra CSRF (quando outro site tenta enviar uma ação disfarçada usando seu login aberto).
   // Para qualquer rota da API que cria, edita ou apaga, conferimos de qual site o pedido veio.
   configurarProtecaoCsrf() {
@@ -262,12 +287,17 @@ class Servidor {
     this.app.use('/api/auth/login', limiteLogin);
     this.app.use('/api/auth/google', limiteLogin);
     this.app.use('/api/auth/cadastro', limiteCadastro);
+    this.app.use('/api/auth/confirmar-empresa', limiteCadastro);
+    this.app.use('/api/auth/convite', limiteCadastro);
     this.app.use('/api/ia', limiteIa);
   }
 
   configurarRotas() {
+    // Conta suspensa por falta de pagamento só lê (só com a cobrança ligada).
+    this.app.use('/api', cobranca.somenteLeituraSeSuspensa.bind(cobranca));
     this.app.use('/api/auth', rotasAuth);
     this.app.use('/api/resumo', rotasResumo);
+    this.app.use('/api/cobranca', rotasCobranca);
     this.app.use('/api/configuracoes', rotasConfiguracoes);
     this.app.use('/api/pessoas', rotasPessoas);
     this.app.use('/api/colaboradores', rotasPessoas);
@@ -277,6 +307,7 @@ class Servidor {
     this.app.use('/api/auditoria', rotasAuditoria);
     this.app.use('/api/ia', rotasIa);
     this.app.use('/api/notificacoes', rotasNotificacoes);
+    this.app.use('/api/plataforma', rotasPlataforma);
 
     this.app.use('/api', (req, res) => {
       res.status(404).json({ erro: 'Endereço da API não encontrado.' });
@@ -310,12 +341,16 @@ class Servidor {
     // Recarregar /frota ou colar o link dela abre direto na Frota, sem passar pelo Resumo.
     const telasDoSistema = [
       'resumo',
+      'movimentacoes',
+      'assistente',
       'colaboradores',
       'alojamentos',
       'frota',
-      'movimentacoes',
       'relatorios',
-      'configuracoes'
+      'alertas',
+      'auditoria',
+      'configuracoes',
+      'plataforma'
     ];
     const casca = path.join(this.pastaClient, 'app.html');
     this.app.get(
@@ -340,6 +375,11 @@ class Servidor {
       if (err && err.type === 'entity.too.large') {
         return res.status(413).json({ erro: 'Os dados enviados são grandes demais para este pedido.' });
       }
+      if (err && err.mensagemPublica) {
+        console.error('Erro de configuração/requisição:', err.message);
+        if (res.headersSent) return next(err);
+        return res.status(err.status || 500).json({ erro: err.mensagemPublica });
+      }
       console.error('Erro não tratado no servidor:', err);
       if (res.headersSent) return next(err);
       res.status(500).json({ erro: 'Erro interno no servidor.' });
@@ -349,9 +389,18 @@ class Servidor {
   iniciar() {
     return this.app.listen(this.porta, () => {
       console.log('Servidor rodando em http://localhost:' + this.porta);
-      // Confere os avisos pendentes assim que o servidor liga.
-      notificacoes.verificar(configuracao.lerConfig()).catch((erro) => {
-        console.log('Não foi possível verificar os avisos: ' + erro.message);
+      // Confere os avisos pendentes de cada empresa assim que o servidor liga.
+      this.verificarAvisosDasEmpresas();
+    });
+  }
+
+  verificarAvisosDasEmpresas() {
+    const empresas = require('./db/plataforma').prepare('SELECT id, caminho_banco FROM empresa WHERE ativa = 1').all();
+    empresas.forEach((empresa) => {
+      contexto.executar({ id: empresa.id, caminhoBanco: empresa.caminho_banco }, () => {
+        notificacoes.verificar(configuracao.lerConfig()).catch((erro) => {
+          console.log('Não foi possível verificar os avisos da empresa ' + empresa.id + ': ' + erro.message);
+        });
       });
     });
   }

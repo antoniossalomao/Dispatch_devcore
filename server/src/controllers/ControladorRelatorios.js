@@ -29,6 +29,10 @@ class ControladorRelatorios {
     res.json(relatorios.calcularMovimentacoes(periodo, req.query));
   }
 
+  consultarPessoas(req, res) {
+    res.json(relatorios.calcularPessoas(req.query));
+  }
+
   consultarGargalos(req, res) {
     const periodo = relatorios.lerPeriodo(req.query);
     if (!periodo) {

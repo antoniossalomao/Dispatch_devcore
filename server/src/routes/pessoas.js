@@ -2,6 +2,7 @@
 const express = require('express');
 const ControladorPessoas = require('../controllers/ControladorPessoas');
 const controleAcesso = require('../middlewares/autenticacao');
+const cobranca = require('../services/Cobranca');
 
 const controlador = new ControladorPessoas();
 const router = express.Router();
@@ -10,7 +11,7 @@ const router = express.Router();
 router.use(controleAcesso.exigirLogin);
 router.get('/', controlador.listar.bind(controlador));
 router.get('/:id', controlador.buscarPorId.bind(controlador));
-router.post('/', controlador.cadastrar.bind(controlador));
+router.post('/', cobranca.limitar('colaboradores'), controlador.cadastrar.bind(controlador));
 router.put('/:id', controlador.atualizar.bind(controlador));
 router.put('/:id/status', controlador.alterarStatus.bind(controlador));
 router.post('/seed-exemplos', controleAcesso.exigirAdmin, controlador.carregarExemplos.bind(controlador));

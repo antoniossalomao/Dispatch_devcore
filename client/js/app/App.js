@@ -11,10 +11,20 @@ import { PaletaDeComandos } from './PaletaDeComandos.js';
 
 const TELAS = {
   resumo: { modulos: ['resumo'], titulo: 'Visão geral', descricao: 'Resumo operacional do dia' },
+  movimentacoes: {
+    modulos: ['movimentacoes'],
+    titulo: 'Movimentações',
+    descricao: 'Entradas, saídas, retiradas e devoluções'
+  },
+  assistente: {
+    modulos: ['assistente'],
+    titulo: 'Assistente IA',
+    descricao: 'Consultas sobre dados, resumo do período e suporte'
+  },
   colaboradores: {
     modulos: ['colaboradores'],
     titulo: 'Colaboradores',
-    descricao: 'Equipe, habilitações e histórico'
+    descricao: 'Cadastro, CNH e histórico da equipe'
   },
   alojamentos: {
     modulos: ['alojamentos'],
@@ -22,17 +32,30 @@ const TELAS = {
     descricao: 'Quartos, leitos e ocorrências'
   },
   frota: { modulos: ['frota'], titulo: 'Frota', descricao: 'Veículos, saídas, voltas e manutenções' },
-  movimentacoes: {
-    modulos: ['movimentacoes'],
-    titulo: 'Movimentações',
-    descricao: 'Entradas, saídas, retiradas e devoluções'
-  },
   relatorios: { modulos: ['relatorios'], titulo: 'Relatórios', descricao: 'Indicadores por período' },
-  // A auditoria vem primeiro porque ela precisa estar ouvindo antes de Configurações abrir a aba.
+  alertas: {
+    modulos: ['alertas'],
+    titulo: 'Alertas e pendências',
+    descricao: 'CNH, documentos, ocorrências e devoluções atrasadas'
+  },
+  auditoria: {
+    modulos: ['auditoria'],
+    titulo: 'Auditoria',
+    descricao: 'Histórico de alterações e integridade SHA-256',
+    somenteAdmin: true
+  },
+  // O operador também entra aqui, mas só vê "Minha conta" (o resto da tela é do administrador).
   configuracoes: {
-    modulos: ['auditoria', 'configuracoes'],
+    modulos: ['configuracoes'],
     titulo: 'Configurações',
-    descricao: 'Regras, usuários e auditoria'
+    descricao: 'Regras da operação, integrações e usuários'
+  },
+  // Só para o perfil dev (equipe DevCore): gestão de todas as empresas.
+  plataforma: {
+    modulos: ['plataforma'],
+    titulo: 'Plataforma',
+    descricao: 'Empresas, contas, planos e bancos',
+    somenteDev: true
   }
 };
 
@@ -49,9 +72,12 @@ class App {
   constructor() {
     this.esquerda = document.getElementById('topo-esquerda');
     this.direita = document.getElementById('topo-direita');
+    this.ferramentas = document.getElementById('barra-ferramentas');
     this.principal = document.getElementById('conteudo');
     this.camada = document.getElementById('camada-tela');
     this.menu = document.querySelector('.menu-lateral');
+    this.barraCarregando = document.getElementById('barra-carregando');
+    this.acompanharCarregamento();
 
     this.fragmentos = new Map();
     this.telaAtual = null;
@@ -59,16 +85,68 @@ class App {
     this.controlador = null;
     this.acoesAtuais = [];
     this.pedido = 0;
+    this.ehAdmin = false;
+    this.ehDev = false;
+    this.perfilConferido = false;
     this.movimentoReduzido = window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.sessao = this.criarSessao();
 
     this.roteador = new Roteador(Object.keys(TELAS), 'resumo', (rota, origem) =>
       this.abrir(rota, origem)
     );
 
     this.configurarSair();
+    document.addEventListener('dispatch:foto', (ev) => this.aplicarFoto(ev.detail));
     this.configurarPreCarga();
     this.configurarPaleta();
+    this.configurarAcoesIA();
     this.roteador.iniciar();
+  }
+
+  // O chat de ajuda (extras.js) avisa o que a IA pediu: abrir uma tela, filtrar uma lista ou mostrar um relatório.
+  // Tudo aqui acontece no navegador e só abre telas que a pessoa já tem permissão de ver.
+  configurarAcoesIA() {
+    document.addEventListener('dispatch:ia-acao', (evento) => {
+      this.executarAcaoIA(evento.detail || {}).catch(() => {});
+    });
+  }
+
+  async executarAcaoIA(acao) {
+    let tela = acao.tipo === 'relatorio' ? 'relatorios' : acao.tela;
+    if (tela === 'configuracoes' && acao.aba === 'auditoria') tela = 'auditoria';
+    if (!TELAS[tela]) return;
+    const hash = tela === 'configuracoes' && acao.aba ? '#' + acao.aba : undefined;
+    await this.roteador.ir(tela, hash);
+    // Se a pessoa recusou sair (alterações não salvas) ou clicou em outra tela, não mexe em nada.
+    if (this.telaAtual !== tela) return;
+    await Promise.allSettled(this.instancias.map((instancia) => instancia.pronto));
+    if (this.telaAtual !== tela) return;
+
+    if (hash) window.dispatchEvent(new HashChangeEvent('hashchange'));
+
+    const campoBusca = { colaboradores: '#campo-busca', movimentacoes: '#mov-busca' }[tela];
+    if (acao.busca && campoBusca) {
+      const campo = document.querySelector(campoBusca);
+      if (campo) {
+        campo.value = acao.busca;
+        campo.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    }
+
+    if (tela === 'relatorios') {
+      if (acao.de && acao.ate) {
+        document.getElementById('rel-de').value = acao.de;
+        document.getElementById('rel-ate').value = acao.ate;
+        document.getElementById('rel-ate').dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      if (acao.aba) {
+        const aba = document.querySelector('.rel-aba[data-aba="' + acao.aba + '"]');
+        if (aba) aba.click();
+      }
+      if (acao.tipo === 'relatorio') {
+        document.dispatchEvent(new CustomEvent('dispatch:relatorio-ia', { detail: acao.dados }));
+      }
+    }
   }
 
   // Vai para a tela (se ainda não estiver nela) e só depois roda a ação, quando os botões já existem.
@@ -95,7 +173,9 @@ class App {
 
   configurarPaleta() {
     const base = () => {
-      const telas = Object.keys(TELAS).map((rota) => ({
+      const telas = Object.keys(TELAS)
+        .filter((rota) => (this.ehDev ? rota === 'plataforma' : rota !== 'plataforma' && (!TELAS[rota].somenteAdmin || this.ehAdmin)))
+        .map((rota) => ({
         id: 'tela:' + rota,
         titulo: TELAS[rota].titulo,
         subtitulo: TELAS[rota].descricao,
@@ -139,11 +219,15 @@ class App {
 
     // Pessoas, veículos e alojamentos só aparecem quando a pessoa digita alguma coisa.
     const extras = async () => {
+      await this.sessao();
       const [pessoas, frota, alojamentos] = await Promise.all([
         chamarApi('/api/pessoas'),
         chamarApi('/api/frota'),
         chamarApi('/api/alojamentos')
       ]);
+      if (![pessoas, frota, alojamentos].every((resposta) => resposta.ok)) {
+        throw new Error('Cadastros indisponíveis');
+      }
       const lista = [];
       ((pessoas.ok && pessoas.dados.colaboradores) || []).forEach((p) => {
         lista.push({
@@ -204,15 +288,59 @@ class App {
   criarSessao() {
     let pedido = null;
     return () => {
-      if (!pedido) pedido = chamarApi('/api/auth/eu');
+      if (!pedido) {
+        pedido = chamarApi('/api/auth/eu')
+          .then((resposta) => {
+            const usuario = resposta && resposta.ok && resposta.dados ? resposta.dados.usuario : null;
+            if (usuario) this.usuario = usuario;
+            else pedido = null;
+            this.aplicarFoto(resposta && resposta.ok && resposta.dados ? resposta.dados.foto : null);
+            this.ehDev = Boolean(usuario && usuario.perfil === 'dev');
+            document.body.classList.toggle('modo-dev', this.ehDev);
+            const logo = document.querySelector('.menu-marca-link');
+            if (logo) logo.setAttribute('href', this.ehDev ? 'plataforma' : 'resumo');
+            document.querySelectorAll('[data-somente-dev]').forEach((e) => { e.hidden = !this.ehDev; });
+            const sair = document.getElementById('botao-sair');
+            if (sair && resposta && resposta.dados && resposta.dados.suporteDev) {
+              this.suporteDev = true;
+              const rotulo = sair.querySelector('span');
+              if (rotulo) rotulo.textContent = 'Voltar ao painel DevCore';
+            }
+            // O que é só de administrador (ex.: Auditoria no menu) fica escondido para os outros perfis.
+            this.ehAdmin = Boolean(usuario && usuario.perfil === 'admin');
+            document.querySelectorAll('[data-somente-admin]').forEach((elemento) => {
+              elemento.hidden = !this.ehAdmin;
+            });
+            return resposta;
+          })
+          .catch((erro) => {
+            pedido = null;
+            throw erro;
+          });
+      }
       return pedido;
     };
+  }
+
+  // Foto do perfil: troca as iniciais por imagem nos avatares do topo, do menu da conta e da tela Minha conta.
+  aplicarFoto(foto) {
+    ['usuario-iniciais', 'menu-perfil-iniciais', 'conta-avatar-previa'].forEach((id) => {
+      const e = document.getElementById(id);
+      if (!e) return;
+      e.classList.toggle('com-foto', Boolean(foto));
+      e.style.backgroundImage = foto ? 'url("' + foto + '")' : '';
+    });
   }
 
   configurarSair() {
     const botao = document.getElementById('botao-sair');
     if (!botao) return;
     botao.addEventListener('click', async () => {
+      if (this.suporteDev) {
+        await chamarApi('/api/auth/voltar-painel', { metodo: 'POST' });
+        window.location.href = 'plataforma';
+        return;
+      }
       await chamarApi('/api/auth/sair', { metodo: 'POST' });
       window.location.href = 'login';
     });
@@ -253,6 +381,38 @@ class App {
     return { fragmento, classes: modulos.map((modulo) => modulo.default) };
   }
 
+  // Liga a barra fina do topo enquanto a tela está abrindo (aria-busy) ou buscando dados (GET em andamento).
+  // O atraso de 150 ms evita um piscar quando tudo responde rápido.
+  acompanharCarregamento() {
+    if (!this.barraCarregando || !this.principal) return;
+    let espera = null;
+    let pendentes = 0;
+    const atualizar = () => {
+      const ocupado = pendentes > 0 || this.principal.getAttribute('aria-busy') === 'true';
+      clearTimeout(espera);
+      if (ocupado) {
+        espera = setTimeout(() => this.barraCarregando.classList.add('ativa'), 150);
+      } else {
+        this.barraCarregando.classList.remove('ativa');
+      }
+    };
+    new MutationObserver(atualizar).observe(this.principal, {
+      attributes: true,
+      attributeFilter: ['aria-busy']
+    });
+    document.addEventListener('dispatch:requisicao-inicio', (evento) => {
+      if (evento.detail.metodo !== 'GET') return;
+      pendentes++;
+      atualizar();
+    });
+    document.addEventListener('dispatch:requisicao-fim', (evento) => {
+      if (evento.detail.metodo !== 'GET') return;
+      pendentes = Math.max(0, pendentes - 1);
+      atualizar();
+    });
+    atualizar();
+  }
+
   parte(fragmento, nome) {
     return fragmento.querySelector('template[data-parte="' + nome + '"]');
   }
@@ -271,10 +431,31 @@ class App {
 
   // origem: 'inicio' (abriu o site), 'link' (clicou no menu) ou 'historico' (voltar/avançar do navegador).
   async abrir(rota, origem) {
-    if (rota === this.telaAtual && origem !== 'inicio') return true;
-    if (this.telaAtual && !(await this.podeSair())) return false;
-
     const numero = ++this.pedido;
+    if (rota === this.telaAtual && origem !== 'inicio') {
+      this.principal.setAttribute('aria-busy', 'false');
+      return true;
+    }
+    // Equipe DevCore só usa a tela Plataforma; as demais são das empresas (e a Plataforma é só da equipe).
+    if (!this.perfilConferido) {
+      const eu = await this.sessao();
+      this.perfilConferido = true;
+      if (eu && eu.ok && eu.dados.usuario) {
+        const dev = eu.dados.usuario.perfil === 'dev';
+        this.perfilDev = dev;
+        if (dev !== Boolean(TELAS[rota] && TELAS[rota].somenteDev)) {
+          window.location.replace(dev ? '/plataforma' : '/resumo');
+          return false;
+        }
+      }
+    }
+    // Clique no logo ou em qualquer link de empresa: a equipe DevCore continua só na Plataforma.
+    if (this.perfilDev && !(TELAS[rota] && TELAS[rota].somenteDev)) {
+      this.roteador.ir('plataforma');
+      return false;
+    }
+    if (this.telaAtual && !(await this.podeSair())) return false;
+    if (numero !== this.pedido) return true;
     this.principal.setAttribute('aria-busy', 'true');
 
     let carregada;
@@ -288,7 +469,7 @@ class App {
     // Se a pessoa clicou em outra tela enquanto esta baixava, fica valendo só o último clique.
     if (numero !== this.pedido) return true;
 
-    const trocar = () => this.montar(rota, carregada);
+    const trocar = () => { if (numero === this.pedido) this.montar(rota, carregada); };
     const animar =
       origem !== 'inicio' &&
       typeof document.startViewTransition === 'function' &&
@@ -305,7 +486,7 @@ class App {
       trocar();
     }
 
-    if (origem !== 'inicio') {
+    if (origem !== 'inicio' && numero === this.pedido) {
       window.scrollTo(0, 0);
       // Coloca o foco no conteúdo novo (ajuda quem usa teclado ou leitor de tela).
       this.principal.focus({ preventScroll: true });
@@ -334,12 +515,11 @@ class App {
 
     this.esquerda.replaceChildren(cabecalho.content.cloneNode(true));
 
-    this.direita.className = ('topo-direita ' + (acoes.dataset.classe || '')).trim();
-    // Os botões da tela entram antes da busca (Ctrl+K), do sino e do perfil, que são fixos.
-    const ancora = this.direita.querySelector('#botao-paleta, .sino-caixa, .topo-perfil');
+    // O topo é igual em todas as telas (título, Busca global, sino e perfil); busca e ações da tela ficam no corpo.
+    this.ferramentas.className = ('barra-ferramentas ' + (acoes.dataset.classe || '')).trim();
     const novasAcoes = acoes.content.cloneNode(true);
     this.acoesAtuais = Array.from(novasAcoes.childNodes);
-    this.direita.insertBefore(novasAcoes, ancora);
+    this.ferramentas.appendChild(novasAcoes);
 
     this.principal.className = conteudo.dataset.classe || 'conteudo';
     this.principal.replaceChildren(conteudo.content.cloneNode(true));
@@ -350,9 +530,11 @@ class App {
     this.telaAtual = rota;
 
     this.controlador = new AbortController();
+    // Compartilha entre módulos da visita atual, mas renova após alterações de perfil em outra tela.
+    this.sessao = this.criarSessao();
     const contexto = {
       sinal: this.controlador.signal,
-      sessao: this.criarSessao(),
+      sessao: this.sessao,
       ir: (destino) => this.roteador.ir(destino)
     };
     this.instancias = classes.map((Classe) => new Classe(contexto));
@@ -362,7 +544,15 @@ class App {
       window.navegacao.prepararTela();
       if (typeof window.navegacao.mostrarMenu === 'function') window.navegacao.mostrarMenu(false);
     }
-    this.principal.setAttribute('aria-busy', 'false');
+    const sinal = this.controlador.signal;
+    Promise.allSettled(this.instancias.map((tela) => tela.pronto)).then(() => {
+      if (sinal.aborted) return;
+      this.principal.setAttribute('aria-busy', 'false');
+      // Se algum número ficou no esqueleto (a busca falhou), troca por um traço em vez de brilhar para sempre.
+      this.principal.querySelectorAll('.kpi-numero .esqueleto').forEach((esqueleto) => {
+        esqueleto.parentElement.textContent = '—';
+      });
+    });
   }
 
   marcarMenu(rota) {
@@ -378,6 +568,11 @@ class App {
     this.desmontarAtual();
     this.telaAtual = null;
     this.marcarMenu(rota);
+    const titulo = document.createElement('h1');
+    titulo.className = 'topo-titulo';
+    titulo.textContent = TELAS[rota].titulo;
+    this.esquerda.replaceChildren(titulo);
+    document.title = 'Dispatch — ' + TELAS[rota].titulo;
     this.principal.className = 'conteudo';
     const caixa = document.createElement('div');
     caixa.className = 'estado-vazio estado-falha';

@@ -1,0 +1,137 @@
+/* Login, cadastro, convite e confirmação no tema claro, com a mesma identidade da landing:
+   cinza-azulado com névoa off-white, pontilhado, curvas de nível, rotas com etiquetas de mapa, botões pretos e azul de destaque. */
+
+html[data-tema="claro"] body:has(.login-pagina), html[data-tema="claro"] body:has(.cadastro-card) {
+  --op-fundo: #e3e8ef;
+  background:
+    radial-gradient(42% 34% at 16% 16%, rgba(250, 250, 247, 0.6), transparent 72%),
+    radial-gradient(38% 32% at 84% 40%, rgba(250, 250, 247, 0.42), transparent 72%),
+    radial-gradient(46% 36% at 30% 86%, rgba(250, 250, 247, 0.38), transparent 72%),
+    #e3e8ef;
+  color: #10161d;
+  color-scheme: light;
+}
+/* curvas de nível nos cantos + pontilhado */
+html[data-tema="claro"] body:has(.login-pagina)::before, html[data-tema="claro"] body:has(.cadastro-card)::before {
+  content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    url("../assets/topo-claro.svg") no-repeat right -220px top -240px / 820px,
+    url("../assets/topo-claro.svg") no-repeat left -260px bottom -300px / 760px;
+}
+/* pontilhado só em dois cantos, esmaecendo para o resto da tela */
+html[data-tema="claro"] body:has(.login-pagina)::after, html[data-tema="claro"] body:has(.cadastro-card)::after {
+  content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(rgba(16, 24, 40, 0.24) 1.1px, transparent 1.3px) 0 0 / 22px 22px;
+  -webkit-mask-image: radial-gradient(34% 30% at 6% 8%, #000, transparent 100%), radial-gradient(30% 28% at 96% 94%, #000, transparent 100%);
+  mask-image: radial-gradient(34% 30% at 6% 8%, #000, transparent 100%), radial-gradient(30% 28% at 96% 94%, #000, transparent 100%);
+  -webkit-mask-composite: source-over; mask-composite: add;
+}
+html[data-tema="claro"] .login-pagina, html[data-tema="claro"] .cadastro-card { position: relative; z-index: 1; }
+
+html[data-tema="claro"] .login-pagina, html[data-tema="claro"] .cadastro-card {
+  --campo: #f6f8fb; --borda: rgba(16, 24, 40, 0.14); --texto: #10161d; --texto-fraco: #536071; --texto-mudo: #6b7686; --placeholder: #8a94a3;
+  --destaque: #2f6fde; --erro-fundo: #fdeeee; --erro-texto: #9b1c1c; --sucesso-fundo: #e8f6ee; --sucesso-texto: #14532d;
+  color: var(--texto);
+}
+
+/* lado esquerdo: sem bloco escuro, só a marca sobre o fundo */
+html[data-tema="claro"] .login-lado { background: transparent; border-right: 1px solid rgba(16, 24, 40, 0.08); overflow: hidden; }
+html[data-tema="claro"] .login-entrar { background: transparent; }
+html[data-tema="claro"] .login-marca, html[data-tema="claro"] .login-assinatura { position: relative; z-index: 1; }
+html[data-tema="claro"] .login-assinatura { position: absolute; }
+html[data-tema="claro"] .login-marca-icone { background-color: #10161d; box-shadow: 0 10px 24px -12px rgba(16, 24, 40, 0.6); }
+html[data-tema="claro"] .login-logo { font-size: 34px; letter-spacing: -0.04em; }
+html[data-tema="claro"] .login-texto { font-size: 16px; }
+html[data-tema="claro"] .login-recursos li { color: var(--texto); font-size: 14px; }
+html[data-tema="claro"] .login-recurso-icone { width: 32px; height: 32px; border-radius: 10px; color: #2f6fde; background: rgba(47, 111, 222, 0.12); box-shadow: inset 0 0 0 1px rgba(47, 111, 222, 0.2); }
+html[data-tema="claro"] .login-recursos li:nth-child(2) .login-recurso-icone { color: #b7791f; background: rgba(183, 121, 31, 0.12); box-shadow: inset 0 0 0 1px rgba(183, 121, 31, 0.22); }
+html[data-tema="claro"] .login-recursos li:nth-child(3) .login-recurso-icone { color: #17857a; background: rgba(23, 133, 122, 0.12); box-shadow: inset 0 0 0 1px rgba(23, 133, 122, 0.22); }
+
+/* rotas ao fundo do lado esquerdo */
+.login-rota { position: absolute; left: 0; top: 0; width: 100%; height: auto; pointer-events: none; }
+.login-rota-nos circle { fill: #e9edf3; stroke: rgba(16, 24, 40, 0.38); stroke-width: 1.4; }
+.login-rota-tags text { font-family: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 0.08em; fill: rgba(16, 24, 40, 0.5); }
+html:not([data-tema="claro"]) .login-rota { display: none; }
+@media (max-width: 860px) { .login-rota { display: none; } }
+
+/* cartão do formulário, no estilo dos cartões da landing */
+html[data-tema="claro"] .login-caixa {
+  background: linear-gradient(180deg, #f6f8fb, #eaeef4); border-color: rgba(16, 24, 40, 0.09);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 1px 2px rgba(16, 24, 40, 0.06), 0 24px 44px -26px rgba(16, 24, 40, 0.38);
+}
+html[data-tema="claro"] .login-form input[type='text'], html[data-tema="claro"] .login-form input[type='password'],
+html[data-tema="claro"] .login-form input[type='email'], html[data-tema="claro"] .login-form input[type='tel'] { background-color: #fff; }
+html[data-tema="claro"] .login-form input:focus { box-shadow: 0 0 0 3px rgba(47, 111, 222, 0.22); }
+html[data-tema="claro"] .login-erro { border-color: #f1b9b9; }
+html[data-tema="claro"] .login-sucesso { border-color: #a9dcbd; }
+html[data-tema="claro"] .login-botao { background-color: #10161d; box-shadow: 0 10px 22px -12px rgba(16, 24, 40, 0.65); }
+html[data-tema="claro"] .login-botao:hover { background-color: #28313c; }
+html[data-tema="claro"] .login-botao:focus-visible { outline-color: #2f6fde; }
+html[data-tema="claro"] .login-link { border-bottom-color: rgba(16, 24, 40, 0.28); }
+html[data-tema="claro"] .login-link:hover { border-color: #10161d; }
+html[data-tema="claro"] .login-botao-google { background: #fff; }
+html[data-tema="claro"] .login-botao-google:hover { background: #f3f5f8; border-color: rgba(16, 24, 40, 0.3); }
+html[data-tema="claro"] .login-mostrar input, html[data-tema="claro"] .login-form input[type='checkbox'] { accent-color: #2f6fde; }
+@media (max-width: 860px) { html[data-tema="claro"] .login-lado { border-bottom-color: rgba(16, 24, 40, 0.08); } }
+
+
+/* ===== animações do login (só transform/opacity; nada de filtro nem loop pesado) ===== */
+@media (prefers-reduced-motion: no-preference) {
+  /* curvas de nível aparecem devagar */
+  html[data-tema="claro"] body:has(.login-pagina)::before, html[data-tema="claro"] body:has(.cadastro-card)::before { animation: login-fade 1.6s ease-out backwards; }
+  @keyframes login-fade { from { opacity: 0; } }
+  /* marca: ícone "encaixa", texto e recursos entram em sequência */
+  html[data-tema="claro"] .login-marca-icone { animation: login-icone 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s backwards; }
+  @keyframes login-icone { from { opacity: 0; scale: 0.5; rotate: -12deg; } }
+  html[data-tema="claro"] .login-logo, html[data-tema="claro"] .login-texto { animation: login-item 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  html[data-tema="claro"] .login-logo { animation-delay: 0.22s; }
+  html[data-tema="claro"] .login-texto { animation-delay: 0.3s; }
+  html[data-tema="claro"] .login-recursos li { animation: login-item 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  html[data-tema="claro"] .login-recursos li:nth-child(1) { animation-delay: 0.42s; }
+  html[data-tema="claro"] .login-recursos li:nth-child(2) { animation-delay: 0.52s; }
+  html[data-tema="claro"] .login-recursos li:nth-child(3) { animation-delay: 0.62s; }
+  @keyframes login-item { from { opacity: 0; translate: -14px 0; } }
+  html[data-tema="claro"] .login-assinatura { animation: login-fade 1s ease-out 0.9s backwards; }
+  /* formulário: campos sobem um a um */
+  html[data-tema="claro"] .login-caixa { animation: login-caixa 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.12s backwards; }
+  @keyframes login-caixa { from { opacity: 0; translate: 0 18px; scale: 0.98; } }
+  html[data-tema="claro"] .login-titulo, html[data-tema="claro"] .login-subtitulo,
+  html[data-tema="claro"] .login-form > *, html[data-tema="claro"] .login-ajuda { animation: login-sobe 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  html[data-tema="claro"] .login-titulo { animation-delay: 0.3s; }
+  html[data-tema="claro"] .login-subtitulo { animation-delay: 0.36s; }
+  html[data-tema="claro"] .login-form > :nth-child(2) { animation-delay: 0.42s; }
+  html[data-tema="claro"] .login-form > :nth-child(3) { animation-delay: 0.46s; }
+  html[data-tema="claro"] .login-form > :nth-child(4) { animation-delay: 0.5s; }
+  html[data-tema="claro"] .login-form > :nth-child(5) { animation-delay: 0.54s; }
+  html[data-tema="claro"] .login-form > :nth-child(6) { animation-delay: 0.58s; }
+  html[data-tema="claro"] .login-form > :nth-child(n+7) { animation-delay: 0.62s; }
+  html[data-tema="claro"] .login-ajuda { animation-delay: 0.72s; }
+  @keyframes login-sobe { from { opacity: 0; translate: 0 10px; } }
+  /* botão: sobe de leve no hover; erro treme uma vez */
+  html[data-tema="claro"] .login-botao { transition: background-color 0.16s, translate 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s; }
+  html[data-tema="claro"] .login-botao:hover:not(:disabled) { translate: 0 -2px; box-shadow: 0 14px 26px -12px rgba(16, 24, 40, 0.7); }
+  html[data-tema="claro"] .login-erro:not([hidden]) { animation: login-treme 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+  @keyframes login-treme { 20%, 60% { translate: -5px 0; } 40%, 80% { translate: 5px 0; } }
+  /* rotas: pontos nascem, nós "pingam", etiquetas sobem, dois pontos percorrem as rotas */
+  .login-rota path { animation: login-rota-nasce 1.8s cubic-bezier(0.16, 1, 0.3, 1) 0.5s backwards; }
+  @keyframes login-rota-nasce { from { stroke-dasharray: 0.1 14; opacity: 0; } }
+  .login-rota-nos circle { transform-box: fill-box; transform-origin: center; animation: login-no 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) backwards; }
+  .login-rota-nos circle:nth-child(1) { animation-delay: 1.3s; } .login-rota-nos circle:nth-child(2) { animation-delay: 1.45s; }
+  .login-rota-nos circle:nth-child(3) { animation-delay: 1.4s; } .login-rota-nos circle:nth-child(4) { animation-delay: 1.55s; }
+  @keyframes login-no { from { scale: 0; opacity: 0; } }
+  .login-rota-tags text { animation: login-etiqueta 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  .login-rota-tags text:nth-child(1) { animation-delay: 1.6s; } .login-rota-tags text:nth-child(2) { animation-delay: 1.75s; }
+  .login-rota-tags text:nth-child(3) { animation-delay: 1.7s; } .login-rota-tags text:nth-child(4) { animation-delay: 1.85s; }
+  @keyframes login-etiqueta { from { opacity: 0; translate: 0 8px; } }
+  .login-ponto { offset-rotate: 0deg; animation: login-andar 9s linear 2s infinite backwards; }
+  .login-ponto-a { fill: #2f6fde; offset-path: path("M-10 226 C 80 206 130 150 190 116 S 300 66 322 34"); }
+  .login-ponto-b { fill: #b7791f; offset-path: path("M610 214 C 530 204 500 160 456 134 S 396 96 392 60"); animation-delay: 6s; }
+  @keyframes login-andar { from { offset-distance: 0%; opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } to { offset-distance: 100%; opacity: 0; } }
+}
+@media (prefers-reduced-motion: reduce) { .login-ponto { display: none; } }
+html:not([data-tema="claro"]) .login-ponto { display: none; }
+
+/* assinatura com a logo do DevCore */
+html[data-tema="claro"] .login-assinatura { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+html[data-tema="claro"] .login-assinatura img { width: 24px; height: 24px; filter: invert(1) brightness(0.28); opacity: 0.9; }
+html[data-tema="claro"] .login-assinatura b { color: var(--texto); font-weight: 600; }

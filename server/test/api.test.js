@@ -5,7 +5,6 @@ const http = require('node:http');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { DatabaseSync } = require('node:sqlite');
 
 // Cada execução usa um banco temporário e não altera os dados do projeto.
 const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-teste-'));
@@ -13,6 +12,9 @@ process.env.DB_CAMINHO = path.join(pasta, 'teste.db');
 delete process.env.GROQ_API_KEY;
 delete process.env.TELEGRAM_BOT_TOKEN;
 delete process.env.CADASTRO_CODIGO;
+// Não existe senha padrão no sistema: o criar-banco só cria o admin de teste porque recebe esta senha.
+const SENHA_ADMIN = 'Teste!Dispatch-2026';
+process.env.ADMIN_INICIAL_SENHA = SENHA_ADMIN;
 execFileSync(process.execPath, [path.join(__dirname, '../src/db/criar-banco.js')]);
 const Servidor = require('../src/server');
 const db = require('../src/db/conexao');
@@ -67,18 +69,40 @@ test('cadastros, movimentações, permissões e segurança continuam funcionando
 
       const statusCadastro = await admin('/auth/cadastro-status');
       assert.equal(statusCadastro.status, 200);
-      assert.equal(statusCadastro.dados.ativo, false);
+      assert.equal(statusCadastro.dados.ativo, true);
 
+      // Cadastro aberto, mas o e-mail precisa ter sido liberado pela DevCore.
       assert.equal(
         (
           await operador('/auth/cadastro', 'POST', {
-            nome: 'Operador',
-            usuario: 'operador',
-            senha: 'Oper@2026'
+            razaoSocial: 'Empresa Teste',
+            cnpj: '11222333000181',
+            telefoneEmpresa: '11999990000',
+            nome: 'Dono',
+            email: 'dono@empresa.com',
+            senha: 'Dono@2026!x'
           })
         ).status,
         403
       );
+      // Com o e-mail liberado e sem SMTP, a empresa é criada na hora e o dono já entra.
+      require('../src/db/plataforma')
+        .prepare('INSERT INTO email_liberado (email, criado_por) VALUES (?, ?)')
+        .run('dono@empresa.com', 'teste');
+      const dono = cliente(endereco);
+      const cadastroOk = await dono('/auth/cadastro', 'POST', {
+        razaoSocial: 'Empresa Teste',
+        cnpj: '11222333000181',
+        telefoneEmpresa: '11999990000',
+        nome: 'Dono',
+        email: 'dono@empresa.com',
+        senha: 'Dono@2026!x'
+      });
+      assert.equal(cadastroOk.status, 201);
+      assert.equal(cadastroOk.dados.destino, '/resumo');
+      const euDono = await dono('/auth/eu');
+      assert.equal(euDono.dados.usuario.perfil, 'admin');
+      assert.equal(euDono.dados.nomeEmpresa, 'Empresa Teste');
 
       assert.equal(
         (await admin('/auth/login', 'POST', { usuario: 'admin', senha: 'errada' })).status,
@@ -86,7 +110,7 @@ test('cadastros, movimentações, permissões e segurança continuam funcionando
       );
       const loginAdmin = await admin('/auth/login', 'POST', {
         usuario: 'admin',
-        senha: 'admin123'
+        senha: SENHA_ADMIN
       });
       assert.equal(loginAdmin.status, 200);
       const cookie1 = admin.cookie();
@@ -96,7 +120,7 @@ test('cadastros, movimentações, permissões e segurança continuam funcionando
       assert.match(setCookie, /SameSite=Lax/i);
 
       // Segundo login deve regenerar o ID de sessão.
-      await admin('/auth/login', 'POST', { usuario: 'admin', senha: 'admin123' });
+      await admin('/auth/login', 'POST', { usuario: 'admin', senha: SENHA_ADMIN });
       assert.notEqual(admin.cookie(), cookie1);
 
       const eu = await admin('/auth/eu');
@@ -104,46 +128,30 @@ test('cadastros, movimentações, permissões e segurança continuam funcionando
       assert.equal(eu.dados.usuario.perfil, 'admin');
       assert.ok(eu.dados.nomeEmpresa);
 
-      // Admin cadastra operador e valida política de senha.
+      // Admin convida o operador por e-mail; a pessoa define a própria senha pelo link.
       assert.equal(
-        (
-          await admin('/configuracoes/usuarios', 'POST', {
-            nome: 'Operador',
-            login: 'operador',
-            perfil: 'operador',
-            senha: '1234567'
-          })
-        ).status,
+        (await admin('/configuracoes/usuarios', 'POST', { nome: 'Operador', email: 'invalido', perfil: 'operador' }))
+          .status,
+        400
+      );
+      const convite = await admin('/configuracoes/usuarios', 'POST', {
+        nome: 'Operador',
+        email: 'operador@teste.com',
+        perfil: 'operador'
+      });
+      assert.equal(convite.status, 201);
+      const tokenConvite = new URL(convite.dados.link).searchParams.get('token');
+      assert.equal((await operador('/auth/convite/' + tokenConvite)).status, 200);
+      assert.equal(
+        (await operador('/auth/convite/' + tokenConvite, 'POST', { nome: 'Operador', senha: '1234567' })).status,
         400
       );
       assert.equal(
-        (
-          await admin('/configuracoes/usuarios', 'POST', {
-            nome: 'Operador',
-            login: 'operador',
-            perfil: 'operador',
-            senha: 'operador'
-          })
-        ).status,
-        400
-      );
-      assert.equal(
-        (
-          await admin('/configuracoes/usuarios', 'POST', {
-            nome: 'Operador',
-            login: 'operador',
-            perfil: 'operador',
-            senha: 'Oper@2026'
-          })
-        ).status,
+        (await operador('/auth/convite/' + tokenConvite, 'POST', { nome: 'Operador', senha: 'Oper@2026!x' })).status,
         201
       );
+      assert.equal((await operador('/auth/convite/' + tokenConvite)).status, 404);
 
-      assert.equal(
-        (await operador('/auth/login', 'POST', { usuario: 'operador', senha: 'Oper@2026' }))
-          .status,
-        200
-      );
       assert.equal((await operador('/pessoas')).status, 200);
       assert.equal((await operador('/resumo')).status, 200);
       assert.equal((await operador('/notificacoes')).status, 200);
@@ -152,6 +160,137 @@ test('cadastros, movimentações, permissões e segurança continuam funcionando
       assert.equal((await operador('/auditoria')).status, 403);
       assert.equal((await operador('/auditoria/integridade')).status, 403);
       assert.equal((await operador('/pessoas/seed-exemplos', 'POST', {})).status, 403);
+
+      // Operador só mexe na própria conta; Telegram, usuários e parâmetros são do administrador.
+      assert.equal((await operador('/configuracoes/minha-conta')).status, 200);
+      assert.equal(
+        (await operador('/configuracoes/minha-conta', 'PUT', { nome: 'Operador Novo', telegram_chat_id: '' }))
+          .status,
+        200
+      );
+      assert.equal((await operador('/configuracoes/telegram', 'PUT', { chatId: '123456' })).status, 403);
+      assert.equal((await operador('/configuracoes/parametros', 'PUT', {})).status, 403);
+      assert.equal((await operador('/configuracoes/usuarios', 'POST', {})).status, 403);
+
+      // Telegram pela tela: o token é salvo no servidor e nunca volta nas respostas.
+      assert.equal((await admin('/configuracoes/telegram', 'PUT', { token: 'curto' })).status, 400);
+      const tokenTeste = '123456789:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
+      const salvo = await admin('/configuracoes/telegram', 'PUT', { token: tokenTeste, chatId: '-100123456' });
+      assert.equal(salvo.status, 200);
+      assert.equal(salvo.dados.ambiente.telegramOrigem, 'painel');
+      const lido = await admin('/configuracoes');
+      assert.equal(lido.dados.ambiente.telegramAtivo, true);
+      assert.equal(lido.dados.ambiente.telegramChatPadrao, '-100123456');
+      assert.ok(!JSON.stringify(lido.dados).includes(tokenTeste));
+      assert.ok(!JSON.stringify(salvo.dados).includes(tokenTeste));
+      assert.equal((await admin('/configuracoes/telegram', 'PUT', { removerToken: true })).status, 200);
+      assert.equal((await admin('/configuracoes')).dados.ambiente.telegramOrigem, '');
+
+      // Personalização: só tipos conhecidos entram e o prefixo tem limite.
+      const parametros = (await admin('/configuracoes')).dados.parametros;
+      const salvoPers = await admin('/configuracoes/parametros', 'PUT', {
+        ...parametros,
+        telegramTipos: ['nao_voltou', 'invalido'],
+        telegramPrefixo: 'Obra Norte',
+        telegramRedigirIa: false
+      });
+      assert.equal(salvoPers.status, 200);
+      assert.deepEqual(salvoPers.dados.parametros.telegramTipos, ['nao_voltou']);
+      assert.equal(salvoPers.dados.parametros.telegramPrefixo, 'Obra Norte');
+      assert.equal(salvoPers.dados.parametros.telegramRedigirIa, false);
+      assert.equal(
+        (await admin('/configuracoes/parametros', 'PUT', { ...parametros, telegramPrefixo: 'x'.repeat(41) })).status,
+        400
+      );
+    });
+
+    await t.test('segurança: regras de senha, sessões e exportação', async () => {
+      assert.equal((await operador('/configuracoes/seguranca')).status, 403);
+      assert.equal((await operador('/configuracoes/exportar')).status, 403);
+      const lida = await admin('/configuracoes/seguranca');
+      assert.equal(lida.status, 200);
+      assert.equal(lida.dados.seguranca.senhaMinimo, 8);
+      assert.equal((await admin('/configuracoes/seguranca', 'PUT', { sessaoInatividadeMin: 7, senhaMinimo: 8 })).status, 400);
+      assert.equal((await admin('/configuracoes/seguranca', 'PUT', { sessaoInatividadeMin: 60, senhaMinimo: 4 })).status, 400);
+      assert.equal(
+        (await admin('/configuracoes/seguranca', 'PUT', { sessaoInatividadeMin: 60, senhaMinimo: 12, senhaExigeNumero: true, senhaExigeSimbolo: true })).status,
+        200
+      );
+      // A nova regra vale para a troca de senha do próprio admin.
+      const fraca = await admin('/configuracoes/minha-senha', 'PUT', { senhaAtual: SENHA_ADMIN, novaSenha: 'Abcdefghijkl' });
+      assert.equal(fraca.status, 400);
+      assert.match(fraca.dados.erro, /número|símbolo/);
+      const sessoes = await admin('/configuracoes/sessoes');
+      assert.equal(sessoes.status, 200);
+      assert.ok(sessoes.dados.sessoes.some((x) => x.atual));
+      const exportado = await fetch(endereco + '/api/configuracoes/exportar', { headers: { Cookie: admin.cookie() } });
+      assert.equal(exportado.status, 200);
+      const corpoExport = await exportado.text();
+      assert.ok(!corpoExport.includes('senha_hash'));
+      assert.ok(JSON.parse(corpoExport).dados.pessoa);
+      // volta ao padrão para não afetar os testes seguintes
+      await admin('/configuracoes/seguranca', 'PUT', { sessaoInatividadeMin: 480, senhaMinimo: 8, senhaExigeNumero: false, senhaExigeSimbolo: false });
+    });
+
+    await t.test('planos: limites, recursos, vencimento e webhook só valem com a cobrança ligada', async () => {
+      const plat = require('../src/db/plataforma');
+      const empresaId = plat.prepare('SELECT id FROM empresa ORDER BY id LIMIT 1').get().id;
+      const planos = plat.prepare('SELECT nome, limite_usuarios, ia FROM plano ORDER BY id').all().map((p) => ({ ...p }));
+      assert.deepEqual(planos.map((p) => p.nome), ['Básico', 'Ilimitado', 'Personalizado', 'Profissional'].sort((a, b) => planos.findIndex((x) => x.nome === a) - planos.findIndex((x) => x.nome === b)));
+      assert.equal(planos.find((p) => p.nome === 'Básico').limite_usuarios, 5);
+
+      // Desligada (padrão): plano com limite zero não bloqueia nada.
+      const basico = plat.prepare("SELECT id FROM plano WHERE nome = 'Básico'").get().id;
+      plat.prepare('UPDATE empresa SET plano_id = ?, limites_json = ? WHERE id = ?').run(basico, JSON.stringify({ colaboradores: 0 }), empresaId);
+      const resumoOff = await admin('/configuracoes/plano');
+      assert.equal(resumoOff.dados.ativa, false);
+      const pessoaPlano = { nome: 'Plano Um', matricula: 'PL-01', cargo: 'Ajudante' };
+      assert.equal((await admin('/pessoas', 'POST', pessoaPlano)).status, 201);
+
+      process.env.COBRANCA_ATIVA = 'true';
+      process.env.COBRANCA_WEBHOOK_TOKEN = 'token-teste-cobranca';
+      try {
+        // Limite combinado (Personalizado) de 0 colaboradores bloqueia o cadastro com 402.
+        const bloqueado = await admin('/pessoas', 'POST', { ...pessoaPlano, matricula: 'PL-02' });
+        assert.equal(bloqueado.status, 402);
+        assert.match(bloqueado.dados.erro, /permite até 0 colaboradores/);
+        const resumoOn = await admin('/configuracoes/plano');
+        assert.equal(resumoOn.dados.ativa, true);
+        assert.equal(resumoOn.dados.plano.nome, 'Básico');
+        assert.equal(resumoOn.dados.plano.limites.usuarios, 5);
+        assert.equal(resumoOn.dados.plano.limites.colaboradores, 0);
+        // Plano sem IA: o assistente responde 402.
+        assert.equal((await admin('/ia/perguntar', 'POST', { pergunta: 'Qual a ocupação?' })).status, 402);
+
+        // Vencida há mais de 5 dias: modo leitura (GET segue, escrita 402).
+        plat.prepare('UPDATE empresa SET limites_json = NULL, vence_em = ? WHERE id = ?').run('2020-01-01', empresaId);
+        assert.equal((await admin('/pessoas')).status, 200);
+        const suspensa = await admin('/pessoas', 'POST', { ...pessoaPlano, matricula: 'PL-03' });
+        assert.equal(suspensa.status, 402);
+        assert.equal(suspensa.dados.suspensa, true);
+
+        // Webhook: token errado é recusado; pagamento confirmado renova 30 dias e a escrita volta.
+        const corpoWebhook = { event: 'PAYMENT_CONFIRMED', payment: { id: 'pay_1', value: 149, externalReference: 'empresa-' + empresaId } };
+        const anonimo = cliente(endereco);
+        assert.equal((await anonimo('/cobranca/webhook', 'POST', corpoWebhook)).status, 401);
+        assert.equal(
+          (await anonimo('/cobranca/webhook', 'POST', corpoWebhook, { 'asaas-access-token': 'token-teste-cobranca' })).status,
+          200
+        );
+        assert.equal(
+          (await anonimo('/cobranca/webhook', 'POST', corpoWebhook, { 'asaas-access-token': 'token-teste-cobranca' })).dados.resultado.repetido,
+          true
+        );
+        const renovada = plat.prepare('SELECT vence_em FROM empresa WHERE id = ?').get(empresaId).vence_em;
+        assert.ok(renovada > new Date().toISOString().slice(0, 10));
+        assert.equal((await admin('/pessoas', 'POST', { ...pessoaPlano, matricula: 'PL-04' })).status, 201);
+      } finally {
+        delete process.env.COBRANCA_ATIVA;
+        delete process.env.COBRANCA_WEBHOOK_TOKEN;
+        plat.prepare('UPDATE empresa SET plano_id = NULL, vence_em = NULL, limites_json = NULL WHERE id = ?').run(empresaId);
+      }
+      // Desligada de novo: o webhook some.
+      assert.equal((await cliente(endereco)('/cobranca/webhook', 'POST', {})).status, 404);
     });
 
     await t.test('colaborador: cadastro, matrícula duplicada e edição', async () => {
@@ -343,190 +482,92 @@ test('cadastros, movimentações, permissões e segurança continuam funcionando
 
       await admin('/auth/sair', 'POST', {});
       assert.equal((await admin('/auth/eu')).status, 401);
-      await admin('/auth/login', 'POST', { usuario: 'admin', senha: 'admin123' });
+      await admin('/auth/login', 'POST', { usuario: 'admin', senha: SENHA_ADMIN });
     });
 
-    await t.test('cadastro com código de convite e revogação imediata de sessão', async () => {
-      process.env.CADASTRO_CODIGO = 'Convite@2026';
-      try {
-        assert.equal((await admin('/auth/cadastro-status')).dados.ativo, true);
-        const novo = cliente(endereco);
-        assert.equal(
-          (
-            await novo('/auth/cadastro', 'POST', {
-              nome: 'Convidado',
-              documento: '529.982.247-25',
-              email: 'convidado1@obra.com.br',
-              telefone: '(14) 99123-4567',
-              senha: 'Senha@2026',
-              codigo: 'errado'
-            })
-          ).status,
-          403
-        );
-        assert.equal(
-          (
-            await novo('/auth/cadastro', 'POST', {
-              nome: 'Convidado',
-              documento: '529.982.247-25',
-              email: 'convidado1@obra.com.br',
-              telefone: '(14) 99123-4567',
-              senha: '12345678',
-              codigo: 'Convite@2026'
-            })
-          ).status,
-          400
-        );
-        assert.equal(
-          (
-            await novo('/auth/cadastro', 'POST', {
-              nome: 'Convidado',
-              documento: '111.111.111-11',
-              email: 'convidado1@obra.com.br',
-              telefone: '(14) 99123-4567',
-              senha: 'Senha@2026',
-              codigo: 'Convite@2026'
-            })
-          ).status,
-          400,
-          'CPF com dígitos repetidos é recusado'
-        );
-        assert.equal(
-          (
-            await novo('/auth/cadastro', 'POST', {
-              nome: 'Convidado',
-              documento: '529.982.247-25',
-              email: 'convidado1@obra.com.br',
-              telefone: '123',
-              senha: 'Senha@2026',
-              codigo: 'Convite@2026'
-            })
-          ).status,
-          400,
-          'telefone sem DDD é recusado'
-        );
-        assert.equal(
-          (
-            await novo('/auth/cadastro', 'POST', {
-              nome: 'Convidado',
-              documento: '529.982.247-25',
-              email: 'Convidado1@Obra.com.br',
-              telefone: '(14) 99123-4567',
-              senha: 'Senha@2026',
-              perfil: 'admin',
-              codigo: 'Convite@2026'
-            })
-          ).status,
-          201
-        );
-        // Mesmo CPF ou mesmo e-mail não abrem segunda conta.
-        assert.equal(
-          (
-            await novo('/auth/cadastro', 'POST', {
-              nome: 'Outro',
-              documento: '52998224725',
-              email: 'outro@obra.com.br',
-              telefone: '14991234567',
-              senha: 'Senha@2026',
-              codigo: 'Convite@2026'
-            })
-          ).status,
-          400
-        );
-        assert.equal(
-          (
-            await novo('/auth/cadastro', 'POST', {
-              nome: 'Outro',
-              documento: '11.222.333/0001-81',
-              email: 'convidado1@obra.com.br',
-              telefone: '14991234567',
-              senha: 'Senha@2026',
-              codigo: 'Convite@2026'
-            })
-          ).status,
-          400
-        );
-        const guardado = db
-          .prepare('SELECT login, email, documento, telefone FROM usuario WHERE email = ?')
-          .get('convidado1@obra.com.br');
-        assert.deepEqual(
-          { ...guardado },
-          { login: 'convidado1', email: 'convidado1@obra.com.br', documento: '52998224725', telefone: '14991234567' }
-        );
-        const convidadoBanco = db
-          .prepare('SELECT id, perfil FROM usuario WHERE login = ?')
-          .get('convidado1');
-        assert.equal(convidadoBanco.perfil, 'operador');
+    await t.test('convite de usuário e revogação imediata de sessão', async () => {
+      const novo = cliente(endereco);
+      const convite = await admin('/configuracoes/usuarios', 'POST', {
+        nome: 'Convidado',
+        email: 'Convidado1@Obra.com.br',
+        perfil: 'admin'
+      });
+      assert.equal(convite.status, 201);
+      const token = new URL(convite.dados.link).searchParams.get('token');
+      assert.equal((await novo('/auth/convite/' + token, 'POST', { nome: 'Convidado', senha: '12345678' })).status, 400);
+      assert.equal(
+        (
+          await novo('/auth/convite/' + token, 'POST', {
+            nome: 'Convidado',
+            telefone: '123',
+            senha: 'Senha@2026!x'
+          })
+        ).status,
+        400,
+        'telefone sem DDD é recusado'
+      );
+      assert.equal(
+        (
+          await novo('/auth/convite/' + token, 'POST', {
+            nome: 'Convidado',
+            telefone: '(14) 99123-4567',
+            senha: 'Senha@2026!x'
+          })
+        ).status,
+        201
+      );
+      assert.equal((await novo('/auth/eu')).status, 200);
+      // E-mail repetido depois do cadastro não abre segundo convite.
+      assert.equal(
+        (await admin('/configuracoes/usuarios', 'POST', { nome: 'X', email: 'convidado1@obra.com.br', perfil: 'operador' })).status,
+        400
+      );
+      const convidadoBanco = db
+        .prepare('SELECT id, perfil, email FROM usuario WHERE email = ?')
+        .get('convidado1@obra.com.br');
+      assert.equal(convidadoBanco.perfil, 'admin');
+      assert.equal(
+        (await novo('/auth/login', 'POST', { usuario: 'Convidado1@obra.com.br', senha: 'Senha@2026!x' })).status,
+        200
+      );
 
-        assert.equal(
-          (await novo('/auth/login', 'POST', { usuario: 'Convidado1@obra.com.br', senha: 'Senha@2026' }))
-            .status,
-          200
-        );
-        assert.equal((await novo('/auth/eu')).status, 200);
+      // Alteração de perfil revoga sessões existentes do usuário alvo.
+      assert.equal(
+        (await admin('/configuracoes/usuarios/' + convidadoBanco.id + '/perfil', 'PUT', { perfil: 'operador' })).status,
+        200
+      );
+      assert.equal((await novo('/auth/eu')).status, 401);
 
-        // Alteração de perfil revoga sessões existentes do usuário alvo.
-        assert.equal(
-          (
-            await admin('/configuracoes/usuarios/' + convidadoBanco.id + '/perfil', 'PUT', {
-              perfil: 'admin'
-            })
-          ).status,
-          200
-        );
-        assert.equal((await novo('/auth/eu')).status, 401);
+      // Desativação revoga sessão imediatamente.
+      assert.equal(
+        (await novo('/auth/login', 'POST', { usuario: 'convidado1@obra.com.br', senha: 'Senha@2026!x' })).status,
+        200
+      );
+      assert.equal(
+        (await admin('/configuracoes/usuarios/' + convidadoBanco.id + '/ativo', 'PUT', { ativo: false })).status,
+        200
+      );
+      assert.equal((await novo('/auth/eu')).status, 401);
 
-        // Desativação revoga sessão imediatamente.
-        assert.equal(
-          (await novo('/auth/login', 'POST', { usuario: 'convidado1', senha: 'Senha@2026' }))
-            .status,
-          200
-        );
-        assert.equal(
-          (
-            await admin('/configuracoes/usuarios/' + convidadoBanco.id + '/ativo', 'PUT', {
-              ativo: false
-            })
-          ).status,
-          200
-        );
-        assert.equal((await novo('/auth/eu')).status, 401);
+      // Reativa, faz login e redefine senha: deve derrubar a sessão ativa.
+      await admin('/configuracoes/usuarios/' + convidadoBanco.id + '/ativo', 'PUT', { ativo: true });
+      assert.equal(
+        (await novo('/auth/login', 'POST', { usuario: 'convidado1@obra.com.br', senha: 'Senha@2026!x' })).status,
+        200
+      );
+      assert.equal(
+        (await admin('/configuracoes/usuarios/' + convidadoBanco.id + '/senha', 'PUT', { novaSenha: 'Nova@2026!xy' })).status,
+        200
+      );
+      assert.equal((await novo('/auth/eu')).status, 401);
 
-        // Reativa, faz login e redefine senha: deve derrubar a sessão ativa.
-        await admin('/configuracoes/usuarios/' + convidadoBanco.id + '/ativo', 'PUT', {
-          ativo: true
-        });
-        assert.equal(
-          (await novo('/auth/login', 'POST', { usuario: 'convidado1', senha: 'Senha@2026' }))
-            .status,
-          200
-        );
-        assert.equal(
-          (
-            await admin('/configuracoes/usuarios/' + convidadoBanco.id + '/senha', 'PUT', {
-              novaSenha: 'Nova@2026'
-            })
-          ).status,
-          200
-        );
-        assert.equal((await novo('/auth/eu')).status, 401);
-
-        // Mesmo se um usuário for desativado fora do controlador, a sessão é bloqueada e removida.
-        assert.equal(
-          (await novo('/auth/login', 'POST', { usuario: 'convidado1', senha: 'Nova@2026' }))
-            .status,
-          200
-        );
-        db.prepare('UPDATE usuario SET ativo = 0 WHERE id = ?').run(convidadoBanco.id);
-        assert.equal((await novo('/auth/eu')).status, 401);
-        assert.equal(
-          db.prepare('SELECT COUNT(*) AS n FROM sessao WHERE usuario_id = ?').get(convidadoBanco.id)
-            .n,
-          0
-        );
-      } finally {
-        delete process.env.CADASTRO_CODIGO;
-      }
+      // Mesmo se um usuário for desativado fora do controlador, a sessão é bloqueada.
+      assert.equal(
+        (await novo('/auth/login', 'POST', { usuario: 'convidado1@obra.com.br', senha: 'Nova@2026!xy' })).status,
+        200
+      );
+      db.prepare('UPDATE usuario SET ativo = 0 WHERE id = ?').run(convidadoBanco.id);
+      assert.equal((await novo('/auth/eu')).status, 401);
     });
 
     await t.test('cabeçalhos de segurança, proteção CSRF e validação estrita de entradas', async () => {
@@ -621,32 +662,6 @@ test('cadastros, movimentações, permissões e segurança continuam funcionando
       );
       assert.equal((await admin('/rota-inexistente')).status, 404);
     });
-
-    await t.test('backup higienizado remove sessões ativas e registra auditoria', async () => {
-      const contagemSessoesAtivas = db.prepare('SELECT COUNT(*) AS n FROM sessao').get().n;
-      assert.ok(contagemSessoesAtivas >= 1);
-
-      const resp = await fetch(endereco + '/api/configuracoes/backup', {
-        headers: { Cookie: admin.cookie() }
-      });
-      assert.equal(resp.status, 200);
-      assert.equal(resp.headers.get('cache-control'), 'no-store');
-      const buffer = Buffer.from(await resp.arrayBuffer());
-      assert.equal(buffer.subarray(0, 15).toString('utf8'), 'SQLite format 3');
-
-      const arquivoBackup = path.join(pasta, 'backup-recebido.db');
-      fs.writeFileSync(arquivoBackup, buffer);
-      const dbBackup = new DatabaseSync(arquivoBackup);
-      try {
-        assert.equal(dbBackup.prepare('SELECT COUNT(*) AS n FROM sessao').get().n, 0);
-        assert.ok(dbBackup.prepare('SELECT COUNT(*) AS n FROM usuario').get().n >= 1);
-      } finally {
-        dbBackup.close();
-      }
-      assert.ok(
-        db.prepare("SELECT COUNT(*) AS n FROM log_auditoria WHERE tabela = 'backup'").get().n >= 1
-      );
-    });
   } finally {
     await new Promise((ok) => servidor.close(ok));
   }
@@ -717,7 +732,7 @@ test('CORS em produção, proxy HTTPS do Azure e rate limit funcionam juntos', a
         'X-Forwarded-Proto': 'https',
         Origin: 'https://dispach-teste.azurewebsites.net'
       },
-      { usuario: 'admin', senha: 'admin123' }
+      { usuario: 'admin', senha: SENHA_ADMIN }
     );
     assert.equal(loginAzure.status, 200);
     const cookieAzure = Array.isArray(loginAzure.headers['set-cookie'])
@@ -782,7 +797,18 @@ test('telas do sistema abrem a casca única e endereços antigos redirecionam', 
   const endereco = 'http://127.0.0.1:' + servidor.address().port;
   const pegar = (rota) => fetch(endereco + rota, { redirect: 'manual' });
   try {
-    const telas = ['resumo', 'colaboradores', 'alojamentos', 'frota', 'movimentacoes', 'relatorios', 'configuracoes'];
+    const telas = [
+      'resumo',
+      'movimentacoes',
+      'assistente',
+      'colaboradores',
+      'alojamentos',
+      'frota',
+      'relatorios',
+      'alertas',
+      'auditoria',
+      'configuracoes'
+    ];
     for (const tela of telas) {
       const resposta = await pegar('/' + tela);
       assert.equal(resposta.status, 200, tela);
@@ -882,7 +908,7 @@ test('login com Google só entra em usuário ativo com o e-mail ligado pelo admi
 
     // Admin liga o e-mail ao usuário admin.
     const admin = cliente(endereco);
-    assert.equal((await admin('/auth/login', 'POST', { usuario: 'admin', senha: 'admin123' })).status, 200);
+    assert.equal((await admin('/auth/login', 'POST', { usuario: 'admin', senha: SENHA_ADMIN })).status, 200);
     const config = await admin('/configuracoes');
     const idAdmin = config.dados.usuarios.find((u) => u.login === 'admin').id;
     assert.equal((await admin('/configuracoes/usuarios/' + idAdmin + '/email', 'PUT', { email: 'nao-e-email' })).status, 400);
@@ -907,47 +933,8 @@ test('login com Google só entra em usuário ativo com o e-mail ligado pelo admi
     assert.equal((await admin('/configuracoes/usuarios/' + idAdmin + '/email', 'PUT', { email: '' })).status, 200);
     assert.equal((await tentar({})).local, '/login?google=sem-acesso');
 
-    // Cadastro com Google: sem convite aberto, recusa; convite errado, recusa; certo, cria operador ligado ao e-mail.
-    const visitante = cliente(endereco);
-    delete process.env.CADASTRO_CODIGO;
-    assert.equal((await visitante('/auth/google/cadastro', 'POST', { codigo: 'x' })).status, 403);
-    process.env.CADASTRO_CODIGO = 'convite-teste';
-    assert.equal((await visitante('/auth/google/cadastro', 'POST', { codigo: 'errado' })).status, 403);
-    assert.equal(
-      (await visitante('/auth/google/cadastro', 'POST', { codigo: 'convite-teste', documento: '123', telefone: '14991234567' })).status,
-      400
-    );
-    const idaCadastro = await visitante('/auth/google/cadastro', 'POST', {
-      codigo: 'convite-teste',
-      documento: '11.222.333/0001-81',
-      telefone: '(14) 3433-4444'
-    });
-    assert.equal(idaCadastro.status, 200);
-    const destinoCadastro = new URL(idaCadastro.dados.url);
-    cargaGoogle = {
-      iss: 'https://accounts.google.com',
-      aud: 'cliente-teste',
-      exp: Math.floor(Date.now() / 1000) + 300,
-      nonce: destinoCadastro.searchParams.get('nonce'),
-      email: 'Nova.Pessoa@gmail.com',
-      email_verified: true,
-      name: 'Nova Pessoa'
-    };
-    const volta = await pegar(
-      '/api/auth/google/retorno?code=codigo-teste&state=' + encodeURIComponent(destinoCadastro.searchParams.get('state')),
-      visitante.cookie()
-    );
-    assert.equal(volta.r.headers.get('location'), '/resumo');
-    const criado = (await admin('/configuracoes')).dados.usuarios.find((u) => u.email === 'nova.pessoa@gmail.com');
-    assert.ok(criado, 'usuário criado pelo Google');
-    assert.equal(criado.login, 'nova.pessoa');
-    assert.equal(criado.perfil, 'operador');
-    assert.equal(criado.nome, 'Nova Pessoa');
-    const extras = db.prepare('SELECT documento, telefone FROM usuario WHERE id = ?').get(criado.id);
-    assert.deepEqual({ ...extras }, { documento: '11222333000181', telefone: '1434334444' });
-    // A mesma conta Google depois entra pelo login normal com Google.
-    assert.equal((await tentar({ email: 'nova.pessoa@gmail.com' })).local, '/resumo');
-    delete process.env.CADASTRO_CODIGO;
+    // Cadastro pelo Google não existe mais: só entra quem já tem conta.
+    assert.equal((await cliente(endereco)('/auth/google/cadastro', 'POST', { codigo: 'x' })).status, 404);
   } finally {
     globalThis.fetch = fetchOriginal;
     if (envAntes.id === undefined) delete process.env.GOOGLE_CLIENT_ID;

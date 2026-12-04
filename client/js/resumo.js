@@ -24,6 +24,19 @@ export default class TelaResumo {
     this.avisoTela = document.getElementById('aviso-tela');
     this.dataHoje = document.getElementById('data-hoje');
     this.abasFiltro = document.querySelectorAll('.aba-item');
+    this.principal = document.getElementById('conteudo');
+    this.falha = document.getElementById('resumo-falha');
+    this.contagem = document.getElementById('resumo-contagem');
+    this.ocupacao = document.getElementById('resumo-ocupacao');
+    this.detalheVeiculosDisp = document.getElementById('detalhe-veiculos-disp');
+    this.botaoTentar = document.getElementById('resumo-tentar');
+    this.botaoTentar.addEventListener('click', () => this.carregarPainel());
+
+    // Cards novos do redesign: gráfico de tendência e distribuição da frota.
+    this.graficoOcupacao = document.getElementById('grafico-ocupacao');
+    this.graficoOcupacaoPico = document.getElementById('grafico-ocupacao-pico');
+    this.graficoFrota = document.getElementById('grafico-frota');
+    this.graficoFrotaTotal = document.getElementById('grafico-frota-total');
 
     this.movimentacoesAtuais = [];
     this.filtroCategoria = 'todos';
@@ -36,7 +49,7 @@ export default class TelaResumo {
     this.linksEmBreve = document.querySelectorAll('.menu-em-breve');
 
     this.configurarEventos();
-    this.carregarPainel();
+    this.pronto = this.carregarPainel();
   }
 
   configurarEventos() {
@@ -51,7 +64,7 @@ export default class TelaResumo {
       });
     });
 
-    this.campoBusca.addEventListener('input', this.aplicarFiltros.bind(this));
+    if (this.campoBusca) this.campoBusca.addEventListener('input', this.aplicarFiltros.bind(this));
 
     this.linksEmBreve.forEach((link) => {
       link.addEventListener('click', (evento) => {
@@ -96,7 +109,7 @@ export default class TelaResumo {
   }
 
   aplicarFiltros() {
-    const termo = this.campoBusca.value.trim().toLowerCase();
+    const termo = this.campoBusca ? this.campoBusca.value.trim().toLowerCase() : '';
     const filtradas = this.movimentacoesAtuais.filter((item) => {
       if (this.filtroCategoria !== 'todos' && item.categoria !== this.filtroCategoria) {
         return false;
@@ -111,7 +124,13 @@ export default class TelaResumo {
         item.status.toLowerCase().indexOf(termo) !== -1
       );
     });
-    this.desenharTabela(filtradas);
+    // O cartão acompanha a altura do cartão ao lado (ver resumo.css): mostra só as mais recentes; o resto está em Movimentações.
+    const limite = 7;
+    this.desenharTabela(filtradas.slice(0, limite));
+    this.contagem.textContent =
+      filtradas.length > limite
+        ? 'Mostrando ' + limite + ' de ' + filtradas.length + ' movimentações'
+        : filtradas.length + (filtradas.length === 1 ? ' movimentação' : ' movimentações') + ' de ' + this.movimentacoesAtuais.length + ' recentes';
   }
 
   desenharTabela(lista) {
@@ -121,7 +140,9 @@ export default class TelaResumo {
       const td = document.createElement('td');
       td.colSpan = 5;
       td.className = 'texto-vazio';
-      td.textContent = 'Nenhuma movimentação encontrada para esse filtro.';
+      td.textContent = this.movimentacoesAtuais.length
+        ? 'Nenhuma movimentação neste filtro. Limpe a busca ou selecione Todas'
+        : 'Nenhuma movimentação registrada. Registre uma saída na Frota ou uma estadia em Alojamentos';
       tr.appendChild(td);
       this.listaMov.appendChild(tr);
       return;
@@ -181,9 +202,21 @@ export default class TelaResumo {
       return;
     }
 
-    lista.forEach((alojamento) => {
+    // Com muitas unidades o cartão ficaria enorme: mostra as 4 mais cheias e o link leva a todas.
+    const limite = 4;
+    const maisCheias = lista
+      .slice()
+      .sort((a, b) => this.porcentagem(b.ocupados, b.total) - this.porcentagem(a.ocupados, a.total))
+      .slice(0, limite);
+    const linkTodas = document.getElementById('resumo-ver-alojamentos');
+    if (linkTodas) {
+      linkTodas.textContent = lista.length > limite ? 'Ver todos os ' + lista.length + ' alojamentos' : 'Gerenciar alojamentos';
+    }
+
+    maisCheias.forEach((alojamento) => {
       const porcentagem = this.porcentagem(alojamento.ocupados, alojamento.total);
       const caixa = document.createElement('div');
+      caixa.className = 'unidade-resumo';
 
       const topo = document.createElement('div');
       topo.className = 'unidade-topo';
@@ -191,11 +224,16 @@ export default class TelaResumo {
       const nome = document.createElement('span');
       nome.className = 'unidade-nome';
       nome.textContent = alojamento.nome;
+      // ponto dourado de "unidade ativa" (mesmo do mapa) antes do nome
+      const ponto = document.createElement('i');
+      ponto.className = 'ponto-unidade';
+      ponto.setAttribute('aria-hidden', 'true');
+      nome.prepend(ponto);
 
       if (alojamento.cidade) {
         const cidade = document.createElement('span');
         cidade.className = 'unidade-cidade';
-        cidade.textContent = '· ' + alojamento.cidade;
+        cidade.textContent = alojamento.cidade;
         nome.appendChild(cidade);
       }
 
@@ -208,6 +246,12 @@ export default class TelaResumo {
 
       const fundoBarra = document.createElement('div');
       fundoBarra.className = 'barra-fundo';
+      fundoBarra.setAttribute('role', 'progressbar');
+      fundoBarra.setAttribute('aria-label', 'Ocupação de ' + alojamento.nome);
+      fundoBarra.setAttribute('aria-valuemin', '0');
+      fundoBarra.setAttribute('aria-valuemax', String(Math.max(1, alojamento.total)));
+      fundoBarra.setAttribute('aria-valuenow', String(alojamento.ocupados));
+      fundoBarra.setAttribute('aria-valuetext', alojamento.ocupados + ' de ' + alojamento.total + ' leitos ocupados');
 
       const preenchimento = document.createElement('div');
       preenchimento.className =
@@ -217,14 +261,248 @@ export default class TelaResumo {
 
       caixa.appendChild(topo);
       caixa.appendChild(fundoBarra);
+      const disponibilidade = document.createElement('p');
+      disponibilidade.className = 'unidade-disponibilidade';
+      const vagas = Math.max(0, alojamento.total - alojamento.ocupados);
+      disponibilidade.textContent = vagas === 0 ? 'Sem vagas disponíveis' : vagas + (vagas === 1 ? ' leito disponível' : ' leitos disponíveis');
+      if (vagas === 0) disponibilidade.classList.add('unidade-lotada');
+      caixa.appendChild(disponibilidade);
       this.listaAloj.appendChild(caixa);
     });
   }
 
+  // Linha suave que nunca passa dos pontos (interpolação monotônica), para a curva não "inventar" picos.
+  caminhoSuave(pts) {
+    const n = pts.length;
+    const dx = [];
+    const m = [];
+    for (let i = 0; i < n - 1; i++) {
+      dx.push(pts[i + 1].x - pts[i].x);
+      m.push((pts[i + 1].y - pts[i].y) / dx[i]);
+    }
+    const t = [m[0]];
+    for (let i = 1; i < n - 1; i++) t.push(m[i - 1] * m[i] <= 0 ? 0 : (m[i - 1] + m[i]) / 2);
+    t.push(m[n - 2]);
+    for (let i = 0; i < n - 1; i++) {
+      if (m[i] === 0) {
+        t[i] = 0;
+        t[i + 1] = 0;
+      } else {
+        const a = t[i] / m[i];
+        const b = t[i + 1] / m[i];
+        const soma = a * a + b * b;
+        if (soma > 9) {
+          const k = 3 / Math.sqrt(soma);
+          t[i] = k * a * m[i];
+          t[i + 1] = k * b * m[i];
+        }
+      }
+    }
+    let d = 'M' + pts[0].x.toFixed(1) + ' ' + pts[0].y.toFixed(1);
+    for (let i = 0; i < n - 1; i++) {
+      d +=
+        ' C' + (pts[i].x + dx[i] / 3).toFixed(1) + ' ' + (pts[i].y + (t[i] * dx[i]) / 3).toFixed(1) +
+        ' ' + (pts[i + 1].x - dx[i] / 3).toFixed(1) + ' ' + (pts[i + 1].y - (t[i + 1] * dx[i]) / 3).toFixed(1) +
+        ' ' + pts[i + 1].x.toFixed(1) + ' ' + pts[i + 1].y.toFixed(1);
+    }
+    return d;
+  }
+
+  desenharGraficoOcupacao(serie) {
+    if (!this.graficoOcupacao) return;
+    const pontos = Array.isArray(serie) ? serie : [];
+    if (pontos.length < 2) {
+      this.graficoOcupacao.innerHTML = '<p class="texto-vazio">Ainda não há histórico suficiente para o gráfico.</p>';
+      if (this.graficoOcupacaoPico) this.graficoOcupacaoPico.textContent = '—';
+      return;
+    }
+    this.serieOcupacao = pontos;
+    const pico = Math.max(...pontos.map((p) => p.pct), 0);
+    if (this.graficoOcupacaoPico) this.graficoOcupacaoPico.textContent = 'Pico ' + pico + '%';
+
+    // Redesenha com a largura real do cartão (o texto do eixo não pode esticar com o desenho).
+    if (!this.observadorGrafico && typeof ResizeObserver === 'function') {
+      this.observadorGrafico = new ResizeObserver(() => this.renderizarGraficoOcupacao());
+      this.observadorGrafico.observe(this.graficoOcupacao);
+      this.ctx.sinal.addEventListener('abort', () => this.observadorGrafico.disconnect());
+    }
+    this.renderizarGraficoOcupacao();
+    this.desenharResumoOcupacao(pontos);
+  }
+
+  // Números de apoio ao gráfico, calculados da mesma série (sem nova chamada à API).
+  desenharResumoOcupacao(pontos) {
+    const caixa = document.getElementById('ocupacao-resumo');
+    if (!caixa) return;
+    const hoje = pontos[pontos.length - 1].pct;
+    const media = Math.round(pontos.reduce((t, p) => t + p.pct, 0) / pontos.length);
+    const minimo = Math.min(...pontos.map((p) => p.pct));
+    const pico = Math.max(...pontos.map((p) => p.pct));
+    const ref = pontos[Math.max(0, pontos.length - 8)].pct;
+    const delta = hoje - ref;
+    const sinal = delta > 0 ? '+' : delta < 0 ? '−' : '';
+    const itens = [
+      ['Hoje', hoje + '%'],
+      ['Média de 14 dias', media + '%'],
+      ['Vs. 7 dias atrás', sinal + Math.abs(delta) + ' p.p.'],
+      ['Mínima / máxima', minimo + '% / ' + pico + '%']
+    ];
+    caixa.innerHTML = itens
+      .map((i) => '<div class="ocup-item"><span class="ocup-rotulo">' + i[0] + '</span><strong class="ocup-valor">' + i[1] + '</strong></div>')
+      .join('');
+  }
+
+  renderizarGraficoOcupacao() {
+    const pontos = this.serieOcupacao;
+    const area = this.graficoOcupacao;
+    if (!pontos || pontos.length < 2 || !area) return;
+    const w = Math.max(280, Math.round(area.clientWidth - 40));
+    const h = 168;
+    const padL = 36;
+    const padR = 12;
+    const padT = 14;
+    const padB = 26;
+    const pico = Math.max(...pontos.map((p) => p.pct), 0);
+    const topo = Math.min(100, Math.max(20, Math.ceil((pico + 5) / 20) * 20));
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+    const coords = pontos.map((p, i) => ({
+      x: padL + (i / (pontos.length - 1)) * plotW,
+      y: padT + plotH - (p.pct / topo) * plotH,
+      p: p
+    }));
+
+    const grade = [0, 0.5, 1]
+      .map((f) => {
+        const y = (padT + plotH * (1 - f)).toFixed(1);
+        return (
+          '<line x1="' + padL + '" y1="' + y + '" x2="' + (w - padR) + '" y2="' + y + '" class="graf-grade"/>' +
+          '<text x="' + (padL - 8) + '" y="' + (Number(y) + 3.5) + '" text-anchor="end" class="graf-eixo">' + Math.round(topo * f) + '%</text>'
+        );
+      })
+      .join('');
+    // Datas no eixo: a cada 3 dias, sempre incluindo o último.
+    const rotulos = coords
+      .map((c, i) =>
+        (pontos.length - 1 - i) % 3 === 0
+          ? '<text x="' + c.x.toFixed(1) + '" y="' + (h - 6) + '" text-anchor="' + (i === 0 ? 'start' : i === pontos.length - 1 ? 'end' : 'middle') + '" class="graf-eixo">' + c.p.dia + '</text>'
+          : ''
+      )
+      .join('');
+
+    const linha = this.caminhoSuave(coords);
+    const base = padT + plotH;
+    const areaPath = linha + ' L' + coords[coords.length - 1].x.toFixed(1) + ' ' + base + ' L' + coords[0].x.toFixed(1) + ' ' + base + ' Z';
+    const ultimo = coords[coords.length - 1];
+    const rotuloUltimo = ultimo.p.pct + '%';
+
+    area.innerHTML =
+      '<svg class="graf-svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="Ocupação dos alojamentos nos últimos 14 dias; hoje ' + rotuloUltimo + '">' +
+      '<defs><linearGradient id="graf-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--destaque, #2f6fde)" stop-opacity="0.28"/><stop offset="100%" stop-color="var(--destaque, #2f6fde)" stop-opacity="0"/></linearGradient></defs>' +
+      grade + rotulos +
+      '<path d="' + areaPath + '" fill="url(#graf-area)"/>' +
+      '<path d="' + linha + '" fill="none" stroke="var(--destaque, #2f6fde)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<line class="graf-guia" x1="0" y1="' + padT + '" x2="0" y2="' + base + '" visibility="hidden"/>' +
+      '<circle class="graf-ponto-hover" r="3.5" visibility="hidden"/>' +
+      '<circle class="graf-destaque" cx="' + ultimo.x.toFixed(1) + '" cy="' + ultimo.y.toFixed(1) + '" r="4"/>' +
+      '<text class="graf-valor" x="' + (ultimo.x - 10).toFixed(1) + '" y="' + (ultimo.y - 10).toFixed(1) + '" text-anchor="end">' + rotuloUltimo + '</text>' +
+      '</svg><div class="graf-dica" role="status" hidden></div>';
+
+    // Dica ao passar o mouse (ou o dedo): dia, percentual e leitos ocupados.
+    const svg = area.querySelector('svg');
+    const dica = area.querySelector('.graf-dica');
+    const guia = svg.querySelector('.graf-guia');
+    const bolinha = svg.querySelector('.graf-ponto-hover');
+    const mostrar = (evento) => {
+      const caixa = svg.getBoundingClientRect();
+      const x = evento.clientX - caixa.left;
+      let melhor = 0;
+      coords.forEach((c, i) => {
+        if (Math.abs(c.x - x) < Math.abs(coords[melhor].x - x)) melhor = i;
+      });
+      const c = coords[melhor];
+      guia.setAttribute('x1', c.x.toFixed(1));
+      guia.setAttribute('x2', c.x.toFixed(1));
+      bolinha.setAttribute('cx', c.x.toFixed(1));
+      bolinha.setAttribute('cy', c.y.toFixed(1));
+      guia.setAttribute('visibility', 'visible');
+      bolinha.setAttribute('visibility', 'visible');
+      dica.textContent = c.p.dia + ' · ' + c.p.pct + '% (' + c.p.ocupados + ' de ' + c.p.total + ' leitos)';
+      dica.hidden = false;
+      const larg = dica.offsetWidth;
+      const deslocX = caixa.left - area.getBoundingClientRect().left;
+      const deslocY = caixa.top - area.getBoundingClientRect().top;
+      dica.style.left = deslocX + Math.min(Math.max(c.x - larg / 2, 0), w - larg) + 'px';
+      dica.style.top = deslocY + Math.max(c.y - 42, 0) + 'px';
+    };
+    const esconder = () => {
+      guia.setAttribute('visibility', 'hidden');
+      bolinha.setAttribute('visibility', 'hidden');
+      dica.hidden = true;
+    };
+    svg.addEventListener('pointermove', mostrar);
+    svg.addEventListener('pointerdown', mostrar);
+    svg.addEventListener('pointerleave', esconder);
+  }
+
+  // Frota: uma barra só dividida em fatias (parte de um todo) e, embaixo, a lista com número e percentual alinhados.
+  desenharGraficoFrota(dados) {
+    if (!this.graficoFrota) return;
+    const total = Math.max(dados.totalVeiculos || 0, 1);
+    if (this.graficoFrotaTotal) {
+      this.graficoFrotaTotal.textContent = (dados.totalVeiculos || 0) + ' veículos ativos';
+    }
+    const fatias = [
+      { rotulo: 'Disponíveis', valor: dados.veiculosDisponiveis || 0, classe: 'frota-disp' },
+      { rotulo: 'Em uso', valor: dados.veiculosEmUso || 0, classe: 'frota-uso' },
+      { rotulo: 'Em manutenção', valor: dados.veiculosManutencao || 0, classe: 'frota-manut' }
+    ];
+
+    this.graficoFrota.replaceChildren();
+    const barra = document.createElement('div');
+    barra.className = 'frota-barra';
+    barra.setAttribute('role', 'img');
+    barra.setAttribute('aria-label', fatias.map((f) => f.valor + ' ' + f.rotulo.toLowerCase()).join(', '));
+    fatias
+      .filter((f) => f.valor > 0)
+      .forEach((f) => {
+        const seg = document.createElement('span');
+        seg.className = 'frota-seg ' + f.classe;
+        seg.style.flexGrow = String(f.valor);
+        barra.appendChild(seg);
+      });
+    const lista = document.createElement('ul');
+    lista.className = 'frota-lista';
+    fatias.forEach((f) => {
+      const item = document.createElement('li');
+      const ponto = document.createElement('i');
+      ponto.className = 'frota-ponto ' + f.classe;
+      ponto.setAttribute('aria-hidden', 'true');
+      const rotulo = document.createElement('span');
+      rotulo.className = 'frota-rotulo';
+      rotulo.textContent = f.rotulo;
+      const valor = document.createElement('strong');
+      valor.className = 'frota-valor';
+      valor.textContent = String(f.valor);
+      const pct = document.createElement('span');
+      pct.className = 'frota-pct';
+      pct.textContent = this.porcentagem(f.valor, total) + '%';
+      item.append(ponto, rotulo, valor, pct);
+      lista.appendChild(item);
+    });
+    this.graficoFrota.append(barra, lista);
+  }
+
   async carregarPainel() {
+    if (this.carregando) return;
+    this.carregando = true;
+    this.principal.setAttribute('aria-busy', 'true');
+    this.falha.hidden = true;
+    this.botaoTentar.disabled = true;
     try {
       // Confere primeiro se existe sessão aberta; sem login, volta para a tela inicial.
       const sessao = await this.ctx.sessao();
+      if (this.ctx.sinal.aborted) return;
       if (!sessao.ok) {
         window.location.href = 'login';
         return;
@@ -238,9 +516,10 @@ export default class TelaResumo {
         this.blocoMenuAdmin.hidden = false;
       }
 
-      const resposta = await chamarApi('/api/resumo');
+      const resposta = await chamarApi('/api/resumo', { sinal: this.ctx.sinal });
+      if (this.ctx.sinal.aborted) return;
       if (!resposta.ok) {
-        return;
+        throw new Error('Resumo indisponível');
       }
 
       const dados = resposta.dados;
@@ -257,7 +536,7 @@ export default class TelaResumo {
           : 'Nenhum veículo na oficina';
 
       this.numVeiculosDisp.textContent = dados.veiculosDisponiveis;
-      document.getElementById('detalhe-veiculos-disp').textContent =
+      this.detalheVeiculosDisp.textContent =
         'Documentação e CNH validadas na saída';
 
       this.numAlojamentos.textContent = dados.totalAlojamentos;
@@ -266,11 +545,28 @@ export default class TelaResumo {
         dados.leitosOcupados + ' leitos ocupados hoje (' + pctOcupacao + '%)';
 
       this.numVagas.textContent = dados.vagasDisponiveis;
+      this.ocupacao.textContent = dados.leitosOcupados + ' de ' + dados.totalLeitos + ' leitos ocupados (' + pctOcupacao + '%)';
+      this.desenharGraficoOcupacao(dados.serieOcupacao);
+      this.desenharGraficoFrota(dados);
       this.movimentacoesAtuais = dados.movimentacoes || [];
       this.aplicarFiltros();
       this.desenharAlojamentos(dados.alojamentos);
     } catch (erro) {
-      this.mostrarAviso('Sem conexão com o servidor.');
+      if (this.ctx.sinal.aborted) return;
+      this.falha.hidden = false;
+      this.contagem.textContent = 'Dados indisponíveis';
+      this.listaMov.innerHTML = '<tr><td colspan="5" class="texto-vazio">Os registros não foram carregados</td></tr>';
+      this.listaAloj.textContent = 'Os alojamentos não foram carregados';
+      this.ocupacao.textContent = 'Dados indisponíveis';
+      // Na falha, o esqueleto de carregamento dá lugar a um traço (nunca a um número inventado).
+      [this.numVeiculosUso, this.numVeiculosDisp, this.numAlojamentos, this.numVagas].forEach((campo) => { campo.textContent = '—'; });
+      [this.subVeiculosUso, this.detalheVeiculosUso, this.detalheVeiculosDisp, this.subAlojamentos, this.detalheAlojamentos].forEach((campo) => { campo.textContent = 'Dados indisponíveis'; });
+    } finally {
+      this.carregando = false;
+      if (!this.ctx.sinal.aborted) {
+        this.principal.setAttribute('aria-busy', 'false');
+        this.botaoTentar.disabled = false;
+      }
     }
   }
 }

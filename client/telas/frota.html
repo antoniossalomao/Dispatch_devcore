@@ -3,30 +3,28 @@
         <h1 class="topo-titulo">Frota</h1>
         <span class="topo-data">Veículos, saídas, voltas e manutenções</span>
 </template>
-<template data-parte="acoes" data-classe=""><button type="button" id="botao-saida-geral" class="btn-secundario">Registrar saída</button>
-        <button type="button" id="botao-novo-veiculo" class="btn-primario">+ Novo veículo</button>
-</template>
+<template data-parte="acoes" data-classe=""></template>
 <template data-parte="conteudo" data-classe="conteudo">
 
       <section class="indicadores">
         <div class="cartao-kpi">
-          <div class="kpi-topo"><span class="kpi-rotulo">Disponíveis</span></div>
-          <div class="kpi-valor-linha"><strong id="kpi-disponiveis" class="kpi-numero">0</strong><span id="kpi-total" class="kpi-complemento">de 0 veículos</span></div>
+          <div class="kpi-topo"><span class="kpi-rotulo"><svg class="kpi-icone" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>Disponíveis</span></div>
+          <div class="kpi-valor-linha"><strong id="kpi-disponiveis" class="kpi-numero"><span class="esqueleto esqueleto-numero" aria-hidden="true"></span><span class="so-leitor">Carregando…</span></strong><span id="kpi-total" class="kpi-complemento">de 0 veículos</span></div>
           <p class="kpi-detalhe">Prontos para sair</p>
         </div>
         <div class="cartao-kpi">
-          <div class="kpi-topo"><span class="kpi-rotulo">Em uso</span></div>
-          <div class="kpi-valor-linha"><strong id="kpi-em-uso" class="kpi-numero">0</strong><span class="kpi-complemento">na rua agora</span></div>
+          <div class="kpi-topo"><span class="kpi-rotulo"><svg class="kpi-icone" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"/><circle cx="6.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg>Em uso</span></div>
+          <div class="kpi-valor-linha"><strong id="kpi-em-uso" class="kpi-numero"><span class="esqueleto esqueleto-numero" aria-hidden="true"></span><span class="so-leitor">Carregando…</span></strong><span class="kpi-complemento">na rua agora</span></div>
           <p class="kpi-detalhe">Aguardando registro de volta</p>
         </div>
         <div class="cartao-kpi">
-          <div class="kpi-topo"><span class="kpi-rotulo">Em manutenção</span></div>
-          <div class="kpi-valor-linha"><strong id="kpi-manutencao" class="kpi-numero">0</strong><span class="kpi-complemento">na oficina</span></div>
+          <div class="kpi-topo"><span class="kpi-rotulo"><svg class="kpi-icone" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/></svg>Em manutenção</span></div>
+          <div class="kpi-valor-linha"><strong id="kpi-manutencao" class="kpi-numero"><span class="esqueleto esqueleto-numero" aria-hidden="true"></span><span class="so-leitor">Carregando…</span></strong><span class="kpi-complemento">na oficina</span></div>
           <p class="kpi-detalhe">Bloqueados para saída</p>
         </div>
         <div class="cartao-kpi">
-          <div class="kpi-topo"><span class="kpi-rotulo">Documentos</span></div>
-          <div class="kpi-valor-linha"><strong id="kpi-docs" class="kpi-numero">0</strong><span class="kpi-complemento">vencidos ou vencendo</span></div>
+          <div class="kpi-topo"><span class="kpi-rotulo"><svg class="kpi-icone" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>Documentos</span></div>
+          <div class="kpi-valor-linha"><strong id="kpi-docs" class="kpi-numero"><span class="esqueleto esqueleto-numero" aria-hidden="true"></span><span class="so-leitor">Carregando…</span></strong><span class="kpi-complemento">vencidos ou vencendo</span></div>
           <p class="kpi-detalhe">Licenciamento e seguro</p>
         </div>
       </section>
@@ -34,11 +32,15 @@
       <section class="bloco">
         <div class="bloco-cabecalho">
           <h2 class="bloco-titulo">Veículos</h2>
-          <select id="seletor-status" class="config-select select-curto">
+          <div class="bloco-acoes">
+            <button type="button" id="botao-saida-geral" class="btn-secundario">Registrar saída</button>
+            <button type="button" id="botao-novo-veiculo" class="btn-primario">+ Novo veículo</button>
+            <select id="seletor-status" class="config-select select-curto" aria-label="Filtrar veículos por situação" name="seletor-status">
             <option value="ativos">Apenas ativos</option>
             <option value="inativos">Apenas inativos</option>
             <option value="todos">Todos</option>
           </select>
+          </div>
         </div>
         <div class="tabela-area">
           <table class="tabela">
@@ -52,7 +54,7 @@
                 <th class="coluna-acoes">Ações</th>
               </tr>
             </thead>
-            <tbody id="lista-veiculos"></tbody>
+            <tbody id="lista-veiculos"><tr class="linha-esqueleto" aria-hidden="true"><td colspan="7"><span class="esqueleto"></span></td></tr><tr class="linha-esqueleto" aria-hidden="true"><td colspan="7"><span class="esqueleto"></span></td></tr><tr class="linha-esqueleto" aria-hidden="true"><td colspan="7"><span class="esqueleto"></span></td></tr><tr class="linha-esqueleto" aria-hidden="true"><td colspan="7"><span class="esqueleto"></span></td></tr><tr class="linha-esqueleto" aria-hidden="true"><td colspan="7"><span class="esqueleto"></span></td></tr></tbody>
           </table>
         </div>
       </section>
@@ -68,26 +70,26 @@
         <button type="button" class="modal-fechar" data-fechar="modal-veiculo">&times;</button>
       </div>
       <form id="form-veiculo">
-        <input type="hidden" id="veic-id">
+        <input type="hidden" id="veic-id" name="veic-id" autocomplete="off">
         <div class="modal-corpo">
           <div class="grade-campos duas-colunas">
             <div class="campo-grupo">
               <label for="veic-placa" class="campo-label">Placa *</label>
-              <input type="text" id="veic-placa" class="config-input" placeholder="ABC-1234" required>
+              <input type="text" id="veic-placa" class="config-input" placeholder="ABC-1234" required name="veic-placa" autocomplete="off" spellcheck="false" autocapitalize="none">
             </div>
             <div class="campo-grupo">
               <label for="veic-modelo" class="campo-label">Modelo *</label>
-              <input type="text" id="veic-modelo" class="config-input" placeholder="Ex: Toyota Hilux" required>
+              <input type="text" id="veic-modelo" class="config-input" placeholder="Ex: Toyota Hilux" required name="veic-modelo" autocomplete="off">
             </div>
           </div>
           <div class="grade-campos duas-colunas">
             <div class="campo-grupo">
               <label for="veic-lugares" class="campo-label">Lugares (com o motorista) *</label>
-              <input type="number" id="veic-lugares" class="config-input" min="1" required>
+              <input type="number" id="veic-lugares" class="config-input" min="1" required name="veic-lugares" autocomplete="off" inputmode="numeric">
             </div>
             <div class="campo-grupo">
               <label for="veic-categoria" class="campo-label">Categoria de CNH exigida *</label>
-              <select id="veic-categoria" class="config-select">
+              <select id="veic-categoria" class="config-select" name="veic-categoria">
                 <option value="B">B (carro)</option>
                 <option value="A">A (moto)</option>
                 <option value="C">C (caminhão)</option>
@@ -99,18 +101,18 @@
           <div class="grade-campos duas-colunas">
             <div class="campo-grupo">
               <label for="veic-km" class="campo-label">Km no cadastro</label>
-              <input type="number" id="veic-km" class="config-input" min="0" value="0">
+              <input type="number" id="veic-km" class="config-input" min="0" value="0" name="veic-km" autocomplete="off" inputmode="numeric">
             </div>
             <div class="campo-grupo"></div>
           </div>
           <div class="grade-campos duas-colunas">
             <div class="campo-grupo">
               <label for="veic-licenciamento" class="campo-label">Validade do licenciamento</label>
-              <input type="date" id="veic-licenciamento" class="config-input campo-data">
+              <input type="date" id="veic-licenciamento" class="config-input campo-data" name="veic-licenciamento" autocomplete="off">
             </div>
             <div class="campo-grupo">
               <label for="veic-seguro" class="campo-label">Validade do seguro</label>
-              <input type="date" id="veic-seguro" class="config-input campo-data">
+              <input type="date" id="veic-seguro" class="config-input campo-data" name="veic-seguro" autocomplete="off">
             </div>
           </div>
         </div>
@@ -137,21 +139,21 @@
           <div class="grade-campos duas-colunas">
             <div class="campo-grupo">
               <label for="saida-veiculo" class="campo-label">Veículo *</label>
-              <select id="saida-veiculo" class="config-select" required></select>
+              <select id="saida-veiculo" class="config-select" required name="saida-veiculo"></select>
             </div>
             <div class="campo-grupo">
               <label for="saida-motorista" class="campo-label">Motorista *</label>
-              <select id="saida-motorista" class="config-select" required></select>
+              <select id="saida-motorista" class="config-select" required name="saida-motorista"></select>
             </div>
           </div>
           <div class="grade-campos duas-colunas">
             <div class="campo-grupo">
               <label for="saida-destino" class="campo-label">Destino *</label>
-              <input type="text" id="saida-destino" class="config-input" placeholder="Ex: Obra Marília Norte" required>
+              <input type="text" id="saida-destino" class="config-input" placeholder="Ex: Obra Marília Norte" required name="saida-destino" autocomplete="off">
             </div>
             <div class="campo-grupo">
               <label for="saida-km" class="campo-label">Km de saída *</label>
-              <input type="number" id="saida-km" class="config-input" min="0" required>
+              <input type="number" id="saida-km" class="config-input" min="0" required name="saida-km" autocomplete="off" inputmode="numeric">
             </div>
           </div>
           <div class="campo-grupo">
@@ -178,11 +180,11 @@
         <button type="button" class="modal-fechar" data-fechar="modal-volta">&times;</button>
       </div>
       <form id="form-volta">
-        <input type="hidden" id="volta-uso-id">
+        <input type="hidden" id="volta-uso-id" name="volta-uso-id" autocomplete="off">
         <div class="modal-corpo">
           <div class="campo-grupo">
             <label for="volta-km" class="campo-label">Km de volta *</label>
-            <input type="number" id="volta-km" class="config-input" min="0" required>
+            <input type="number" id="volta-km" class="config-input" min="0" required name="volta-km" autocomplete="off" inputmode="numeric">
           </div>
         </div>
         <div class="modal-rodape">
@@ -208,19 +210,19 @@
           <div class="grade-campos duas-colunas">
             <div class="campo-grupo">
               <label for="manut-tipo" class="campo-label">Tipo *</label>
-              <select id="manut-tipo" class="config-select">
+              <select id="manut-tipo" class="config-select" name="manut-tipo">
                 <option value="preventiva">Preventiva</option>
                 <option value="corretiva">Corretiva</option>
               </select>
             </div>
             <div class="campo-grupo">
               <label for="manut-km" class="campo-label">Km</label>
-              <input type="number" id="manut-km" class="config-input" min="0">
+              <input type="number" id="manut-km" class="config-input" min="0" name="manut-km" autocomplete="off" inputmode="numeric">
             </div>
           </div>
           <div class="campo-grupo">
             <label for="manut-descricao" class="campo-label">Descrição *</label>
-            <input type="text" id="manut-descricao" class="config-input" placeholder="Ex: Troca de óleo e filtros" required>
+            <input type="text" id="manut-descricao" class="config-input" placeholder="Ex: Troca de óleo e filtros" required name="manut-descricao" autocomplete="off">
           </div>
         </div>
         <div class="modal-rodape">
@@ -232,8 +234,8 @@
   </div>
 
   <!-- GAVETA: DETALHE DO VEICULO -->
-  <div id="gaveta-veiculo" class="gaveta-overlay" hidden>
-    <div class="gaveta-painel">
+  <div id="gaveta-veiculo" class="modal-overlay modal-detalhe" hidden>
+    <div class="modal-card modal-card-detalhe">
       <div class="gaveta-topo">
         <div>
           <h2 id="gaveta-veic-nome" class="gaveta-titulo">Veículo</h2>

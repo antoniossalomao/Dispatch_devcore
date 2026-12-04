@@ -10,8 +10,8 @@
 
       <!-- submenu lateral das configurações -->
       <nav class="config-nav">
-        <button type="button" class="config-nav-item ativa" data-aba="regras">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+        <button type="button" class="config-nav-item ativa" data-aba="regras" data-admin>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
             <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
             <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
             <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
@@ -23,19 +23,19 @@
           </div>
         </button>
 
-        <button type="button" class="config-nav-item" data-aba="alertas">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <button type="button" class="config-nav-item" data-aba="alertas" data-admin>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
             <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
           </svg>
           <div>
             <span class="nav-item-titulo">Alertas e integrações</span>
-            <span class="nav-item-sub">Prazos, Groq e Telegram</span>
+            <span class="nav-item-sub">Prazos e Telegram</span>
           </div>
         </button>
 
-        <button type="button" class="config-nav-item" data-aba="usuarios">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <button type="button" class="config-nav-item" data-aba="usuarios" data-admin>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
             <circle cx="9" cy="7" r="4"/>
             <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
@@ -47,31 +47,28 @@
           </div>
         </button>
 
-        <button type="button" class="config-nav-item" data-aba="banco">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <ellipse cx="12" cy="5" rx="9" ry="3"/>
-            <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
-            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+        <button type="button" class="config-nav-item" data-aba="seguranca" data-admin>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
           </svg>
           <div>
-            <span class="nav-item-titulo">Banco e backup</span>
-            <span class="nav-item-sub">Armazenamento e cópia de segurança</span>
+            <span class="nav-item-titulo">Segurança e dados</span>
+            <span class="nav-item-sub">Sessão, senha e exportação</span>
           </div>
         </button>
 
-        <button type="button" class="config-nav-item" data-aba="auditoria">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-            <polyline points="9 12 11 14 15 10"/>
+        <button type="button" class="config-nav-item" data-aba="plano" data-admin>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>
           </svg>
           <div>
-            <span class="nav-item-titulo">Auditoria</span>
-            <span class="nav-item-sub">Histórico, filtros e integridade</span>
+            <span class="nav-item-titulo">Plano</span>
+            <span class="nav-item-sub">Uso, limites e vencimento</span>
           </div>
         </button>
 
         <button type="button" class="config-nav-item" data-aba="conta">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
             <circle cx="12" cy="7" r="4"/>
           </svg>
@@ -80,44 +77,25 @@
             <span class="nav-item-sub">Perfil pessoal e senha</span>
           </div>
         </button>
+
+        <button type="button" class="config-nav-item" data-aba="personalizacao">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/>
+            <circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>
+          </svg>
+          <div>
+            <span class="nav-item-titulo">Personalização</span>
+            <span class="nav-item-sub">Tema e cor de destaque</span>
+          </div>
+        </button>
       </nav>
 
       <!-- área direita dos painéis -->
       <div class="config-paineis">
 
         <!-- 1. OPERAÇÃO E REGRAS -->
-        <form id="painel-regras" class="config-secao">
-
-          <section class="saude-sistema" aria-label="Estado do sistema">
-            <div class="saude-item">
-              <span id="saude-banco-ponto" class="saude-ponto saude-ok" aria-hidden="true"></span>
-              <div>
-                <span class="saude-titulo">Banco de dados</span>
-                <span id="saude-banco" class="saude-detalhe">Carregando…</span>
-              </div>
-            </div>
-            <div class="saude-item">
-              <span id="saude-log-ponto" class="saude-ponto saude-ok" aria-hidden="true"></span>
-              <div>
-                <span class="saude-titulo">Log de auditoria</span>
-                <span id="saude-log" class="saude-detalhe">Carregando…</span>
-              </div>
-            </div>
-            <div class="saude-item">
-              <span id="saude-ia-ponto" class="saude-ponto saude-off" aria-hidden="true"></span>
-              <div>
-                <span class="saude-titulo">Inteligência artificial</span>
-                <span id="saude-ia" class="saude-detalhe">Carregando…</span>
-              </div>
-            </div>
-            <div class="saude-item">
-              <span id="saude-telegram-ponto" class="saude-ponto saude-off" aria-hidden="true"></span>
-              <div>
-                <span class="saude-titulo">Telegram</span>
-                <span id="saude-telegram" class="saude-detalhe">Carregando…</span>
-              </div>
-            </div>
-          </section>
+        <div id="painel-regras" class="config-secao" data-admin>
+        <form id="form-regras">
 
           <div class="bloco">
             <div class="bloco-cabecalho">
@@ -130,17 +108,17 @@
             <div class="grade-campos tres-colunas">
               <div class="campo-grupo">
                 <label for="cfg-empresa" class="campo-label">Nome da empresa / operação</label>
-                <input type="text" id="cfg-empresa" class="config-input" placeholder="Ex: Construtora Aguapeí">
+                <input type="text" id="cfg-empresa" class="config-input" placeholder="Ex: Construtora Aguapeí" name="cfg-empresa" autocomplete="off">
               </div>
 
               <div class="campo-grupo">
                 <label for="cfg-cidade" class="campo-label">Base operacional</label>
-                <input type="text" id="cfg-cidade" class="config-input" placeholder="Ex: Marília/SP">
+                <input type="text" id="cfg-cidade" class="config-input" placeholder="Ex: Marília/SP" name="cfg-cidade" autocomplete="off">
               </div>
 
               <div class="campo-grupo">
                 <label for="cfg-documento" class="campo-label">CNPJ / Identificador</label>
-                <input type="text" id="cfg-documento" class="config-input" placeholder="00.000.000/0001-00">
+                <input type="text" id="cfg-documento" class="config-input" placeholder="00.000.000/0001-00" name="cfg-documento" autocomplete="off">
               </div>
             </div>
           </div>
@@ -157,7 +135,7 @@
               <div class="campo-grupo">
                 <label for="cfg-km-confirmacao" class="campo-label">Confirmação de quilometragem por uso</label>
                 <div class="campo-sufixo">
-                  <input type="number" id="cfg-km-confirmacao" min="50" step="50">
+                  <input type="number" id="cfg-km-confirmacao" min="50" step="50" name="cfg-km-confirmacao" autocomplete="off" inputmode="decimal">
                   <span>km</span>
                 </div>
                 <p class="campo-dica">Pede confirmação caso a diferença entre saída e volta passe desse valor.</p>
@@ -166,7 +144,7 @@
               <div class="campo-grupo">
                 <label for="cfg-horas-retorno" class="campo-label">Tempo máximo na rua sem devolução</label>
                 <div class="campo-sufixo">
-                  <input type="number" id="cfg-horas-retorno" min="1" max="168">
+                  <input type="number" id="cfg-horas-retorno" min="1" max="168" name="cfg-horas-retorno" autocomplete="off" inputmode="numeric">
                   <span>horas</span>
                 </div>
                 <p class="campo-dica">Destaca veículos que saíram e ainda não tiveram retorno registrado.</p>
@@ -180,7 +158,7 @@
                   <span class="switch-desc">Impede registrar retirada quando o documento do veículo venceu. CNH vencida sempre bloqueia, porque é exigência do CTB.</span>
                 </div>
                 <span class="chave">
-                  <input type="checkbox" id="cfg-bloquear-doc">
+                  <input type="checkbox" id="cfg-bloquear-doc" name="cfg-bloquear-doc" autocomplete="off">
                   <span class="chave-trilho"></span>
                 </span>
               </label>
@@ -191,7 +169,7 @@
                   <span class="switch-desc">Não bloqueia a saída do veículo, mas registra alerta operacional na retirada.</span>
                 </div>
                 <span class="chave">
-                  <input type="checkbox" id="cfg-avisar-seguro">
+                  <input type="checkbox" id="cfg-avisar-seguro" name="cfg-avisar-seguro" autocomplete="off">
                   <span class="chave-trilho"></span>
                 </span>
               </label>
@@ -210,7 +188,7 @@
               <div class="campo-grupo">
                 <label for="cfg-max-leitos" class="campo-label">Máx. de leitos por quarto</label>
                 <div class="campo-sufixo">
-                  <input type="number" id="cfg-max-leitos" readonly>
+                  <input type="number" id="cfg-max-leitos" readonly name="cfg-max-leitos" autocomplete="off" inputmode="numeric">
                   <span>leitos</span>
                 </div>
               </div>
@@ -218,7 +196,7 @@
               <div class="campo-grupo">
                 <label for="cfg-area-cama" class="campo-label">Área mínima por cama</label>
                 <div class="campo-sufixo">
-                  <input type="number" id="cfg-area-cama" readonly>
+                  <input type="number" id="cfg-area-cama" readonly name="cfg-area-cama" autocomplete="off" inputmode="numeric">
                   <span>m²</span>
                 </div>
               </div>
@@ -226,7 +204,7 @@
               <div class="campo-grupo">
                 <label for="cfg-area-beliche" class="campo-label">Área mínima por beliche</label>
                 <div class="campo-sufixo">
-                  <input type="number" id="cfg-area-beliche" readonly>
+                  <input type="number" id="cfg-area-beliche" readonly name="cfg-area-beliche" autocomplete="off" inputmode="numeric">
                   <span>m²</span>
                 </div>
               </div>
@@ -239,9 +217,10 @@
           </div>
 
         </form>
+        </div>
 
         <!-- 2. ALERTAS E INTEGRAÇÕES -->
-        <div id="painel-alertas" class="config-secao" hidden>
+        <div id="painel-alertas" class="config-secao" data-admin hidden>
 
           <form id="form-alertas" class="bloco">
             <div class="bloco-cabecalho">
@@ -255,7 +234,7 @@
               <div class="campo-grupo">
                 <label for="cfg-dias-vencimento" class="campo-label">Aviso prévio de documentos</label>
                 <div class="campo-sufixo">
-                  <input type="number" id="cfg-dias-vencimento" min="1" max="180">
+                  <input type="number" id="cfg-dias-vencimento" min="1" max="180" name="cfg-dias-vencimento" autocomplete="off" inputmode="numeric">
                   <span>dias</span>
                 </div>
                 <p class="campo-dica">CNH, licenciamento e apólice de seguro.</p>
@@ -264,7 +243,7 @@
               <div class="campo-grupo">
                 <label for="cfg-dias-pendencia" class="campo-label">Oficina ou ocorrência aberta</label>
                 <div class="campo-sufixo">
-                  <input type="number" id="cfg-dias-pendencia" min="1" max="90">
+                  <input type="number" id="cfg-dias-pendencia" min="1" max="90" name="cfg-dias-pendencia" autocomplete="off" inputmode="numeric">
                   <span>dias</span>
                 </div>
                 <p class="campo-dica">Destaca reparos demorados no painel.</p>
@@ -273,7 +252,7 @@
               <div class="campo-grupo">
                 <label for="cfg-lotacao-pct" class="campo-label">Alerta de alojamento cheio</label>
                 <div class="campo-sufixo">
-                  <input type="number" id="cfg-lotacao-pct" min="50" max="100">
+                  <input type="number" id="cfg-lotacao-pct" min="50" max="100" name="cfg-lotacao-pct" autocomplete="off" inputmode="numeric">
                   <span>%</span>
                 </div>
                 <p class="campo-dica">Sinaliza gargalo de vagas por unidade.</p>
@@ -287,41 +266,69 @@
                   <span class="switch-desc">Dispara mensagem quando houver uso sem registro de km, veículo não devolvido ou adulteração no log.</span>
                 </div>
                 <span class="chave">
-                  <input type="checkbox" id="cfg-telegram">
+                  <input type="checkbox" id="cfg-telegram" name="cfg-telegram" autocomplete="off">
+                  <span class="chave-trilho"></span>
+                </span>
+              </label>
+            </div>
+
+
+            <div class="bloco-divisor">
+              <h3 class="bloco-titulo-menor">Personalização do Telegram</h3>
+              <p class="bloco-subtitulo">Escolha o que é enviado e como a mensagem aparece para quem recebe</p>
+            </div>
+
+            <fieldset class="tipos-telegram">
+              <legend class="campo-label">Alertas críticos enviados</legend>
+              <label class="tipo-linha"><input type="checkbox" class="cfg-tg-tipo" value="km_sem_registro" name="cfg-tg-km"><span>Uso de veículo sem registro de km</span></label>
+              <label class="tipo-linha"><input type="checkbox" class="cfg-tg-tipo" value="nao_voltou" name="cfg-tg-volta"><span>Veículo não devolvido no prazo</span></label>
+              <label class="tipo-linha"><input type="checkbox" class="cfg-tg-tipo" value="cnh_vencida" name="cfg-tg-cnh"><span>CNH vencida com o veículo na rua</span></label>
+              <label class="tipo-linha"><input type="checkbox" class="cfg-tg-tipo" value="log_adulterado" name="cfg-tg-log"><span>Log de auditoria adulterado</span></label>
+            </fieldset>
+
+            <div class="campo-grupo campo-prefixo">
+              <label for="cfg-telegram-prefixo" class="campo-label">Prefixo da mensagem</label>
+              <input type="text" id="cfg-telegram-prefixo" class="config-input" maxlength="40" name="cfg-telegram-prefixo" autocomplete="off" placeholder="DISPATCH · nome da empresa">
+              <p class="campo-dica">Aparece entre colchetes no começo de cada alerta. Em branco, usa o padrão.</p>
+            </div>
+
+            <div class="lista-switches">
+              <label class="switch-linha">
+                <div class="switch-texto">
+                  <span class="switch-titulo">Deixar a IA encurtar o texto do alerta</span>
+                  <span class="switch-desc">Reescreve o alerta em até 2 frases antes de enviar. Se a IA estiver desligada ou falhar, vai o texto original.</span>
+                </div>
+                <span class="chave">
+                  <input type="checkbox" id="cfg-telegram-ia" name="cfg-telegram-ia" autocomplete="off">
                   <span class="chave-trilho"></span>
                 </span>
               </label>
             </div>
 
             <div class="config-rodape-form">
-              <button type="submit" class="btn-primario">Salvar gatilhos</button>
+              <button type="submit" class="btn-primario">Salvar alertas</button>
             </div>
           </form>
 
-          <div class="bloco">
+          <form id="form-telegram" class="bloco" autocomplete="off">
             <div class="bloco-cabecalho">
               <div>
-                <h2 class="bloco-titulo">Serviços conectados</h2>
-                <p class="bloco-subtitulo">Chaves lidas do arquivo <code>server/.env</code> (nunca expostas no navegador)</p>
+                <h2 class="bloco-titulo">Telegram</h2>
+                <p class="bloco-subtitulo">Bot que envia os alertas críticos. O token fica só no servidor e nunca volta para o navegador.</p>
               </div>
-              <button type="button" id="botao-testar-alerta" class="btn-secundario">Testar disparo no Telegram</button>
+              <span id="badge-telegram" class="status-tag status-uso"><span class="status-ponto"></span>Modo terminal</span>
             </div>
 
-            <div class="integracoes-lista">
-              <div class="integracao-card">
-                <div class="integracao-topo">
-                  <span class="integracao-nome">Groq Cloud (IA)</span>
-                  <span id="badge-ia" class="status-tag status-concluido"><span class="status-ponto"></span>Desligada</span>
-                </div>
-                <p id="desc-ia" class="integracao-desc">Defina GROQ_API_KEY no .env para habilitar resumos e consultas em linguagem natural.</p>
+            <div class="grade-campos">
+              <div class="campo-grupo">
+                <label for="tg-token" class="campo-label">Token do bot</label>
+                <input type="password" id="tg-token" class="config-input" name="tg-token" autocomplete="new-password" spellcheck="false" placeholder="Cole o token do @BotFather">
+                <p id="tg-token-dica" class="campo-dica"></p>
               </div>
-
-              <div class="integracao-card">
-                <div class="integracao-topo">
-                  <span class="integracao-nome">Telegram Bot API</span>
-                  <span id="badge-telegram" class="status-tag status-uso"><span class="status-ponto"></span>Modo terminal</span>
-                </div>
-                <p id="desc-telegram" class="integracao-desc">Sem TELEGRAM_BOT_TOKEN no server/.env: os alertas aparecem formatados no terminal do servidor.</p>
+              <div class="campo-grupo">
+                <label for="tg-chat" class="campo-label">Chat padrão (ID)</label>
+                <input type="text" id="tg-chat" class="config-input" name="tg-chat" autocomplete="off" inputmode="numeric" placeholder="Ex.: -1001234567890">
+                <p class="campo-dica">Usado quando nenhum administrador tem o próprio ID cadastrado em Minha conta.</p>
               </div>
             </div>
 
@@ -329,12 +336,18 @@
               <span class="previa-titulo">Saída gerada pelo servidor:</span>
               <code id="texto-previa-alerta"></code>
             </div>
-          </div>
+
+            <div class="config-rodape-form">
+              <button type="button" id="botao-remover-token" class="btn-secundario" hidden>Remover token salvo</button>
+              <button type="button" id="botao-testar-alerta" class="btn-secundario">Testar disparo</button>
+              <button type="submit" class="btn-primario">Salvar Telegram</button>
+            </div>
+          </form>
 
         </div>
 
         <!-- 3. USUÁRIOS E ACESSOS -->
-        <div id="painel-usuarios" class="config-secao" hidden>
+        <div id="painel-usuarios" class="config-secao" data-admin hidden>
 
           <div class="resumo-usuarios">
             <div class="mini-kpi">
@@ -358,60 +371,52 @@
           <!-- formulário expansível de novo usuário -->
           <form id="form-novo-usuario" class="bloco" hidden>
             <div class="bloco-cabecalho bloco-cabecalho-simples">
-              <h2 class="bloco-titulo">Novo usuário do sistema</h2>
+              <h2 class="bloco-titulo">Convidar usuário</h2>
               <button type="button" id="fechar-novo-usuario" class="btn-secundario">Fechar</button>
             </div>
 
             <div class="grade-campos duas-colunas">
               <div class="campo-grupo">
                 <label for="novo-nome" class="campo-label">Nome completo</label>
-                <input type="text" id="novo-nome" class="config-input" placeholder="Ex: João Vitor">
+                <input type="text" id="novo-nome" class="config-input" placeholder="Ex: João Vitor" name="novo-nome" autocomplete="off">
               </div>
 
               <div class="campo-grupo">
-                <label for="novo-login" class="campo-label">Login de acesso</label>
-                <input type="text" id="novo-login" class="config-input" placeholder="Ex: joao">
-              </div>
-
-              <div class="campo-grupo">
-                <label for="novo-telefone" class="campo-label">Telegram (ID do chat, opcional)</label>
-                <input type="text" id="novo-telefone" class="config-input" placeholder="Ex: 123456789">
+                <label for="novo-email" class="campo-label">E-mail</label>
+                <input type="text" id="novo-email" class="config-input" placeholder="pessoa@empresa.com.br" name="novo-email" autocomplete="off" inputmode="email" spellcheck="false" autocapitalize="none">
               </div>
 
               <div class="campo-grupo">
                 <label for="novo-perfil" class="campo-label">Perfil de permissão</label>
-                <select id="novo-perfil" class="config-select">
+                <select id="novo-perfil" class="config-select" name="novo-perfil">
                   <option value="operador">Operador — cadastros e rotina diária</option>
                   <option value="admin">Administrador — acesso total, auditoria e configs</option>
                 </select>
               </div>
-
-              <div class="campo-grupo">
-                <label for="novo-senha" class="campo-label">Senha inicial</label>
-                <input type="password" id="novo-senha" class="config-input" placeholder="Mínimo de 8 caracteres">
-              </div>
             </div>
 
+            <p id="novo-convite-link" class="bloco-subtitulo" hidden></p>
+
             <div class="config-rodape-form">
-              <button type="submit" class="btn-primario">Cadastrar acesso</button>
+              <button type="submit" class="btn-primario">Enviar convite</button>
             </div>
           </form>
 
           <div class="bloco">
             <div class="bloco-cabecalho">
               <div class="busca-caixa busca-usuarios">
-                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
                   <circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/>
                 </svg>
-                <input type="text" id="busca-usuario" placeholder="Buscar usuários" aria-label="Buscar por nome ou login">
+                <input type="text" id="busca-usuario" placeholder="Buscar usuários" aria-label="Buscar por nome ou login" name="busca-usuario" autocomplete="off" spellcheck="false" autocapitalize="none">
               </div>
 
-              <button type="button" id="abrir-novo-usuario" class="btn-primario">+ Novo usuário</button>
+              <button type="button" id="abrir-novo-usuario" class="btn-primario">+ Convidar usuário</button>
             </div>
 
             <div id="caixa-redefinir" class="redefinir-barra" hidden>
               <span id="redefinir-rotulo" class="redefinir-texto">Nova senha:</span>
-              <input type="password" id="redefinir-input" class="config-input redefinir-campo" placeholder="Mínimo 8 caracteres">
+              <input type="password" id="redefinir-input" class="config-input redefinir-campo" placeholder="Mínimo 8 caracteres" name="redefinir-input" autocomplete="off">
               <button type="button" id="redefinir-salvar" class="btn-primario btn-pequeno">Confirmar</button>
               <button type="button" id="redefinir-cancelar" class="btn-secundario btn-pequeno">Cancelar</button>
             </div>
@@ -432,109 +437,93 @@
             </div>
           </div>
 
-        </div>
-
-        <!-- 4. BANCO E AUDITORIA -->
-        <div id="painel-banco" class="config-secao" hidden>
-
-          <div class="bloco">
-            <div class="bloco-cabecalho">
-              <div>
-                <h2 class="bloco-titulo">Armazenamento SQLite</h2>
-                <p id="banco-caminho" class="bloco-subtitulo">server/data/dispatch.db</p>
-              </div>
-              <a href="/api/configuracoes/backup" id="link-backup" class="btn-secundario link-botao">Baixar cópia (.db)</a>
+          <div class="bloco" id="bloco-convites" hidden>
+            <div class="bloco-cabecalho bloco-cabecalho-simples">
+              <h2 class="bloco-titulo">Convites pendentes</h2>
             </div>
-
-            <div class="resumo-banco-grade">
-              <div class="mini-kpi">
-                <span class="mini-rotulo">Tamanho do arquivo</span>
-                <strong id="db-tamanho" class="mini-valor">—</strong>
-              </div>
-              <div class="mini-kpi">
-                <span class="mini-rotulo">Tabelas ativas</span>
-                <strong id="db-tabelas" class="mini-valor">13</strong>
-              </div>
-              <div class="mini-kpi">
-                <span class="mini-rotulo">Colaboradores</span>
-                <strong id="db-pessoas" class="mini-valor">0</strong>
-              </div>
-              <div class="mini-kpi">
-                <span class="mini-rotulo">Registros no log</span>
-                <strong id="db-logs" class="mini-valor">0</strong>
-              </div>
-            </div>
-          </div>
-
-          <div class="bloco">
-            <div class="bloco-cabecalho">
-              <div>
-                <h2 class="bloco-titulo">Integridade da cadeia de auditoria</h2>
-                <p class="bloco-subtitulo">Cada alteração gera um hash SHA-256 encadeado com a linha anterior para detectar edição externa</p>
-              </div>
-              <button type="button" id="botao-verificar-log" class="btn-secundario">Verificar agora</button>
-            </div>
-
-            <div id="caixa-integridade" class="integridade-status integridade-ok">
-              <strong id="integridade-titulo">Verificando cadeia de hashes…</strong>
-              <p id="integridade-motivo"></p>
-            </div>
-
             <div class="tabela-area">
               <table class="tabela">
-                <thead>
-                  <tr>
-                    <th>#</th>
-                    <th>Quando</th>
-                    <th>Autor</th>
-                    <th>Resumo da alteração</th>
-                  </tr>
-                </thead>
-                <tbody id="tabela-logs-recentes"></tbody>
+                <thead><tr><th>E-mail</th><th>Perfil</th><th>Vale até</th><th>Ações</th></tr></thead>
+                <tbody id="tabela-convites"></tbody>
               </table>
             </div>
           </div>
 
         </div>
 
-        <section id="painel-auditoria" class="config-secao" hidden aria-labelledby="titulo-auditoria">
-          <div class="bloco-cabecalho auditoria-cabecalho">
-            <div>
-              <h2 id="titulo-auditoria" class="bloco-titulo">Auditoria</h2>
-              <p class="bloco-subtitulo">Quem alterou o quê, quando e como estava antes</p>
+        <!-- PLANO -->
+        <div id="painel-plano" class="config-secao" data-admin hidden>
+          <div class="bloco">
+            <div class="bloco-cabecalho">
+              <div>
+                <h2 class="bloco-titulo" id="plano-titulo">Plano</h2>
+                <p class="bloco-subtitulo" id="plano-aviso"></p>
+              </div>
+              <span id="plano-situacao"></span>
             </div>
-            <button type="button" id="botao-verificar" class="btn-secundario">Verificar integridade</button>
+          </div>
+          <div class="plano-grade" id="plano-uso"></div>
+          <div class="bloco">
+            <div class="bloco-cabecalho bloco-cabecalho-simples"><h2 class="bloco-titulo">Recursos do plano</h2></div>
+            <div class="tabela-area"><table class="tabela"><tbody id="plano-recursos"></tbody></table></div>
+          </div>
+          <p class="campo-dica">Precisa de mais usuários ou de outro plano? Fale com a equipe DevCore.</p>
+        </div>
+
+        <!-- SEGURANÇA E DADOS -->
+        <div id="painel-seguranca" class="config-secao" data-admin hidden>
+          <form id="form-seguranca" class="bloco">
+            <div class="bloco-cabecalho bloco-cabecalho-simples">
+              <div>
+                <h2 class="bloco-titulo">Sessão e senha</h2>
+                <p class="bloco-subtitulo">Valem para todos os usuários da empresa</p>
+              </div>
+            </div>
+            <div class="grade-campos duas-colunas">
+              <div class="campo-grupo">
+                <label for="seg-inatividade" class="campo-label">Sair automaticamente após inatividade</label>
+                <select id="seg-inatividade" class="config-select" name="seg-inatividade"></select>
+              </div>
+              <div class="campo-grupo">
+                <label for="seg-senha-minimo" class="campo-label">Tamanho mínimo da senha</label>
+                <input type="number" id="seg-senha-minimo" class="config-input" min="8" max="32" step="1" name="seg-senha-minimo">
+              </div>
+            </div>
+            <div class="grade-campos duas-colunas">
+              <label class="mostrar-senha-conta"><input type="checkbox" id="seg-numero" name="seg-numero" autocomplete="off"><span>Exigir pelo menos um número</span></label>
+              <label class="mostrar-senha-conta"><input type="checkbox" id="seg-simbolo" name="seg-simbolo" autocomplete="off"><span>Exigir pelo menos um símbolo</span></label>
+            </div>
+            <div class="config-rodape-form">
+              <button type="submit" class="btn-primario">Salvar regras de segurança</button>
+            </div>
+          </form>
+
+          <div class="bloco">
+            <div class="bloco-cabecalho">
+              <div>
+                <h2 class="bloco-titulo">Sessões abertas</h2>
+                <p class="bloco-subtitulo">Quem está logado agora e em qual aparelho</p>
+              </div>
+              <button type="button" id="seg-encerrar-sessoes" class="btn-secundario">Encerrar as outras sessões</button>
+            </div>
+            <div class="tabela-area">
+              <table class="tabela">
+                <thead><tr><th>Usuário</th><th>Aparelho</th><th>Entrou em</th><th>Última atividade</th></tr></thead>
+                <tbody id="tabela-sessoes"></tbody>
+              </table>
+            </div>
           </div>
 
-
-      <div id="aud-integridade" class="resultado-caixa" hidden></div>
-
-      <section class="bloco">
-        <div class="bloco-cabecalho">
-          <div class="colab-filtros-topo">
-            <div class="busca-caixa busca-larga">
-              <input type="text" id="aud-busca" placeholder="Buscar no histórico" aria-label="Buscar por descrição ou usuário">
+          <div class="bloco">
+            <div class="bloco-cabecalho">
+              <div>
+                <h2 class="bloco-titulo">Exportar dados da empresa</h2>
+                <p class="bloco-subtitulo">Baixe uma cópia dos seus cadastros e movimentações em JSON. Não inclui senhas.</p>
+              </div>
+              <a href="/api/configuracoes/exportar" id="seg-exportar" class="btn-secundario link-botao">Baixar dados (.json)</a>
             </div>
-            <select id="aud-tabela" class="config-select select-curto"><option value="">Todas as tabelas</option></select>
-            <select id="aud-acao" class="config-select select-curto">
-              <option value="">Todas as ações</option>
-              <option value="criou">Criou</option>
-              <option value="alterou">Alterou</option>
-              <option value="arquivou">Arquivou</option>
-            </select>
           </div>
-          <span id="aud-total" class="kpi-complemento"></span>
         </div>
-        <div class="tabela-area">
-          <table class="tabela">
-            <thead><tr><th>Quando</th><th>Usuário</th><th>Ação</th><th>Descrição</th><th>Antes → Depois</th></tr></thead>
-            <tbody id="aud-lista"></tbody>
-          </table>
-        </div>
-      </section>
-
-
-        </section>
 
         <!-- 5. MINHA CONTA -->
         <div id="painel-conta" class="config-secao" hidden>
@@ -542,10 +531,18 @@
           <form id="form-minha-conta" class="bloco">
             <div class="bloco-cabecalho">
               <div class="conta-topo-perfil">
-                <div id="conta-avatar-previa" class="conta-avatar-grande">AD</div>
+                <button type="button" id="conta-avatar-botao" class="conta-avatar-botao" title="Trocar foto" aria-label="Trocar foto de perfil">
+                  <span id="conta-avatar-previa" class="conta-avatar-grande conta-avatar-xl">AD</span>
+                  <span class="conta-avatar-camera" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
+                </button>
                 <div>
                   <h2 id="conta-titulo-previa" class="bloco-titulo">Administrador</h2>
                   <p id="conta-login-previa" class="bloco-subtitulo">@admin · Perfil administrador</p>
+                  <div class="conta-foto-acoes">
+                    <input type="file" id="conta-foto-arquivo" accept="image/jpeg,image/png,image/webp" hidden>
+                    <button type="button" id="conta-foto-trocar" class="conta-link-acao">Trocar foto</button>
+                    <button type="button" id="conta-foto-remover" class="conta-link-acao conta-link-perigo" hidden>Remover</button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -553,12 +550,12 @@
             <div class="grade-campos duas-colunas">
               <div class="campo-grupo">
                 <label for="conta-nome" class="campo-label">Nome de exibição</label>
-                <input type="text" id="conta-nome" class="config-input">
+                <input type="text" id="conta-nome" class="config-input" name="conta-nome" autocomplete="off">
               </div>
 
               <div class="campo-grupo">
                 <label for="conta-telefone" class="campo-label">Telegram (ID do chat) para receber alertas</label>
-                <input type="text" id="conta-telefone" class="config-input" placeholder="Ex: 123456789">
+                <input type="text" id="conta-telefone" class="config-input" placeholder="Ex: 123456789" name="conta-telefone" autocomplete="off">
               </div>
             </div>
 
@@ -578,31 +575,121 @@
             <div class="grade-campos tres-colunas">
               <div class="campo-grupo">
                 <label for="senha-atual" class="campo-label">Senha atual</label>
-                <input type="password" id="senha-atual" class="config-input" autocomplete="current-password">
+                <input type="password" id="senha-atual" class="config-input" autocomplete="current-password" name="senha-atual">
               </div>
 
               <div class="campo-grupo">
                 <label for="senha-nova" class="campo-label">Nova senha</label>
-                <input type="password" id="senha-nova" class="config-input" autocomplete="new-password" placeholder="Mínimo 8 caracteres">
+                <input type="password" id="senha-nova" class="config-input" autocomplete="new-password" placeholder="Mínimo 8 caracteres" name="senha-nova">
               </div>
 
               <div class="campo-grupo">
                 <label for="senha-confirmar" class="campo-label">Confirmar nova senha</label>
-                <input type="password" id="senha-confirmar" class="config-input" autocomplete="new-password">
+                <input type="password" id="senha-confirmar" class="config-input" autocomplete="new-password" name="senha-confirmar">
               </div>
             </div>
 
             <div class="config-rodape-form rodape-entre">
               <label class="mostrar-senha-conta">
-                <input type="checkbox" id="mostrar-senhas-conta">
+                <input type="checkbox" id="mostrar-senhas-conta" name="mostrar-senhas-conta" autocomplete="off">
                 <span>Mostrar senhas digitadas</span>
               </label>
+              <button type="button" id="conta-sair-outros" class="btn-secundario">Sair dos outros aparelhos</button>
               <button type="submit" class="btn-primario">Alterar senha</button>
             </div>
           </form>
 
         </div>
 
+
+        <!-- 6. PERSONALIZAÇÃO (vale pra qualquer usuário; fica salva só neste navegador) -->
+        <div id="painel-personalizacao" class="config-secao" hidden>
+
+          <section class="bloco">
+            <div class="bloco-cabecalho">
+              <div>
+                <h2 class="bloco-titulo">Tema</h2>
+                <p class="bloco-subtitulo">Claro ou escuro. A mudança vale na hora, sem precisar salvar.</p>
+              </div>
+            </div>
+            <div class="pers-corpo">
+              <div class="pers-temas" role="radiogroup" aria-label="Tema">
+                <button type="button" class="pers-tema" role="radio" aria-checked="false" data-tema-opcao="claro">
+                  <span class="pers-tema-previa pers-tema-claro" aria-hidden="true"><i></i><b></b></span>
+                  <span class="pers-tema-nome">Claro</span>
+                </button>
+                <button type="button" class="pers-tema" role="radio" aria-checked="false" data-tema-opcao="escuro">
+                  <span class="pers-tema-previa pers-tema-escuro" aria-hidden="true"><i></i><b></b></span>
+                  <span class="pers-tema-nome">Escuro</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section class="bloco">
+            <div class="bloco-cabecalho">
+              <div>
+                <h2 class="bloco-titulo">Cor de destaque</h2>
+                <p class="bloco-subtitulo">Cor dos botões principais, do foco do teclado e dos itens ativos.</p>
+              </div>
+              <span id="pers-destaque-nome" class="pers-destaque-nome">Padrão</span>
+            </div>
+            <div class="pers-corpo">
+              <div id="pers-cores" class="pers-cores" role="radiogroup" aria-label="Cor de destaque"></div>
+            </div>
+          </section>
+
+          <section class="bloco">
+            <div class="bloco-cabecalho">
+              <div>
+                <h2 class="bloco-titulo">Zoom da interface</h2>
+                <p class="bloco-subtitulo">Tamanho geral das telas. O padrão do sistema é 90%.</p>
+              </div>
+              <span id="pers-zoom-nome" class="pers-destaque-nome">90%</span>
+            </div>
+            <div class="pers-corpo">
+              <div id="pers-zooms" class="pers-zooms" role="radiogroup" aria-label="Zoom da interface"></div>
+            </div>
+          </section>
+
+          <section class="bloco">
+            <div class="bloco-cabecalho">
+              <div>
+                <h2 class="bloco-titulo">Prévia</h2>
+                <p class="bloco-subtitulo">Como ficam botões, links e campos com a cor escolhida.</p>
+              </div>
+            </div>
+            <div class="pers-corpo">
+              <div class="pers-previa" aria-hidden="true">
+                <div class="pers-previa-menu">
+                  <span class="pers-previa-item ativo">Visão geral</span>
+                  <span class="pers-previa-item">Frota</span>
+                  <span class="pers-previa-item">Alojamentos</span>
+                </div>
+                <div class="pers-previa-tela">
+                  <div class="pers-previa-linha">
+                    <strong>Frota</strong>
+                    <span class="pers-previa-selo">12 em operação</span>
+                  </div>
+                  <div class="pers-previa-progresso"><i></i></div>
+                  <div class="pers-previa-linha pers-previa-acoes">
+                    <input type="text" class="config-input pers-previa-campo" value="Buscar veículo" readonly tabindex="-1">
+                    <button type="button" class="btn-primario" tabindex="-1">Registrar saída</button>
+                    <button type="button" class="btn-secundario" tabindex="-1">Cancelar</button>
+                  </div>
+                  <div class="pers-previa-linha">
+                    <a class="pers-previa-link" href="#personalizacao" tabindex="-1">Ver histórico</a>
+                    <span class="pers-previa-troca"><span class="interruptor pers-previa-ligado"></span>Alertas ligados</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="config-rodape-form">
+              <button type="button" id="pers-restaurar" class="btn-secundario">Restaurar padrão</button>
+            </div>
+          </section>
+
+        </div>
       </div>
 </template>
 <template data-parte="extras"><!-- aviso discreto no canto inferior direito -->
