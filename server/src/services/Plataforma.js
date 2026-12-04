@@ -284,7 +284,7 @@ class Plataforma {
   aplicarNomesDaEquipe() {
     const nomes = {
       bruno: 'Bruno dos Santos', antonio: 'Antonio Salomão', joao: 'João Vitor Fernandes', henrique: 'Henrique Dimano',
-      kelvin: 'Kelvin Gomes', vinicius: 'Vinicius Lopes', matheus: 'Matheus'
+      kelvin: 'Kelvin Gomes', vinicius: 'Vinicius Lopes', matheus: 'Matheus Gonçalves'
     };
     Object.keys(nomes).forEach((login) => {
       try {
