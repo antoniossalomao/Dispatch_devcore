@@ -74,37 +74,17 @@ html[data-tema="claro"] .indice .btn:hover { background: rgba(255, 255, 255, 0.0
 html[data-tema="claro"] .indice .plano.destaque .btn { background: var(--accent-forte); color: #fff; }
 
 /* gradientes: claro -> escuro (entrada) e escuro -> claro (saída), suaves, em vários pontos */
-html[data-tema="claro"] .pecas {
-  border-top: 0; padding-block: calc(clamp(72px, 9vw, 128px) + 190px);
-  background: linear-gradient(to bottom, #e3e8ef 0px, #e2e7ee 31px, #dee3ea 63px, #d5dae1 94px, #c5cad1 126px, #b0b5bc 157px, #979ca2 189px, #7c8087 220px, #61656c 251px, #484c52 283px, #33373d 314px, #23272d 346px, #1a1e24 377px, #161a20 409px, #15191f 440px, #15191f calc(100% - 440px), #161a20 calc(100% - 409px), #1a1e24 calc(100% - 377px), #23272d calc(100% - 346px), #33373d calc(100% - 314px), #484c52 calc(100% - 283px), #61656c calc(100% - 251px), #7c8087 calc(100% - 220px), #979ca2 calc(100% - 189px), #b0b5bc calc(100% - 157px), #c5cad1 calc(100% - 126px), #d5dae1 calc(100% - 94px), #dee3ea calc(100% - 63px), #e2e7ee calc(100% - 31px), #e3e8ef calc(100% - 0px));
+html[data-tema="claro"] .pecas, html[data-tema="claro"] .indice {
+  position: relative; border-top: 0; padding-block: calc(clamp(72px, 9vw, 128px) + 200px);
+  background: linear-gradient(to bottom, #ced3d9 0px, #babfc6 30px, #a2a6ad 60px, #868a91 90px, #696d74 120px, #4e5258 150px, #373b41 180px, #25292f 210px, #1a1f25 240px, #161a20 270px, #15191f 300px, #15191f 300px, #15191f calc(100% - 300px), #15191f calc(100% - 300px), #161a20 calc(100% - 270px), #1a1f25 calc(100% - 240px), #25292f calc(100% - 210px), #373b41 calc(100% - 180px), #4e5258 calc(100% - 150px), #696d74 calc(100% - 120px), #868a91 calc(100% - 90px), #a2a6ad calc(100% - 60px), #babfc6 calc(100% - 30px), #ced3d9 calc(100% - 0px));
 }
-html[data-tema="claro"] .pecas h2, html[data-tema="claro"] .pecas-topo { position: relative; z-index: 1; }
-html[data-tema="claro"] .indice {
-  --bg: #15191f; --bg2: #181d23; --card: #1c2128; --fg: #f2f4f6; --muted: #98a1ab;
-  --line: rgba(255, 255, 255, 0.08); --line-forte: rgba(255, 255, 255, 0.16); --accent: #4f8cff;
-  color: var(--fg); color-scheme: dark;
+html[data-tema="claro"] .pecas::before, html[data-tema="claro"] .indice::before,
+html[data-tema="claro"] .pecas::after, html[data-tema="claro"] .indice::after {
+  content: ''; position: absolute; left: 0; right: 0; z-index: 1; height: 100px; pointer-events: none;
 }
-html[data-tema="claro"] .pecas .btn, html[data-tema="claro"] .indice .btn { background: rgba(255, 255, 255, 0.03); }
-html[data-tema="claro"] .indice .btn:hover { background: rgba(255, 255, 255, 0.08); }
-html[data-tema="claro"] .indice .plano.destaque .btn { background: var(--accent-forte); color: #fff; }
-
-/* gradientes: claro -> escuro (entrada) e escuro -> claro (saída), suaves, em vários pontos */
-html[data-tema="claro"] .pecas {
-  border-top: 0; padding-block: calc(clamp(72px, 9vw, 128px) + 190px);
-  background: linear-gradient(to bottom, #e3e8ef 0px, #e2e7ee 31px, #dee3ea 63px, #d5dae1 94px, #c5cad1 126px, #b0b5bc 157px, #979ca2 189px, #7c8087 220px, #61656c 251px, #484c52 283px, #33373d 314px, #23272d 346px, #1a1e24 377px, #161a20 409px, #15191f 440px, #15191f calc(100% - 440px), #161a20 calc(100% - 409px), #1a1e24 calc(100% - 377px), #23272d calc(100% - 346px), #33373d calc(100% - 314px), #484c52 calc(100% - 283px), #61656c calc(100% - 251px), #7c8087 calc(100% - 220px), #979ca2 calc(100% - 189px), #b0b5bc calc(100% - 157px), #c5cad1 calc(100% - 126px), #d5dae1 calc(100% - 94px), #dee3ea calc(100% - 63px), #e2e7ee calc(100% - 31px), #e3e8ef calc(100% - 0px));
-}
-html[data-tema="claro"] .pecas h2, html[data-tema="claro"] .pecas-topo { position: relative; z-index: 1; }
-html[data-tema="claro"] .faixa::after {
-  content: ''; position: absolute; left: 0; right: 0; bottom: 0; z-index: 0; height: clamp(120px, 20vh, 200px); pointer-events: none;
-  background: linear-gradient(to bottom, transparent 0, color-mix(in srgb, var(--claro) 8%, transparent) 18%, color-mix(in srgb, var(--claro) 28%, transparent) 40%,
-    color-mix(in srgb, var(--claro) 58%, transparent) 65%, color-mix(in srgb, var(--claro) 86%, transparent) 88%, var(--claro) 100%);
-}
-html[data-tema="claro"] .faixa q, html[data-tema="claro"] .faixa .label { position: relative; z-index: 1; }
-html[data-tema="claro"] .indice {
-  border-top: 0; padding-block: calc(clamp(72px, 9vw, 128px) + 190px);
-  background: linear-gradient(to bottom, #e3e8ef 0px, #e2e7ee 31px, #dee3ea 63px, #d5dae1 94px, #c5cad1 126px, #b0b5bc 157px, #979ca2 189px, #7c8087 220px, #61656c 251px, #484c52 283px, #33373d 314px, #23272d 346px, #1a1e24 377px, #161a20 409px, #15191f 440px, #15191f calc(100% - 440px), #161a20 calc(100% - 409px), #1a1e24 calc(100% - 377px), #23272d calc(100% - 346px), #33373d calc(100% - 314px), #484c52 calc(100% - 283px), #61656c calc(100% - 251px), #7c8087 calc(100% - 220px), #979ca2 calc(100% - 189px), #b0b5bc calc(100% - 157px), #c5cad1 calc(100% - 126px), #d5dae1 calc(100% - 94px), #dee3ea calc(100% - 63px), #e2e7ee calc(100% - 31px), #e3e8ef calc(100% - 0px));
-}
-html[data-tema="claro"] .indice > .wrap { position: relative; z-index: 1; }
+html[data-tema="claro"] .pecas::before, html[data-tema="claro"] .indice::before { bottom: 100%; background: linear-gradient(to bottom, rgba(21,25,31,0.000) 0px, rgba(21,25,31,0.000) 10px, rgba(21,25,31,0.001) 20px, rgba(21,25,31,0.004) 30px, rgba(21,25,31,0.009) 40px, rgba(21,25,31,0.016) 50px, rgba(21,25,31,0.027) 60px, rgba(21,25,31,0.041) 70px, rgba(21,25,31,0.058) 80px, rgba(21,25,31,0.079) 90px, rgba(21,25,31,0.104) 100px); }
+html[data-tema="claro"] .pecas::after, html[data-tema="claro"] .indice::after { top: 100%; background: linear-gradient(to bottom, rgba(21,25,31,0.104) 0px, rgba(21,25,31,0.079) 10px, rgba(21,25,31,0.058) 20px, rgba(21,25,31,0.041) 30px, rgba(21,25,31,0.027) 40px, rgba(21,25,31,0.016) 50px, rgba(21,25,31,0.009) 60px, rgba(21,25,31,0.004) 70px, rgba(21,25,31,0.001) 80px, rgba(21,25,31,0.000) 90px, rgba(21,25,31,0.000) 100px); }
+html[data-tema="claro"] .pecas > .wrap, html[data-tema="claro"] .indice > .wrap { position: relative; z-index: 2; }
 html[data-tema="claro"] .equipe { border-top: 0; }
 html[data-tema="claro"] .hm-nome { color: var(--fg); -webkit-text-fill-color: var(--fg); }
 html[data-tema="claro"] .hm-por { color: var(--muted); }
