@@ -90,21 +90,30 @@ class Cobranca {
     const inserir = plataformaDb.prepare(
       'INSERT INTO plano (nome, preco_centavos, limite_usuarios, limite_colaboradores, limite_veiculos, limite_alojamentos, ia, telegram) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
     );
-    inserir.run('Básico', 14900, 5, 100, 15, 5, 0, 0);
-    inserir.run('Profissional', 34900, 15, 500, 50, 20, 1, 1);
-    inserir.run('Ilimitado', 79900, null, null, null, null, 1, 1);
+    inserir.run('Básico', 14900, 5, 50, 15, 5, 0, 0);
+    inserir.run('Profissional', 34900, 15, 200, 50, 20, 1, 1);
+    inserir.run('Ilimitado', 110000, null, null, null, null, 1, 1);
     // Personalizado: sem limite no plano; os limites e o preço são combinados empresa a empresa (limites_json).
     inserir.run('Personalizado', 0, null, null, null, null, 1, 1);
     this.migrarPlanoInicial();
   }
 
-  // Uma vez só (marcado em user_version): quem já era cliente antes dos planos fica no Ilimitado, sem mudar nada para ele.
+  // Migrações pontuais marcadas em user_version:
+  // v1: quem já era cliente antes dos planos fica no Ilimitado, sem mudar nada para ele.
+  // v2: atualiza os valores padrão dos planos (Básico 50 colab., Profissional 200 colab., Ilimitado R$ 1.100) se ainda estiverem nos defaults anteriores.
   migrarPlanoInicial() {
     const versao = plataformaDb.prepare('PRAGMA user_version').get().user_version;
-    if (versao >= 1) return;
-    const ilimitado = plataformaDb.prepare("SELECT id FROM plano WHERE nome = 'Ilimitado'").get();
-    if (ilimitado) plataformaDb.prepare('UPDATE empresa SET plano_id = ? WHERE plano_id IS NULL').run(ilimitado.id);
-    plataformaDb.exec('PRAGMA user_version = 1');
+    if (versao < 1) {
+      const ilimitado = plataformaDb.prepare("SELECT id FROM plano WHERE nome = 'Ilimitado'").get();
+      if (ilimitado) plataformaDb.prepare('UPDATE empresa SET plano_id = ? WHERE plano_id IS NULL').run(ilimitado.id);
+      plataformaDb.exec('PRAGMA user_version = 1');
+    }
+    if (versao < 2) {
+      plataformaDb.prepare("UPDATE plano SET limite_colaboradores = 50 WHERE nome = 'Básico' AND limite_colaboradores = 100").run();
+      plataformaDb.prepare("UPDATE plano SET limite_colaboradores = 200 WHERE nome = 'Profissional' AND limite_colaboradores = 500").run();
+      plataformaDb.prepare("UPDATE plano SET preco_centavos = 110000 WHERE nome = 'Ilimitado' AND preco_centavos = 79900").run();
+      plataformaDb.exec('PRAGMA user_version = 2');
+    }
   }
 
   // Empresa nova começa no plano Básico.

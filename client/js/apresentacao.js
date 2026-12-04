@@ -47,7 +47,7 @@ class TelaApresentacao {
         categoria: 'O primeiro passo',
         descricao: 'Um ponto de partida para organizar os principais registros de uma operação enxuta.',
         recursos: [
-          'Até 5 usuários e 100 colaboradores',
+          'Até 5 usuários e 50 colaboradores',
           'Até 15 veículos e 5 alojamentos',
           'Alojamentos, quartos, leitos e estadias',
           'Frota, movimentações e resumo operacional'
@@ -59,7 +59,7 @@ class TelaApresentacao {
         categoria: 'Mais profundidade',
         descricao: 'Amplia a análise e a rastreabilidade da operação, com assistente de IA e alertas.',
         recursos: [
-          'Até 15 usuários e 500 colaboradores',
+          'Até 15 usuários e 200 colaboradores',
           'Até 50 veículos e 20 alojamentos',
           'Assistente IA e alertas no Telegram',
           'Relatórios (pessoas, movimentações, frota), exportação CSV e auditoria com hashes encadeados'
@@ -67,7 +67,7 @@ class TelaApresentacao {
       },
       ilimitado: {
         nome: 'Ilimitado',
-        preco: 'R$ 799 / mês (previsto)',
+        preco: 'R$ 1.100 / mês (previsto)',
         categoria: 'Sem teto',
         descricao: 'Para operações grandes: todos os recursos, sem limite de cadastros.',
         recursos: [

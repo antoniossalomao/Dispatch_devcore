@@ -283,8 +283,16 @@ dialog::backdrop { background: rgba(5, 4, 3, 0.88); transition: background-color
 .plano li { display: flex; align-items: flex-start; gap: 12px; padding: 7px 0; color: var(--fg); font-size: 14px; line-height: 1.5; }
 .plano li svg { flex: none; width: 14px; height: 14px; margin-top: 4px; fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .plano .btn { width: 100%; justify-content: center; padding: 12px 16px; border-radius: 8px; font-size: 14px; }
+.planos-onboarding { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 20px; padding: 24px 30px; border: 1px solid var(--line); border-radius: 12px; background: var(--card, var(--bg2)); }
+.planos-onboarding-texto { max-width: 64ch; }
+.planos-onboarding-tag { display: inline-block; margin-bottom: 8px; padding: 3px 10px; border-radius: 6px; background: rgba(79, 140, 255, 0.14); color: var(--accent); font-size: 12px; font-weight: 600; letter-spacing: 0.02em; }
+.planos-onboarding-texto h3 { margin: 0 0 6px; font-family: var(--f); font-size: 18px; font-weight: 600; line-height: 1.3; color: var(--fg); }
+.planos-onboarding-texto p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.planos-onboarding-valor { flex: none; text-align: right; }
+.planos-onboarding-preco { margin: 0; font-family: var(--f); font-size: clamp(24px, 2.2vw, 32px); font-weight: 600; white-space: nowrap; letter-spacing: -0.02em; line-height: 1.1; color: var(--fg); }
+.planos-onboarding-nota { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
 @media (max-width: 1180px) { .planos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 700px) { .planos { grid-template-columns: 1fr; gap: 20px; } .plano-desc { min-height: 0; } }
+@media (max-width: 700px) { .planos { grid-template-columns: 1fr; gap: 20px; } .plano-desc { min-height: 0; } .planos-onboarding { flex-direction: column; align-items: flex-start; padding: 22px; } .planos-onboarding-valor { text-align: left; } }
 
 /* detalhes: foco, toque e rolagem */
 a, button, summary { touch-action: manipulation; }
