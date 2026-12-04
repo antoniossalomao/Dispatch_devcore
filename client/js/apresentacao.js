@@ -693,8 +693,7 @@ class TelaApresentacao {
     if (this.fundoHero) this.fundoHero.style.setProperty('--sy', Math.min(y, window.innerHeight).toFixed(1));
     if (!this.camadasProf) {
       this.camadasProf = [];
-      [['.dc-marca', 0.07], ['.frente:nth-child(3n+2)', 0.04], ['.frente:nth-child(3n+3)', 0.08], ['.peca:nth-child(even)', 0.035],
-       ['.plano:nth-child(even)', 0.03], ['.sobre .pilares > div:nth-child(2)', 0.035], ['.sobre .pilares > div:nth-child(3)', 0.07]].forEach(([seletor, fator]) => {
+      [['.dc-marca', 0.07]].forEach(([seletor, fator]) => {
         document.querySelectorAll(seletor).forEach((el) => this.camadasProf.push([el, fator]));
       });
     }
