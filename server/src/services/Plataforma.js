@@ -277,6 +277,20 @@ class Plataforma {
       this.criarDevComHash({ nome: nome, login: login, hash: hash });
       console.log('Login dev "' + login + '" criado a partir do ambiente.');
     });
+    this.aplicarFotosDaEquipe();
+  }
+
+  // Foto de perfil de quem da equipe tem imagem em client/assets/equipe/<login>.jpg. Só preenche quem ainda não tem foto.
+  aplicarFotosDaEquipe() {
+    const pasta = path.join(__dirname, '..', '..', '..', 'client', 'assets', 'equipe');
+    ['matheus'].forEach((login) => {
+      try {
+        const arquivo = path.join(pasta, login + '.jpg');
+        if (!fs.existsSync(arquivo)) return;
+        const foto = 'data:image/jpeg;base64,' + fs.readFileSync(arquivo).toString('base64');
+        plataforma.prepare("UPDATE usuario_dev SET foto = ? WHERE login = ? AND (foto IS NULL OR foto = '')").run(foto, login);
+      } catch (_) {}
+    });
   }
 
   // ---------- banco que existia antes do multiempresa ----------
