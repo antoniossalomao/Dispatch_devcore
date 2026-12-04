@@ -154,3 +154,15 @@ html[data-tema="claro"] .faixa q { background: linear-gradient(95deg, #10161d 55
 @keyframes rota-andar { from { offset-distance: 0%; opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } to { offset-distance: 100%; opacity: 0; } }
 @media (max-width: 1100px) { .hf-rotas { display: none; } }
 @media (prefers-reduced-motion: reduce) { .rota-ponto { animation: none; display: none; } }
+
+/* ===== sem névoa azul no claro: fundo quente e neutro, com curvas de nível e etiquetas de mapa ===== */
+html[data-tema="claro"] body::before {
+  background:
+    radial-gradient(46% 40% at 6% 4%, rgba(236, 176, 96, 0.22), transparent 70%),
+    radial-gradient(40% 34% at 96% 96%, rgba(23, 133, 122, 0.08), transparent 70%);
+}
+html[data-tema="claro"] .hf-brilho { display: none; }
+html[data-tema="claro"] .hero-produto::before { background: radial-gradient(closest-side, rgba(16, 24, 40, 0.20), transparent); filter: blur(46px); }
+.rota-topo path { stroke: rgba(16, 24, 40, 0.085); stroke-width: 1.1; }
+.rota-tags text { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; fill: rgba(16, 24, 40, 0.5); }
+html[data-tema="claro"] .hf-grade { -webkit-mask-image: radial-gradient(ellipse 60% 55% at 50% 30%, #000 10%, transparent 72%); mask-image: radial-gradient(ellipse 60% 55% at 50% 30%, #000 10%, transparent 72%); }
