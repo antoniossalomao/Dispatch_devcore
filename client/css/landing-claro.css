@@ -88,3 +88,63 @@ html[data-tema="claro"] .pecas > .wrap, html[data-tema="claro"] .indice > .wrap 
 html[data-tema="claro"] .equipe { border-top: 0; }
 html[data-tema="claro"] .hm-nome { color: var(--fg); -webkit-text-fill-color: var(--fg); }
 html[data-tema="claro"] .hm-por { color: var(--muted); }
+
+/* ================= um pouco mais de vida no tema claro =================
+   Dupla quente + fria (âmbar e azul), pontilhado no lugar de linhas, cartões com relevo e ícones coloridos. Tudo discreto. */
+html[data-tema="claro"] {
+  --ambar: #c9801a; --verde: #17857a; --azul: #2f6fde;
+  --sombra-card: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 1px 2px rgba(16, 24, 40, 0.06), 0 14px 30px -20px rgba(16, 24, 40, 0.32);
+}
+html[data-tema="claro"] body::before {
+  background:
+    radial-gradient(48% 40% at 8% 6%, rgba(236, 170, 80, 0.26), transparent 70%),
+    radial-gradient(52% 42% at 94% 20%, rgba(79, 140, 255, 0.20), transparent 70%),
+    radial-gradient(46% 38% at 70% 100%, rgba(23, 133, 122, 0.12), transparent 70%);
+}
+/* abertura: pontilhado em vez de linhas */
+html[data-tema="claro"] .hf-grade {
+  background-image: radial-gradient(rgba(16, 24, 40, 0.22) 1.1px, transparent 1.3px); background-size: 24px 24px;
+}
+/* seções com tons diferentes, para o olho respirar */
+html[data-tema="claro"] .projetos { background: linear-gradient(to bottom, transparent, rgba(240, 232, 218, 0.55) 30%, rgba(240, 232, 218, 0.55) 70%, transparent); }
+html[data-tema="claro"] .faq { background: linear-gradient(to bottom, rgba(255, 255, 255, 0.18), rgba(240, 232, 218, 0.5)); }
+html[data-tema="claro"] .eyebrow { color: var(--ambar); }
+html[data-tema="claro"] .eyebrow::before { background: var(--ambar); box-shadow: 0 0 0 4px rgba(201, 128, 26, 0.18); }
+/* cartões com relevo */
+html[data-tema="claro"] .frente, html[data-tema="claro"] .dc-numeros, html[data-tema="claro"] .sobre .pilares > div, html[data-tema="claro"] .contato .dentro {
+  background: linear-gradient(180deg, #f6f8fb, #eaeef4); border-color: rgba(16, 24, 40, 0.09); box-shadow: var(--sombra-card);
+}
+html[data-tema="claro"] .frente:hover { transform: translateY(-4px); background: linear-gradient(180deg, #fbfcfe, #eef2f7); border-color: color-mix(in srgb, var(--tom) 45%, transparent); box-shadow: var(--sombra-card), 0 22px 36px -22px color-mix(in srgb, var(--tom) 55%, transparent); }
+html[data-tema="claro"] .frente { --tom: var(--azul); transition: transform 0.35s var(--curva), box-shadow 0.35s, border-color 0.3s, background 0.3s; }
+html[data-tema="claro"] .frente:nth-child(3n+2) { --tom: var(--ambar); }
+html[data-tema="claro"] .frente:nth-child(3n+3) { --tom: var(--verde); }
+html[data-tema="claro"] .frente-icone {
+  display: grid; place-items: center; width: 42px; height: 42px; margin-bottom: 20px; border-radius: 12px;
+  color: var(--tom); background: color-mix(in srgb, var(--tom) 13%, #f6f8fb); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tom) 22%, transparent);
+  transition: transform 0.4s var(--curva);
+}
+html[data-tema="claro"] .frente:hover .frente-icone { transform: rotate(-6deg) scale(1.06); }
+html[data-tema="claro"] .frente li::before { background: var(--tom); }
+html[data-tema="claro"] .frente h3 { letter-spacing: -0.025em; }
+/* números da DevCore: riscos de régua embaixo, como uma escala */
+html[data-tema="claro"] .dc-numeros .num { position: relative; }
+html[data-tema="claro"] .dc-numeros .num::after {
+  content: ''; position: absolute; left: 50%; bottom: 0; width: 56px; height: 5px; transform: translateX(-50%);
+  background: repeating-linear-gradient(90deg, var(--ambar) 0 1px, transparent 1px 8px); opacity: 0.55;
+}
+html[data-tema="claro"] .dc-numeros .num b { background: linear-gradient(180deg, #10161d 35%, var(--azul)); -webkit-background-clip: text; background-clip: text; }
+/* pilares: marcador colorido na lateral */
+html[data-tema="claro"] .sobre .pilares > div { position: relative; padding-left: 26px; overflow: hidden; }
+html[data-tema="claro"] .sobre .pilares > div::before { content: ''; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 0 3px 3px 0; background: var(--azul); }
+html[data-tema="claro"] .sobre .pilares > div:nth-child(2)::before { background: var(--ambar); }
+html[data-tema="claro"] .sobre .pilares > div:nth-child(3)::before { background: var(--verde); }
+/* perguntas: item aberto vira um cartão suave */
+html[data-tema="claro"] .faq details { border-radius: 12px; border: 1px solid transparent; padding-inline: 18px; transition: background 0.3s, border-color 0.3s, box-shadow 0.3s; }
+html[data-tema="claro"] .faq details:hover { background: rgba(255, 255, 255, 0.5); }
+html[data-tema="claro"] .faq details[open] { background: linear-gradient(180deg, #f6f8fb, #edf1f6); border-color: rgba(16, 24, 40, 0.09); box-shadow: var(--sombra-card); }
+html[data-tema="claro"] .faq details:last-of-type { border-bottom-color: transparent; }
+html[data-tema="claro"] .faq summary::after { color: var(--ambar); }
+/* chamada final: cantos marcados */
+html[data-tema="claro"] .contato .dentro { border-radius: 20px; box-shadow: var(--sombra-card), 0 40px 70px -50px rgba(47, 111, 222, 0.5); }
+html[data-tema="claro"] .faixa q { background: linear-gradient(95deg, #10161d 55%, #3f5f9e); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@media (prefers-reduced-motion: reduce) { html[data-tema="claro"] .frente, html[data-tema="claro"] .frente-icone { transition: none; } }
