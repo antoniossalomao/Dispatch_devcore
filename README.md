@@ -8,7 +8,7 @@ Rastreia quem está onde, quem está usando o quê, e registra tudo para auditor
 
 ## Cenário
 
-Construtora fictícia (Construtora Aguapeí) com obras no interior de SP, equipes alojadas em repúblicas mantidas pela empresa e uma frota compartilhada entre as obras. Dados de exemplo: 15 colaboradores, 3 alojamentos (23 leitos) e 6 veículos, com 6 meses de histórico simulado.
+Construtora fictícia (Construtora Aguapeí) com obras no interior de SP, equipes alojadas em repúblicas mantidas pela empresa e uma frota compartilhada entre as obras. Dados de exemplo (`npm run seed`): 171 colaboradores, 31 alojamentos espalhados pelo Brasil (225 leitos) e 40 veículos, com 6 meses de histórico simulado.
 
 ## O que o sistema faz
 
@@ -25,7 +25,7 @@ Construtora fictícia (Construtora Aguapeí) com obras no interior de SP, equipe
 
 Telas desenhadas no [Figma](https://www.figma.com/design/4ma1oH2S8GnmS6A7NNQTqk/Telas---Dispatch) e implementadas no navegador em `client/`:
 
-- **Públicas:** Apresentação DevCore (`/`, arquivo `index.html`), Login (`/login`) e Cadastro por código de convite (`/cadastro`). Login com e-mail e senha ou com Google.
+- **Públicas:** Apresentação DevCore (`/`, arquivo `index.html`), Login (`/login`) e Cadastro de empresa (`/cadastro`, só para e-mails liberados pela DevCore; usuários entram por convite do admin). Login com e-mail e senha ou com Google.
 - **Operação:** Resumo Operacional (`/resumo`), Colaboradores, Alojamentos, Frota, Movimentações e Relatórios.
 - **Administração:** Configurações, Usuários, Backup e Auditoria (`/configuracoes`; o endereço antigo `auditoria.html` redireciona para `/configuracoes#auditoria`).
 
@@ -76,7 +76,10 @@ Copie `server/.env.example` para `server/.env`:
 - `NODE_ENV`: defina `production` ao publicar na web (ativa cookies `Secure`, HSTS e CORS restrito à mesma origem).
 - `DB_CAMINHO`: caminho do arquivo SQLite (vazio usa `server/data/dispatch.db`; na Azure recomenda-se `/home/data/dispatch.db`).
 - `SESSION_SECRET`: segredo forte para assinar os cookies de sessão.
-- `CADASTRO_CODIGO`: código de convite para liberar o auto-cadastro público em `cadastro.html` (vazio mantém fechado).
+- `APP_URL`: endereço público do sistema, usado nos links dos e-mails de convite e confirmação.
+- `DEV_LOGIN` e `DEV_SENHA_HASH`: login da equipe DevCore definido por ambiente (alternativa ao `npm run criar-dev`).
+- `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` e `GOOGLE_REDIRECT_URI`: ligam o login com Google (só para quem já tem conta).
+- `COBRANCA_ATIVA` e `COBRANCA_WEBHOOK_TOKEN`: cobrança por plano (veja "Planos e cobrança").
 - `GROQ_API_KEY`: liga a IA (perguntas, resumo dos relatórios e chat de ajuda). Sem ela os recursos de IA avisam que estão desligados.
 - `TELEGRAM_BOT_TOKEN` e `TELEGRAM_CHAT_ID`: enviam os alertas críticos pelo Telegram (crie o bot no @BotFather). Sem eles a mensagem só aparece no terminal. Depois, ative o envio em Configurações.
 
