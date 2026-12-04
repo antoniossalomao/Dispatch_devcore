@@ -47,13 +47,24 @@
     <!-- Abertura: só a marca. O impacto vem do logo e do nome do Dispatch -->
     <div class="hero" id="topo">
       <div class="palco">
-        <div class="hero-fundo" id="hero-fundo" aria-hidden="true"><i class="hf-grade"></i><i class="hf-brilho"></i></div>
+        <div class="hero-fundo" id="hero-fundo" aria-hidden="true"><i class="hf-grade"></i><i class="hf-brilho"></i><svg class="hf-rotas" viewBox="0 0 1440 640" preserveAspectRatio="xMidYMin meet" aria-hidden="true" focusable="false">
+            <g fill="none" stroke-linecap="round">
+              <path class="rota rota-a" d="M-20 600 C 70 560 90 450 140 380 S 215 250 205 170"/>
+              <path class="rota rota-b" d="M1460 600 C 1370 560 1350 450 1300 380 S 1225 250 1235 170"/>
+              <path class="rota rota-c" d="M-20 300 C 40 290 80 250 112 205"/>
+              <path class="rota rota-d" d="M1460 300 C 1400 290 1360 250 1328 205"/>
+            </g>
+            <g class="rota-nos">
+              <circle cx="205" cy="170" r="4.5"/><circle cx="140" cy="380" r="4"/><circle cx="112" cy="205" r="4"/>
+              <circle cx="1235" cy="170" r="4.5"/><circle cx="1300" cy="380" r="4"/><circle cx="1328" cy="205" r="4"/>
+            </g>
+            <circle class="rota-ponto rota-ponto-a" r="4.5"/><circle class="rota-ponto rota-ponto-b" r="4.5"/>
+          </svg></div>
         <div class="wrap hero-conteudo">
           <div class="t t1" id="t1">
             <h1 class="hero-marca" translate="no" aria-label="Dispatch, por DevCore">
               <span class="hm-icone" aria-hidden="true"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#edece6"/><path class="hm-seta" d="M10 10l6 6-6 6M16 10l6 6-6 6" fill="none" stroke="#0a0a09" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-              <span class="hm-nome" aria-hidden="true">Dispatch</span>
-              <span class="hm-por" aria-hidden="true">by DevCore</span>
+              <span class="hm-texto" aria-hidden="true"><span class="hm-nome">Dispatch</span><span class="hm-por">by DevCore</span></span>
             </h1>
             <p class="hero-titulo">Saiba quem está onde e <em>com qual veículo</em>, em tempo real.</p>
             <p class="hero-sub">Colaboradores, alojamentos e frota numa visão só, com alertas de CNH e licenciamento, relatórios e auditoria de cada alteração.</p>

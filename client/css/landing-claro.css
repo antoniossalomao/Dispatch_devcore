@@ -137,3 +137,20 @@ html[data-tema="claro"] .faq summary::after { color: var(--ambar); }
 html[data-tema="claro"] .contato .dentro { border-radius: 20px; box-shadow: var(--sombra-card), 0 40px 70px -50px rgba(47, 111, 222, 0.5); }
 html[data-tema="claro"] .faixa q { background: linear-gradient(95deg, #10161d 55%, #3f5f9e); -webkit-background-clip: text; background-clip: text; color: transparent; }
 @media (prefers-reduced-motion: reduce) { html[data-tema="claro"] .frente, html[data-tema="claro"] .frente-icone { transition: none; } }
+
+/* ===== abertura: marca alinhada pela linha de base + rotas ao fundo ===== */
+.hero .hero-marca .hm-texto { display: inline-flex; align-items: baseline; gap: 14px; line-height: 1; }
+.hero .hero-marca .hm-nome, .hero .hero-marca .hm-por { margin: 0; padding: 0; transform: none; align-self: auto; line-height: 1; }
+.hero .hero-marca .hm-por { font-size: 16px; }
+.hf-rotas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 95%); mask-image: linear-gradient(to bottom, #000 55%, transparent 95%); }
+.rota { stroke: rgba(47, 111, 222, 0.38); stroke-width: 1.4; stroke-dasharray: 2 9; }
+.rota-b, .rota-d { stroke: rgba(201, 128, 26, 0.5); }
+.rota-c, .rota-d { stroke-width: 1.1; opacity: 0.75; }
+.rota-nos circle { fill: #e9edf3; stroke: rgba(16, 24, 40, 0.35); stroke-width: 1.4; }
+.rota-ponto { fill: var(--azul); offset-rotate: 0deg; animation: rota-andar 9s linear infinite; filter: drop-shadow(0 0 5px rgba(47, 111, 222, 0.6)); }
+.rota-ponto-a { offset-path: path("M-20 600 C 70 560 90 450 140 380 S 215 250 205 170"); }
+.rota-ponto-b { fill: var(--ambar); offset-path: path("M1460 600 C 1370 560 1350 450 1300 380 S 1225 250 1235 170"); animation-delay: -4s; filter: drop-shadow(0 0 5px rgba(201, 128, 26, 0.6)); }
+@keyframes rota-andar { from { offset-distance: 0%; opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } to { offset-distance: 100%; opacity: 0; } }
+@media (max-width: 1100px) { .hf-rotas { display: none; } }
+@media (prefers-reduced-motion: reduce) { .rota-ponto { animation: none; display: none; } }
