@@ -95,8 +95,8 @@ html[data-tema="claro"] .hf-grade {
   background-image: radial-gradient(rgba(16, 24, 40, 0.22) 1.1px, transparent 1.3px); background-size: 24px 24px;
 }
 /* seções com tons diferentes, para o olho respirar */
-html[data-tema="claro"] .projetos { background: linear-gradient(to bottom, transparent, rgba(240, 232, 218, 0.55) 30%, rgba(240, 232, 218, 0.55) 70%, transparent); }
-html[data-tema="claro"] .faq { background: linear-gradient(to bottom, rgba(255, 255, 255, 0.18), rgba(240, 232, 218, 0.5)); }
+html[data-tema="claro"] .projetos { background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.22) 30%, rgba(255, 255, 255, 0.22) 70%, transparent); }
+html[data-tema="claro"] .faq { background: linear-gradient(to bottom, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.3)); }
 html[data-tema="claro"] .eyebrow { color: var(--ambar); }
 html[data-tema="claro"] .eyebrow::before { background: var(--ambar); box-shadow: 0 0 0 4px rgba(201, 128, 26, 0.18); }
 /* cartões com relevo */
@@ -158,8 +158,7 @@ html[data-tema="claro"] .faixa q { background: linear-gradient(95deg, #10161d 55
 /* ===== sem névoa azul no claro: fundo quente e neutro, com curvas de nível e etiquetas de mapa ===== */
 html[data-tema="claro"] body::before {
   background:
-    radial-gradient(46% 40% at 6% 4%, rgba(236, 176, 96, 0.22), transparent 70%),
-    radial-gradient(40% 34% at 96% 96%, rgba(23, 133, 122, 0.08), transparent 70%);
+    radial-gradient(40% 34% at 96% 96%, rgba(23, 133, 122, 0.06), transparent 70%);
 }
 html[data-tema="claro"] .hf-brilho { display: none; }
 html[data-tema="claro"] .hero-produto::before { background: radial-gradient(closest-side, rgba(16, 24, 40, 0.20), transparent); filter: blur(46px); }
@@ -202,3 +201,14 @@ html[data-tema="claro"] .hf-grade { -webkit-mask-image: radial-gradient(ellipse 
   .hero-fundo * { animation: none !important; }
   .hf-grade, .rota-topo, .hf-rotas g, .rota-tags, .rota-ponto { translate: none !important; }
 }
+
+/* ===== ajustes: menos amarelo, cartões alinhados, chamada final igual aos outros cartões, botões pretos ===== */
+html[data-tema="claro"] { --ambar: #b7791f; }
+html[data-tema="claro"] .eyebrow::before { box-shadow: 0 0 0 4px rgba(183, 121, 31, 0.14); }
+html[data-tema="claro"] .contato .dentro {
+  border-radius: 16px; background: linear-gradient(180deg, #f6f8fb, #eaeef4); border: 1px solid rgba(16, 24, 40, 0.09); box-shadow: var(--sombra-card);
+}
+html[data-tema="claro"] .contato .dentro::before, html[data-tema="claro"] .contato .dentro::after { display: none; }
+html[data-tema="claro"] .btn.solido { background: var(--fg); color: #fff; border-color: transparent; box-shadow: 0 10px 24px -14px rgba(16, 24, 40, 0.65); }
+html[data-tema="claro"] .btn.solido:hover { background: #28313c; }
+html[data-tema="claro"] .btn.solido svg { stroke: currentColor; }
