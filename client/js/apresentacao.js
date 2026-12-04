@@ -687,6 +687,39 @@ class TelaApresentacao {
     });
   }
 
+  // Profundidade: camadas do hero seguem a rolagem e o mouse; blocos das seções andam em velocidades diferentes.
+  // Usa a propriedade `translate` (não mexe no `transform` dos efeitos de hover).
+  aplicarProfundidade(y) {
+    if (this.fundoHero) this.fundoHero.style.setProperty('--sy', Math.min(y, window.innerHeight).toFixed(1));
+    if (!this.camadasProf) {
+      this.camadasProf = [];
+      [['.dc-marca', 0.07], ['.frente:nth-child(3n+2)', 0.04], ['.frente:nth-child(3n+3)', 0.08], ['.peca:nth-child(even)', 0.035],
+       ['.plano:nth-child(even)', 0.03], ['.sobre .pilares > div:nth-child(2)', 0.035], ['.sobre .pilares > div:nth-child(3)', 0.07]].forEach(([seletor, fator]) => {
+        document.querySelectorAll(seletor).forEach((el) => this.camadasProf.push([el, fator]));
+      });
+    }
+    const alturaTela = window.innerHeight;
+    this.camadasProf.forEach(([el, fator]) => {
+      const caixa = el.getBoundingClientRect();
+      if (caixa.bottom < -200 || caixa.top > alturaTela + 200) return;
+      const dist = caixa.top + caixa.height / 2 - alturaTela / 2;
+      const desloc = Math.max(-36, Math.min(36, dist * fator * -1));
+      el.style.translate = '0 ' + desloc.toFixed(1) + 'px';
+    });
+  }
+
+  // Mouse: o fundo do hero se desloca de leve em camadas (suavizado a cada quadro)
+  moverCamadasHero() {
+    if (!this.fundoHero || this.reduzirMovimento || !this.mouseFino) return;
+    const mexeu = this.mouseX >= 0 && this.mouseY >= 0; // antes do 1º movimento o mouse vale -200
+    const alvoX = mexeu ? Math.max(-1, Math.min(1, (this.mouseX / window.innerWidth - 0.5) * 2)) : 0;
+    const alvoY = mexeu ? Math.max(-1, Math.min(1, (this.mouseY / window.innerHeight - 0.5) * 2)) : 0;
+    this.mx = (this.mx || 0) + (alvoX - (this.mx || 0)) * 0.06;
+    this.my = (this.my || 0) + (alvoY - (this.my || 0)) * 0.06;
+    this.fundoHero.style.setProperty('--mx', this.mx.toFixed(3));
+    this.fundoHero.style.setProperty('--my', this.my.toFixed(3));
+  }
+
   // Roda sempre que a página rola: barra de progresso, cabeçalho, menu ativo, animações e parallax.
   aoRolar() {
     const y = Math.max(0, -this.hero.getBoundingClientRect().top);
@@ -714,6 +747,7 @@ class TelaApresentacao {
       if (this.setaHero) this.setaHero.style.opacity = (1 - Math.min(1, quantoSaiuDoHero * 3)).toFixed(3);
     }
     this.aplicarParallax();
+    this.aplicarProfundidade(y);
     // a janela do produto "se levanta" (inclinação 6° -> 0°) conforme a página rola
     if (this.produtoHero) {
       const inclina = Math.max(0, 6 * (1 - y / (window.innerHeight * 0.75)));
@@ -782,6 +816,7 @@ class TelaApresentacao {
         this.aoRolar();
       }
       if (this.mouseFino) this.moverCursor();
+      this.moverCamadasHero();
       requestAnimationFrame(quadro);
     };
     requestAnimationFrame(quadro);
