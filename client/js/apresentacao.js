@@ -133,6 +133,7 @@ class TelaApresentacao {
     this.configurarPlanos();
     this.configurarJanela();
     this.configurarEquipe();
+    this.pausarHeroFora();
     this.configurarPecas();
     this.configurarMenuCelular();
     this.prepararAnimacoes();
@@ -703,8 +704,18 @@ class TelaApresentacao {
       if (caixa.bottom < -200 || caixa.top > alturaTela + 200) return;
       const dist = caixa.top + caixa.height / 2 - alturaTela / 2;
       const desloc = Math.max(-36, Math.min(36, dist * fator * -1));
-      el.style.translate = '0 ' + desloc.toFixed(1) + 'px';
+      const valor = '0 ' + desloc.toFixed(1) + 'px';
+      if (el.style.translate !== valor) el.style.translate = valor;
     });
+  }
+
+  // Pausa as animações do fundo do hero quando ele sai da tela
+  pausarHeroFora() {
+    if (!this.fundoHero || !('IntersectionObserver' in window)) return;
+    new IntersectionObserver((entradas) => {
+      this.heroFora = !entradas[0].isIntersecting;
+      this.fundoHero.classList.toggle('fora', this.heroFora);
+    }).observe(this.hero);
   }
 
   // Mouse: o fundo do hero se desloca de leve em camadas (suavizado a cada quadro)
@@ -713,8 +724,13 @@ class TelaApresentacao {
     const mexeu = this.mouseX >= 0 && this.mouseY >= 0; // antes do 1º movimento o mouse vale -200
     const alvoX = mexeu ? Math.max(-1, Math.min(1, (this.mouseX / window.innerWidth - 0.5) * 2)) : 0;
     const alvoY = mexeu ? Math.max(-1, Math.min(1, (this.mouseY / window.innerHeight - 0.5) * 2)) : 0;
-    this.mx = (this.mx || 0) + (alvoX - (this.mx || 0)) * 0.06;
-    this.my = (this.my || 0) + (alvoY - (this.my || 0)) * 0.06;
+    if (this.heroFora) return; // hero fora da tela: não mexe em nada
+    const novoX = (this.mx || 0) + (alvoX - (this.mx || 0)) * 0.06;
+    const novoY = (this.my || 0) + (alvoY - (this.my || 0)) * 0.06;
+    // só escreve quando mudou o bastante (evita recalcular estilos a cada quadro à toa)
+    if (Math.abs(novoX - (this.mx || 0)) < 0.002 && Math.abs(novoY - (this.my || 0)) < 0.002) return;
+    this.mx = novoX;
+    this.my = novoY;
     this.fundoHero.style.setProperty('--mx', this.mx.toFixed(3));
     this.fundoHero.style.setProperty('--my', this.my.toFixed(3));
   }
