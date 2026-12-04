@@ -65,7 +65,7 @@ html[data-tema="claro"] .contato .dentro { background: var(--card); }
 
 /* ===== blocos escuros dentro do tema claro: variáveis escuras de volta ===== */
 html[data-tema="claro"] .pecas, html[data-tema="claro"] .indice {
-  --bg: #0b0d0f; --bg2: #101316; --card: #13171b; --fg: #f2f4f6; --muted: #98a1ab;
+  --bg: #15191f; --bg2: #181d23; --card: #1c2128; --fg: #f2f4f6; --muted: #98a1ab;
   --line: rgba(255, 255, 255, 0.08); --line-forte: rgba(255, 255, 255, 0.16); --accent: #4f8cff;
   color: var(--fg); color-scheme: dark;
 }
@@ -75,17 +75,12 @@ html[data-tema="claro"] .indice .plano.destaque .btn { background: var(--accent-
 
 /* gradientes: claro -> escuro (entrada) e escuro -> claro (saída), suaves, em vários pontos */
 html[data-tema="claro"] .pecas {
-  border-top: 0; padding-bottom: calc(clamp(72px, 9vw, 128px) + 60px);
-  background: linear-gradient(to bottom,
-    #e3e8ef 0, color-mix(in srgb, #e3e8ef 82%, #0b0d0f) 28px, color-mix(in srgb, #e3e8ef 55%, #0b0d0f) 64px,
-    color-mix(in srgb, #e3e8ef 25%, #0b0d0f) 100px, color-mix(in srgb, #e3e8ef 8%, #0b0d0f) 132px, #0b0d0f 170px,
-    #0b0d0f calc(100% - 190px),
-    color-mix(in srgb, #e3e8ef 8%, #0b0d0f) calc(100% - 150px), color-mix(in srgb, #e3e8ef 25%, #0b0d0f) calc(100% - 115px),
-    color-mix(in srgb, #e3e8ef 55%, #0b0d0f) calc(100% - 75px), color-mix(in srgb, #e3e8ef 82%, #0b0d0f) calc(100% - 35px), #e3e8ef 100%);
+  border-top: 0; padding-block: calc(clamp(72px, 9vw, 128px) + 190px);
+  background: linear-gradient(to bottom, #e3e8ef 0px, #e2e7ee 31px, #dee3ea 63px, #d5dae1 94px, #c5cad1 126px, #b0b5bc 157px, #979ca2 189px, #7c8087 220px, #61656c 251px, #484c52 283px, #33373d 314px, #23272d 346px, #1a1e24 377px, #161a20 409px, #15191f 440px, #15191f calc(100% - 440px), #161a20 calc(100% - 409px), #1a1e24 calc(100% - 377px), #23272d calc(100% - 346px), #33373d calc(100% - 314px), #484c52 calc(100% - 283px), #61656c calc(100% - 251px), #7c8087 calc(100% - 220px), #979ca2 calc(100% - 189px), #b0b5bc calc(100% - 157px), #c5cad1 calc(100% - 126px), #d5dae1 calc(100% - 94px), #dee3ea calc(100% - 63px), #e2e7ee calc(100% - 31px), #e3e8ef calc(100% - 0px));
 }
 html[data-tema="claro"] .pecas h2, html[data-tema="claro"] .pecas-topo { position: relative; z-index: 1; }
 html[data-tema="claro"] .indice {
-  --bg: #0b0d0f; --bg2: #101316; --card: #13171b; --fg: #f2f4f6; --muted: #98a1ab;
+  --bg: #15191f; --bg2: #181d23; --card: #1c2128; --fg: #f2f4f6; --muted: #98a1ab;
   --line: rgba(255, 255, 255, 0.08); --line-forte: rgba(255, 255, 255, 0.16); --accent: #4f8cff;
   color: var(--fg); color-scheme: dark;
 }
@@ -95,13 +90,8 @@ html[data-tema="claro"] .indice .plano.destaque .btn { background: var(--accent-
 
 /* gradientes: claro -> escuro (entrada) e escuro -> claro (saída), suaves, em vários pontos */
 html[data-tema="claro"] .pecas {
-  border-top: 0; padding-bottom: calc(clamp(72px, 9vw, 128px) + 60px);
-  background: linear-gradient(to bottom,
-    #e3e8ef 0, color-mix(in srgb, #e3e8ef 82%, #0b0d0f) 28px, color-mix(in srgb, #e3e8ef 55%, #0b0d0f) 64px,
-    color-mix(in srgb, #e3e8ef 25%, #0b0d0f) 100px, color-mix(in srgb, #e3e8ef 8%, #0b0d0f) 132px, #0b0d0f 170px,
-    #0b0d0f calc(100% - 190px),
-    color-mix(in srgb, #e3e8ef 8%, #0b0d0f) calc(100% - 150px), color-mix(in srgb, #e3e8ef 25%, #0b0d0f) calc(100% - 115px),
-    color-mix(in srgb, #e3e8ef 55%, #0b0d0f) calc(100% - 75px), color-mix(in srgb, #e3e8ef 82%, #0b0d0f) calc(100% - 35px), #e3e8ef 100%);
+  border-top: 0; padding-block: calc(clamp(72px, 9vw, 128px) + 190px);
+  background: linear-gradient(to bottom, #e3e8ef 0px, #e2e7ee 31px, #dee3ea 63px, #d5dae1 94px, #c5cad1 126px, #b0b5bc 157px, #979ca2 189px, #7c8087 220px, #61656c 251px, #484c52 283px, #33373d 314px, #23272d 346px, #1a1e24 377px, #161a20 409px, #15191f 440px, #15191f calc(100% - 440px), #161a20 calc(100% - 409px), #1a1e24 calc(100% - 377px), #23272d calc(100% - 346px), #33373d calc(100% - 314px), #484c52 calc(100% - 283px), #61656c calc(100% - 251px), #7c8087 calc(100% - 220px), #979ca2 calc(100% - 189px), #b0b5bc calc(100% - 157px), #c5cad1 calc(100% - 126px), #d5dae1 calc(100% - 94px), #dee3ea calc(100% - 63px), #e2e7ee calc(100% - 31px), #e3e8ef calc(100% - 0px));
 }
 html[data-tema="claro"] .pecas h2, html[data-tema="claro"] .pecas-topo { position: relative; z-index: 1; }
 html[data-tema="claro"] .faixa::after {
@@ -111,14 +101,8 @@ html[data-tema="claro"] .faixa::after {
 }
 html[data-tema="claro"] .faixa q, html[data-tema="claro"] .faixa .label { position: relative; z-index: 1; }
 html[data-tema="claro"] .indice {
-  border-top: 0; --claro-fim: #e3e8ef;
-  background: linear-gradient(to bottom,
-    #e3e8ef 0, color-mix(in srgb, #e3e8ef 82%, #0b0d0f) 28px, color-mix(in srgb, #e3e8ef 55%, #0b0d0f) 64px,
-    color-mix(in srgb, #e3e8ef 25%, #0b0d0f) 100px, color-mix(in srgb, #e3e8ef 8%, #0b0d0f) 132px, #0b0d0f 170px,
-    #0b0d0f calc(100% - 190px),
-    color-mix(in srgb, #e3e8ef 8%, #0b0d0f) calc(100% - 150px), color-mix(in srgb, #e3e8ef 25%, #0b0d0f) calc(100% - 115px),
-    color-mix(in srgb, #e3e8ef 55%, #0b0d0f) calc(100% - 75px), color-mix(in srgb, #e3e8ef 82%, #0b0d0f) calc(100% - 35px), #e3e8ef 100%);
-  padding-bottom: calc(clamp(72px, 9vw, 128px) + 70px);
+  border-top: 0; padding-block: calc(clamp(72px, 9vw, 128px) + 190px);
+  background: linear-gradient(to bottom, #e3e8ef 0px, #e2e7ee 31px, #dee3ea 63px, #d5dae1 94px, #c5cad1 126px, #b0b5bc 157px, #979ca2 189px, #7c8087 220px, #61656c 251px, #484c52 283px, #33373d 314px, #23272d 346px, #1a1e24 377px, #161a20 409px, #15191f 440px, #15191f calc(100% - 440px), #161a20 calc(100% - 409px), #1a1e24 calc(100% - 377px), #23272d calc(100% - 346px), #33373d calc(100% - 314px), #484c52 calc(100% - 283px), #61656c calc(100% - 251px), #7c8087 calc(100% - 220px), #979ca2 calc(100% - 189px), #b0b5bc calc(100% - 157px), #c5cad1 calc(100% - 126px), #d5dae1 calc(100% - 94px), #dee3ea calc(100% - 63px), #e2e7ee calc(100% - 31px), #e3e8ef calc(100% - 0px));
 }
 html[data-tema="claro"] .indice > .wrap { position: relative; z-index: 1; }
 html[data-tema="claro"] .equipe { border-top: 0; }
