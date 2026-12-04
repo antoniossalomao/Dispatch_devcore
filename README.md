@@ -96,10 +96,11 @@ Os testes (`server/test/`) usam um banco temporário e simulam as chamadas à Gr
 ## Documentação
 
 - [docs/estrutura-codigo.md](docs/estrutura-codigo.md) — classes, responsabilidades, fluxo das telas e testes.
-- [docs/planejamento.md](docs/planejamento.md) — problema, solução proposta, telas, regras de negócio, arquitetura, banco de dados, IA, Telegram, organização do repositório, divisão de trabalho, cronograma e roteiro da apresentação.
+- [docs/planejamento.md](docs/planejamento.md) — problema, solução proposta, telas, regras de negócio, arquitetura, banco de dados, IA, Telegram, organização do repositório, divisão de trabalho, cronograma (5 fases, de 21/08 a 04/12) e roteiro da apresentação.
 - [docs/identidade-visual.md](docs/identidade-visual.md) — paleta compartilhada, apresentação pública, tema escuro/claro e navegação.
 - [docs/ui-ux.md](docs/ui-ux.md) — princípios de usabilidade, acessibilidade por teclado e comportamento no celular.
 - [docs/unslop-dispatch.md](docs/unslop-dispatch.md) — revisão visual aplicada às telas operacionais.
+- [docs/qa/dispatch-teste-exploratorio.md](docs/qa/dispatch-teste-exploratorio.md) — roteiro do teste exploratório de todas as telas e da API.
 
 ## Roadmap
 
@@ -112,7 +113,8 @@ Os testes (`server/test/`) usam um banco temporário e simulam as chamadas à Gr
 7. ~~IA (Groq) e central de notificações.~~
 8. ~~Integração com Telegram~~ (código pronto; falta testar o envio real com token).
 9. ~~Padronização em POO, reforço de segurança e deploy contínuo na Azure Web App.~~
-10. Ensaio da demonstração.
+10. ~~Login com Google, banco de demonstração, teste exploratório e correção dos bugs encontrados.~~
+11. Ensaio da demonstração.
 
 ## Grupo DevCore
 

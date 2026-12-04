@@ -81,7 +81,7 @@ Fase 2 — Refinamento: raios de borda com 7 valores (2/3/6/8/10/12/16 px, mais 
 Fase 3 — Polish: estados de carregamento ("Carregando..." deve virar esqueleto ou `…`), estado vazio com próxima ação, atalho do sino com contador legível, landmark do chat.
 Redução: o painel "Ocupação por unidade" no resumo deixa a coluna direita vazia abaixo (a tela tem muito espaço morto abaixo das duas colunas, visível na captura 1440×900).
 
-## 6. Anthropic Frontend Design
+## 6. Frontend Design
 
 Direção declarada em `docs/unslop-dispatch.md` (preciso, sóbrio, grafite) segue coerente com o produto. Pontos contra as próprias regras da skill: rótulos em caixa alta (6 ocorrências fora da apresentação), tipografia sem hierarquia clara nos cartões de KPI (rótulo, número, legenda no mesmo peso visual), e três telas com cartões idênticos lado a lado (kit "SaaS card"). O ponto memorável do sistema é a marca (duplo chevron) e a tabela de movimentações; vale deixar só um destaque por tela.
 
