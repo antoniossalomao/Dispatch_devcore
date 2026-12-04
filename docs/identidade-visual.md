@@ -30,7 +30,7 @@ O refinamento de espaçamento, tipografia e componentes está documentado em [Un
 
 ## Logo vetorial
 
-`client/assets/apresentacao/devcore.svg` contém a marca completa. `devcore-simbolo.svg` contém o recorte do símbolo. Ambos são SVGs com contornos vetoriais, sem bitmap embutido ou dependência de fonte. A origem é a logo original em `video/shots/devcore.jpg`; os contornos foram vetorizados e suavizados com Potrace. O download da marca completa está no rodapé do portfólio.
+`client/assets/apresentacao/devcore.svg` contém a marca completa. `devcore-simbolo.svg` contém o recorte do símbolo. Ambos são SVGs com contornos vetoriais, sem bitmap embutido ou dependência de fonte. Os contornos foram vetorizados a partir da logo original do grupo e suavizados com Potrace. O download da marca completa está no rodapé do portfólio.
 
 ## Movimento e navegação
 

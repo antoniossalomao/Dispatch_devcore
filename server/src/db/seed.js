@@ -110,7 +110,7 @@ class CargaExemplos {
     ];
   }
 
-  /* ===== sorteio com semente fixa (sempre os mesmos dados) ===== */
+  // sorteio com semente fixa (sempre os mesmos dados)
 
   sortearNumero() {
     this.semente = (this.semente * 1664525 + 1013904223) % 4294967296;
@@ -125,7 +125,7 @@ class CargaExemplos {
     return lista[Math.floor(this.sortearNumero() * lista.length)];
   }
 
-  /* ===== datas ===== */
+  // datas
 
   doisDigitos(n) {
     return n < 10 ? '0' + n : String(n);
@@ -155,7 +155,7 @@ class CargaExemplos {
     return this.formatarDataHora(this.agora - dias * this.msDia);
   }
 
-  /* ===== agenda: ninguém fica em dois leitos ou dois carros ao mesmo tempo ===== */
+  // agenda: ninguém fica em dois leitos ou dois carros ao mesmo tempo
 
   estaLivre(chave, ini, fim) {
     const lista = this.ocupacao[chave] || [];
@@ -187,7 +187,7 @@ class CargaExemplos {
     return numeros.join('');
   }
 
-  /* ===== cada parte do cenário ===== */
+  // cada parte do cenário
 
   criarEquipe() {
     const inserir = db.prepare(
@@ -485,7 +485,7 @@ class CargaExemplos {
     return criados;
   }
 
-  /* ===== carga completa ===== */
+  // carga completa
 
   // Carrega tudo numa transação e devolve um resumo. Dá erro (sem gravar nada) se o banco já tiver colaboradores.
   carregar() {
