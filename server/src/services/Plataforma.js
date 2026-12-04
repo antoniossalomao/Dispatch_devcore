@@ -283,7 +283,7 @@ class Plataforma {
   // Foto de perfil de quem da equipe tem imagem em client/assets/equipe/<login>.jpg. Só preenche quem ainda não tem foto.
   aplicarFotosDaEquipe() {
     const pasta = path.join(__dirname, '..', '..', '..', 'client', 'assets', 'equipe');
-    ['matheus'].forEach((login) => {
+    ['matheus', 'kelvin'].forEach((login) => {
       try {
         const arquivo = path.join(pasta, login + '.jpg');
         if (!fs.existsSync(arquivo)) return;
