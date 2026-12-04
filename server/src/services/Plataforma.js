@@ -280,12 +280,19 @@ class Plataforma {
     this.aplicarFotosDaEquipe();
   }
 
-  // Foto de perfil de quem da equipe tem imagem em client/assets/equipe/<login>.jpg. Só preenche quem ainda não tem foto.
+  // Nome completo e foto de perfil de quem é da equipe (client/assets/equipe/<login>-perfil.jpg).
+  // Só mexe no que ainda está no padrão: nome igual ao login capitalizado e foto vazia.
   aplicarFotosDaEquipe() {
+    const nomes = {
+      bruno: 'Bruno dos Santos', antonio: 'Antonio Salomão', joao: 'João Vitor Fernandes', henrique: 'Henrique Dimano',
+      kelvin: 'Kelvin Gomes', vinicius: 'Vinicius Lopes', matheus: 'Matheus'
+    };
     const pasta = path.join(__dirname, '..', '..', '..', 'client', 'assets', 'equipe');
-    ['matheus', 'kelvin', 'joao', 'henrique', 'bruno', 'antonio'].forEach((login) => {
+    Object.keys(nomes).forEach((login) => {
       try {
-        const arquivo = path.join(pasta, login + '.jpg');
+        const padrao = login.charAt(0).toUpperCase() + login.slice(1);
+        plataforma.prepare('UPDATE usuario_dev SET nome = ? WHERE login = ? AND nome = ?').run(nomes[login], login, padrao);
+        const arquivo = path.join(pasta, login + '-perfil.jpg');
         if (!fs.existsSync(arquivo)) return;
         const foto = 'data:image/jpeg;base64,' + fs.readFileSync(arquivo).toString('base64');
         plataforma.prepare("UPDATE usuario_dev SET foto = ? WHERE login = ? AND (foto IS NULL OR foto = '')").run(foto, login);

@@ -311,6 +311,8 @@ dialog { overscroll-behavior: contain; }
 .time-legenda { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: calc(20px * var(--u)); padding-left: calc(13px * var(--u)); }
 .time-legenda p { margin: 0; line-height: 1.35; }
 .time-legenda b { display: block; font-family: var(--f); font-size: 20px; font-weight: 400; }
+.time-legenda em { display: block; font-style: normal; color: var(--muted); font-size: 15px; letter-spacing: 0.01em; }
+.time-legenda em[hidden] { display: none; }
 .time-legenda span { color: var(--muted); font-size: 20px; font-variant-numeric: tabular-nums; }
 .time-botoes { display: flex; gap: 8px; padding-right: calc(10px * var(--u)); }
 .time-botoes button { width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%; background: none; color: var(--fg); font-size: 22px; line-height: 1; cursor: pointer; transition: border-color 0.3s, background 0.3s; }
