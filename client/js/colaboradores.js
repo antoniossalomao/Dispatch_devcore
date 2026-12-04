@@ -76,13 +76,18 @@ export default class TelaColaboradores {
     this.colaboradorSelecionado = null;
     this.ehAdmin = false;
     this.timerToast = null;
+    this.pedidoBusca = 0;
 
     this.configurarEventos();
     this.iniciar();
   }
 
   configurarEventos() {
-    this.campoBusca.addEventListener('input', this.carregarColaboradores.bind(this));
+    this.campoBusca.addEventListener('input', () => {
+      clearTimeout(this.timerBusca);
+      ++this.pedidoBusca;
+      this.timerBusca = setTimeout(() => this.carregarColaboradores(), 200);
+    });
     this.seletorStatusAtivo.addEventListener('change', this.carregarColaboradores.bind(this));
 
     this.abasFiltroCnh.forEach((aba) => {
@@ -188,7 +193,11 @@ export default class TelaColaboradores {
     }
 
     this.fecharModalColab();
-    this.mostrarToast(resposta.dados.mensagem, 'ok');
+    // Se a CNH foi salva já vencida, o servidor manda um aviso junto: mostra os dois na mesma mensagem.
+    this.mostrarToast(
+      resposta.dados.mensagem + (resposta.dados.aviso ? ' Atenção: ' + resposta.dados.aviso : ''),
+      'ok'
+    );
     this.carregarColaboradores();
     if (this.colaboradorSelecionado && this.colaboradorSelecionado.id === Number(id)) {
       this.abrirHistoricoColaborador(id);
@@ -198,6 +207,14 @@ export default class TelaColaboradores {
   async alterarStatusColaborador() {
     if (!this.colaboradorSelecionado) return;
     const novoAtivo = this.colaboradorSelecionado.ativo === 1 ? 0 : 1;
+    if (
+      novoAtivo === 0 &&
+      !(await window.confirmar('Desativar ' + this.colaboradorSelecionado.nome + '? Ele sai das listas padrão e não poderá ser alocado nem dirigir, mas o histórico fica guardado e dá para reativar depois.', {
+        titulo: 'Desativar colaborador',
+        confirmar: 'Desativar'
+      }))
+    )
+      return;
     const resposta = await chamarApi('/api/pessoas/' + this.colaboradorSelecionado.id + '/status', {
       metodo: 'PUT',
       corpo: { ativo: novoAtivo }
@@ -224,9 +241,10 @@ export default class TelaColaboradores {
     this.toast.className = tipo === 'erro' ? 'toast toast-erro' : 'toast';
     this.toast.hidden = false;
     if (this.timerToast) clearTimeout(this.timerToast);
+    // Mensagens longas (com aviso) ficam mais tempo na tela.
     this.timerToast = setTimeout(() => {
       this.toast.hidden = true;
-    }, 3200);
+    }, texto.length > 70 ? 7000 : 3200);
   }
 
   infoCnhVisual(info) {
@@ -403,6 +421,8 @@ export default class TelaColaboradores {
   }
 
   async carregarColaboradores() {
+    clearTimeout(this.timerBusca);
+    const pedido = ++this.pedidoBusca;
     const status = this.seletorStatusAtivo.value;
     const busca = encodeURIComponent(this.campoBusca.value.trim());
     const cnh = this.filtroCnhAtual;
@@ -411,6 +431,7 @@ export default class TelaColaboradores {
       const resposta = await chamarApi(
         '/api/pessoas?status=' + status + '&cnh=' + cnh + '&busca=' + busca
       );
+      if (pedido !== this.pedidoBusca || this.ctx.sinal.aborted) return;
       if (!resposta.ok) {
         this.mostrarToast(resposta.dados.erro || 'Erro ao carregar colaboradores.', 'erro');
         return;
@@ -422,7 +443,7 @@ export default class TelaColaboradores {
       this.subtituloContagem.textContent =
         totais.ativos +
         ' ativos · ' +
-        totais.comCnh +
+        totais.aptos +
         ' habilitados · ' +
         totais.emTransito +
         ' em trânsito';
@@ -440,8 +461,18 @@ export default class TelaColaboradores {
 
       this.desenharTabela(this.colaboradoresCache);
     } catch (erro) {
-      this.mostrarToast('Sem conexão com o servidor.', 'erro');
+      if (pedido === this.pedidoBusca && !this.ctx.sinal.aborted) this.mostrarToast('Sem conexão com o servidor.', 'erro');
     }
+  }
+
+  desmontar() {
+    clearTimeout(this.timerBusca);
+    clearTimeout(this.timerToast);
+  }
+
+  formatarDataCivil(valor) {
+    const data = new Date(String(valor).slice(0, 10) + 'T00:00:00Z');
+    return Number.isNaN(data.getTime()) ? '—' : new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC' }).format(data);
   }
 
   fecharModalColab() {
@@ -502,7 +533,7 @@ export default class TelaColaboradores {
         ? 'Categoria(s) ' + colab.cnh_categorias
         : 'Sem CNH cadastrada';
       this.gavetaCnhVal.textContent = colab.cnh_validade
-        ? colab.cnh_validade.split('-').reverse().join('/')
+        ? this.formatarDataCivil(colab.cnh_validade)
         : '—';
 
       const visualCnh = this.infoCnhVisual(colab.cnh_info);
@@ -522,7 +553,7 @@ export default class TelaColaboradores {
           'Leito ' +
           estadiaAtual.leito +
           ' desde ' +
-          estadiaAtual.inicio.slice(0, 10).split('-').reverse().join('/');
+          this.formatarDataCivil(estadiaAtual.inicio);
       } else {
         this.gavetaAtualAlojamento.textContent = 'Não alojado no momento';
         this.gavetaAtualDesde.textContent = 'Sem estadia em aberto';

@@ -1,0 +1,375 @@
+/* Configurações > Personalização (tema e cor de destaque) e aplicação da cor de destaque no sistema.
+   O js/tema.js escreve --destaque, --verde, --foco etc. no <html>; sem cor escolhida nada aqui muda o visual. */
+
+.pers-corpo {
+  padding: 20px;
+}
+
+/* ---- tema ---- */
+.pers-temas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 240px));
+  gap: 14px;
+}
+
+.pers-tema {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--claro-texto);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pers-tema-previa {
+  position: relative;
+  display: block;
+  height: 72px;
+  border: 1px solid var(--claro-borda);
+  border-radius: 10px;
+  overflow: hidden;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.pers-tema-previa i,
+.pers-tema-previa b {
+  position: absolute;
+  display: block;
+}
+
+/* barra lateral falsa + duas linhas de texto */
+.pers-tema-previa i { inset: 0 auto 0 0; width: 28%; background: #111315; }
+.pers-tema-previa b { inset: 16px 14px auto 36%; height: 6px; border-radius: 3px; box-shadow: 0 14px 0 -1px currentColor; background: currentColor; opacity: 0.55; }
+.pers-tema-claro { background: #f4f5f6; color: #6b7280; }
+.pers-tema-escuro { background: #16191c; color: #8f969f; }
+.pers-tema-escuro i { background: #0a0a09; }
+
+.pers-tema-nome { font-size: 13px; font-weight: 500; }
+.pers-tema:hover .pers-tema-previa { border-color: var(--borda-forte); }
+.pers-tema.ativa .pers-tema-previa { border-color: var(--foco); box-shadow: 0 0 0 2px var(--foco); }
+
+/* ---- cores ---- */
+.pers-destaque-nome {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--claro-texto-fraco);
+}
+
+.pers-cores {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 12px;
+}
+
+/* cartão de cor: faixa com o botão na cor, nome embaixo e marca de selecionado */
+.pers-cor {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 8px 10px;
+  border: 1px solid var(--claro-borda);
+  border-radius: 12px;
+  background: var(--claro-cartao);
+  color: var(--claro-texto);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+
+.pers-cor:hover { border-color: var(--borda-forte); transform: translateY(-1px); }
+
+.pers-cor-topo {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  height: 56px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--amostra, #626b76) 14%, var(--claro-fundo));
+}
+
+.pers-cor-botao {
+  align-self: flex-start;
+  padding: 3px 11px;
+  border-radius: 6px;
+  background: var(--amostra);
+  color: var(--amostra-texto);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.pers-cor-barra {
+  height: 4px;
+  width: 64%;
+  border-radius: 2px;
+  background: var(--amostra);
+  opacity: 0.55;
+}
+
+.pers-cor-nome {
+  padding: 0 2px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.pers-cor-marca {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--amostra, var(--claro-texto));
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 0.15s, transform 0.15s;
+}
+
+.pers-cor-marca::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 8px;
+  height: 4px;
+  border: solid var(--amostra-texto, #fff);
+  border-width: 0 0 2px 2px;
+  transform: translateY(-1px) rotate(-45deg);
+}
+
+.pers-cor.ativa {
+  border-color: var(--amostra, var(--claro-texto));
+  box-shadow: 0 0 0 1px var(--amostra, var(--claro-texto));
+}
+
+.pers-cor.ativa .pers-cor-marca { opacity: 1; transform: scale(1); }
+
+/* "outra cor": roda de cores; o seletor nativo fica invisível por cima do cartão todo */
+.pers-cor-livre input[type='color'] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.pers-cor-roda {
+  background: conic-gradient(from 90deg, #ef4444, #f59e0b, #84cc16, #10b981, #06b6d4, #3b82f6, #8b5cf6, #ec4899, #ef4444);
+  position: relative;
+}
+
+.pers-cor-roda::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--claro-cartao);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--claro-cartao) 55%, transparent);
+}
+
+.pers-cor-livre.ativa .pers-cor-roda { background: color-mix(in srgb, var(--amostra) 14%, var(--claro-fundo)); }
+.pers-cor-livre.ativa .pers-cor-roda::after { display: none; }
+
+.pers-tema:focus-visible,
+.pers-cor:focus-visible,
+.pers-cor-livre:focus-within {
+  outline: 2px solid var(--foco);
+  outline-offset: 3px;
+}
+
+/* ---- prévia: mini tela do sistema com a cor aplicada ---- */
+.pers-previa {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  border: 1px solid var(--claro-borda);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--claro-fundo);
+}
+
+.pers-previa-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 10px;
+  background: #111315;
+}
+
+.pers-previa-item {
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  color: #a8afb8;
+}
+
+.pers-previa-item.ativo {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.09);
+  box-shadow: inset 2px 0 0 var(--foco);
+}
+
+.pers-previa-tela {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+}
+
+.pers-previa-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.pers-previa-acoes { justify-content: flex-start; }
+
+.pers-previa-selo {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--foco);
+  background: color-mix(in srgb, var(--foco) 14%, transparent);
+}
+
+.pers-previa-progresso {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--claro-suave);
+  overflow: hidden;
+}
+
+.pers-previa-progresso i {
+  display: block;
+  width: 68%;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--foco);
+}
+
+.pers-previa-campo {
+  width: 170px;
+  border-color: var(--foco);
+  box-shadow: 0 0 0 3px var(--claro-anel);
+}
+
+.pers-previa-link {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--foco);
+}
+
+.pers-previa-troca {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--claro-texto-fraco);
+}
+
+.pers-previa-ligado { margin-left: 0; background: var(--foco); }
+.pers-previa-ligado::after { transform: translateX(14px); }
+
+@media (max-width: 640px) {
+  .pers-previa { grid-template-columns: 1fr; }
+  .pers-previa-menu { flex-direction: row; overflow-x: auto; }
+}
+
+/* ---- cor de destaque aplicada no sistema (só quando há uma cor escolhida) ---- */
+:root[data-destaque] {
+  accent-color: var(--destaque);
+}
+
+:root[data-destaque] .btn-primario {
+  background-color: var(--destaque);
+}
+
+:root[data-destaque] .btn-primario:hover {
+  background-color: var(--destaque-hover);
+}
+
+:root[data-destaque] .btn-primario,
+:root[data-destaque] .ia-enviar,
+:root[data-destaque] .ia-msg-usuario .ia-balao {
+  color: var(--destaque-texto);
+}
+
+:root[data-destaque] .menu-item.ativo {
+  box-shadow: inset 2px 0 0 var(--destaque);
+}
+
+:root[data-destaque] .botao-tema[aria-checked='true'] .interruptor {
+  background: var(--destaque);
+}
+
+:root[data-destaque] .conteudo a:not([class]) {
+  color: var(--destaque);
+}
+
+/* cor de link legível em cada tema: mais clara no escuro, um pouco mais escura no claro */
+:root[data-destaque] { --link-destaque: color-mix(in srgb, var(--destaque) 62%, #fff); }
+:root[data-destaque][data-tema='claro'] { --link-destaque: color-mix(in srgb, var(--destaque) 88%, #000); }
+
+:root[data-destaque] .bloco-rodape a { color: var(--link-destaque); }
+
+:root[data-destaque] .bloco-rodape a:hover {
+  background-color: color-mix(in srgb, var(--destaque) 14%, transparent);
+  border-color: color-mix(in srgb, var(--destaque) 32%, transparent);
+}
+
+:root[data-destaque] .config-nav-item.ativa {
+  box-shadow: inset 2px 0 0 var(--destaque);
+}
+
+/* ---- zoom da interface ---- */
+.pers-zooms {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 3px;
+  background-color: var(--claro-suave);
+  border-radius: 10px;
+}
+
+.pers-zoom {
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--claro-texto-fraco);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.pers-zoom:hover { color: var(--claro-texto); }
+
+.pers-zoom.ativa {
+  background-color: var(--claro-cartao);
+  color: var(--claro-texto);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+.pers-zoom:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}

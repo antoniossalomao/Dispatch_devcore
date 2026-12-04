@@ -1,0 +1,45 @@
+<!-- Fragmento da tela "Assistente IA": a casca (app.html) encaixa cada parte no lugar certo. -->
+<template data-parte="cabecalho" data-titulo="Assistente IA">
+        <h1 class="topo-titulo">Assistente IA</h1>
+        <span class="topo-data">Consultas sobre os dados, resumo do período e suporte operacional</span>
+</template>
+<template data-parte="acoes" data-classe=""></template>
+<template data-parte="conteudo" data-classe="conteudo conteudo-chat-ia">
+
+      <section class="ia-chat" aria-label="Conversa com o Assistente IA">
+        <header class="ia-chat-topo">
+          <div class="ia-modos" role="radiogroup" aria-label="Tipo de consulta">
+            <button type="button" class="ia-modo ativo" role="radio" aria-checked="true" data-modo="dados">Dados do período</button>
+            <button type="button" class="ia-modo" role="radio" aria-checked="false" data-modo="suporte">Uso do sistema</button>
+          </div>
+          <div class="ia-chat-acoes">
+            <button type="button" id="botao-resumo-ia" class="btn-secundario btn-pequeno">Resumir o período</button>
+            <button type="button" id="botao-nova-conversa" class="btn-fantasma btn-pequeno" hidden>Nova conversa</button>
+          </div>
+        </header>
+
+        <div id="ia-mensagens" class="ia-mensagens" role="log" aria-live="polite" aria-label="Mensagens">
+          <div id="ia-boas-vindas" class="ia-boas-vindas">
+            <span class="ia-avatar ia-avatar-grande" aria-hidden="true"><img src="assets/devcore-ia-icone.svg" alt=""></span>
+            <h2 id="ia-boas-titulo" class="ia-boas-titulo">Como posso ajudar na operação?</h2>
+            <p id="ia-boas-texto" class="ia-boas-texto">Recebo só os números agregados dos últimos 30 dias (nunca nomes pessoais).</p>
+            <div id="ia-sugestoes-grade" class="ia-sugestoes-grade"></div>
+          </div>
+        </div>
+
+        <div class="ia-compositor-area">
+          <div id="ia-sugestoes-linha" class="ia-sugestoes-linha" role="group" aria-label="Sugestões de pergunta" hidden></div>
+          <form id="form-ia" class="ia-compositor">
+            <label for="ia-pergunta" class="visualmente-oculto">Mensagem</label>
+            <textarea id="ia-pergunta" class="ia-entrada" rows="1" maxlength="500" placeholder="Pergunte sobre veículos, alojamentos, gargalos..." required></textarea>
+            <button type="submit" id="ia-enviar" class="ia-enviar" aria-label="Enviar mensagem">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+            </button>
+          </form>
+          <p class="ia-aviso">Enter envia · Shift+Enter quebra a linha. A IA pode errar: confira números importantes nos relatórios.</p>
+        </div>
+      </section>
+
+</template>
+<template data-parte="extras"><div id="toast-ia" class="toast" hidden></div>
+</template>

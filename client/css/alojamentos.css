@@ -174,3 +174,18 @@
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+/* detalhe do alojamento: card central (igual às janelas de edição). O menu lateral fica de fora do fundo escuro
+   para o globo continuar visível enquanto dá zoom na cidade do alojamento. */
+.modal-card-aloj {
+  max-width: 760px;
+  height: min(780px, calc(var(--alt-tela-d, 100dvh) - 32px));
+}
+.modal-card-aloj .gaveta-corpo { background-color: var(--claro-fundo); }
+.modal-card-aloj .quarto-card { background-color: var(--claro-cartao); }
+/* o detalhe fica ABAIXO dos modais que abrem por cima dele (alojar, novo quarto, ocorrência, editar):
+   todos têm z-index 100 e o detalhe vem depois no HTML, então sem isto ele cobria os outros */
+.modal-sobre-conteudo { z-index: 90; }
+@media (min-width: 781px) {
+  .modal-sobre-conteudo { left: 256px; }
+}

@@ -1,0 +1,139 @@
+<!-- Fragmento da tela "Plataforma" (só perfil dev): a casca (app.html) encaixa cada parte no lugar certo. -->
+<template data-parte="cabecalho" data-titulo="Plataforma">
+        <h1 class="topo-titulo">Plataforma</h1>
+        <span class="topo-data">Empresas, contas, planos e bancos de todos os clientes</span>
+</template>
+<template data-parte="acoes" data-classe=""></template>
+<template data-parte="conteudo" data-classe="conteudo">
+
+      <div class="pl-paineis">
+        <div id="pl-geral" class="config-secao" data-painel="geral">
+          <section class="indicadores" id="pl-kpis"></section>
+
+          <div class="grade-graficos">
+            <section class="bloco">
+              <div class="bloco-cabecalho bloco-cabecalho-simples">
+                <div><h2 class="bloco-titulo">Atividade</h2><p class="bloco-subtitulo">Alterações registradas nos últimos 14 dias, todas as empresas</p></div>
+                <span id="pl-atividade-pico" class="kpi-complemento">—</span>
+              </div>
+              <div id="pl-graf-atividade" class="grafico-area"></div>
+            </section>
+            <section class="bloco">
+              <div class="bloco-cabecalho bloco-cabecalho-simples">
+                <div><h2 class="bloco-titulo">Resumo da atividade</h2><p class="bloco-subtitulo">Indicadores da série ao lado</p></div>
+              </div>
+              <div id="pl-atividade-resumo" class="ocupacao-resumo"></div>
+            </section>
+            <section class="bloco">
+              <div class="bloco-cabecalho bloco-cabecalho-simples">
+                <div><h2 class="bloco-titulo">Empresas por plano</h2><p class="bloco-subtitulo">Distribuição atual</p></div>
+                <span id="pl-planos-total" class="kpi-complemento">—</span>
+              </div>
+              <div id="pl-graf-planos" class="plateau-grade pl-planos"></div>
+            </section>
+          </div>
+
+          <div class="pl-duas">
+            <section class="bloco">
+              <div class="bloco-cabecalho bloco-cabecalho-simples"><div><h2 class="bloco-titulo">Maiores operações</h2><p class="bloco-subtitulo">Colaboradores, veículos e alojamentos ativos</p></div></div>
+              <div id="pl-graf-empresas" class="lista-unidades"></div>
+            </section>
+            <section class="bloco">
+              <div class="bloco-cabecalho bloco-cabecalho-simples"><div><h2 class="bloco-titulo">Atenção</h2><p class="bloco-subtitulo">O que precisa de ação</p></div></div>
+              <div id="pl-alertas" class="lista-alertas"></div>
+            </section>
+          </div>
+
+          <section class="bloco pl-bloco-solto">
+            <div class="bloco-cabecalho bloco-cabecalho-simples"><h2 class="bloco-titulo">Cadastros recentes</h2></div>
+            <div class="tabela-area"><table class="tabela"><thead><tr><th>Empresa</th><th>Criada em</th><th>Plano</th></tr></thead><tbody id="pl-recentes"></tbody></table></div>
+          </section>
+        </div>
+
+        <div id="pl-conta" class="config-secao" data-painel="conta" hidden>
+          <div class="bloco">
+            <div class="bloco-cabecalho">
+              <div class="conta-topo-perfil">
+                <button type="button" id="pl-foto-botao" class="conta-avatar-botao" title="Trocar foto" aria-label="Trocar foto de perfil">
+                  <span id="pl-avatar" class="conta-avatar-grande conta-avatar-xl">DC</span>
+                  <span class="conta-avatar-camera" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
+                </button>
+                <div>
+                  <h2 id="pl-conta-nome" class="bloco-titulo">Conta</h2>
+                  <p id="pl-conta-login" class="bloco-subtitulo">Equipe DevCore</p>
+                  <div class="conta-foto-acoes">
+                    <input type="file" id="pl-foto-arquivo" accept="image/jpeg,image/png,image/webp" hidden>
+                    <button type="button" id="pl-foto-trocar" class="conta-link-acao">Trocar foto</button>
+                    <button type="button" id="pl-foto-remover" class="conta-link-acao conta-link-perigo" hidden>Remover</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <form id="pl-form-senha" class="bloco">
+            <div class="bloco-cabecalho bloco-cabecalho-simples"><div><h2 class="bloco-titulo">Segurança e senha</h2><p class="bloco-subtitulo">Ao trocar a senha, os outros aparelhos são desconectados.</p></div></div>
+            <div class="grade-campos" style="padding:16px 20px">
+              <div class="campo-grupo"><label for="pl-senha-atual" class="campo-label">Senha atual</label><input type="password" id="pl-senha-atual" class="config-input" autocomplete="current-password" name="pl-senha-atual"></div>
+              <div class="campo-grupo"><label for="pl-senha-nova" class="campo-label">Nova senha</label><input type="password" id="pl-senha-nova" class="config-input" autocomplete="new-password" placeholder="Mínimo 8 caracteres" name="pl-senha-nova"></div>
+            </div>
+            <div class="modal-rodape"><button type="submit" class="btn-primario">Alterar senha</button></div>
+          </form>
+        </div>
+
+        <div id="pl-empresas" class="config-secao" data-painel="empresas" hidden>
+          <div class="bloco">
+            <div class="bloco-cabecalho bloco-cabecalho-simples"><h2 class="bloco-titulo">Empresas clientes</h2></div>
+            <div class="tabela-area"><table class="tabela"><thead><tr><th>Empresa</th><th>Plano</th><th>Uso</th><th>Status</th><th>Ações</th></tr></thead><tbody id="pl-lista-empresas"></tbody></table></div>
+          </div>
+        </div>
+
+        <div id="pl-contas" class="config-secao" data-painel="contas" hidden>
+          <div class="resumo-usuarios" id="pl-kpis-contas"></div>
+          <div class="bloco">
+            <div class="bloco-cabecalho">
+              <div class="busca-caixa busca-usuarios">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+                <input type="text" id="pl-busca-conta" placeholder="Buscar por nome, e-mail, login ou empresa" aria-label="Buscar conta" autocomplete="off" spellcheck="false" autocapitalize="none">
+              </div>
+              <select id="pl-filtro-perfil" class="config-select" aria-label="Filtrar por perfil"><option value="">Todos os perfis</option><option value="admin">Admin</option><option value="operador">Operador</option></select>
+            </div>
+            <div class="tabela-area"><table class="tabela"><thead><tr><th>Conta</th><th>Empresa</th><th>Perfil</th><th>Status</th><th>Ações</th></tr></thead><tbody id="pl-lista-contas"></tbody></table></div>
+          </div>
+          <div class="bloco">
+            <div class="bloco-cabecalho bloco-cabecalho-simples"><h2 class="bloco-titulo">Equipe DevCore</h2></div>
+            <div class="tabela-area"><table class="tabela"><thead><tr><th>Conta</th><th>Status</th></tr></thead><tbody id="pl-lista-devs"></tbody></table></div>
+          </div>
+        </div>
+
+        <div id="pl-banco" class="config-secao" data-painel="banco" hidden>
+          <div class="resumo-usuarios" id="pl-kpis-banco"></div>
+          <div id="pl-bancos" class="pl-bancos"></div>
+        </div>
+
+        <div id="pl-planos" class="config-secao" data-painel="planos" hidden>
+          <div class="bloco">
+            <div class="bloco-cabecalho">
+              <div><h2 class="bloco-titulo">Planos</h2><p class="bloco-subtitulo" id="pl-cobranca-aviso"></p></div>
+              <button type="button" id="pl-novo-plano" class="btn-primario">+ Novo plano</button>
+            </div>
+            <div class="tabela-area"><table class="tabela"><thead><tr><th>Plano</th><th>Preço/mês</th><th>Limites</th><th>Recursos</th><th>Ações</th></tr></thead><tbody id="pl-lista-planos"></tbody></table></div>
+          </div>
+        </div>
+
+        <div id="pl-cadastros" class="config-secao" data-painel="cadastros" hidden>
+          <form id="pl-form-email" class="bloco">
+            <div class="bloco-cabecalho bloco-cabecalho-simples"><h2 class="bloco-titulo">Liberar e-mail para criar empresa</h2></div>
+            <div class="grade-campos duas-colunas">
+              <div class="campo-grupo"><label for="pl-email" class="campo-label">E-mail do responsável</label><input type="text" id="pl-email" class="config-input" placeholder="pessoa@empresa.com.br" inputmode="email" autocomplete="off" spellcheck="false" autocapitalize="none"></div>
+              <div class="campo-grupo"><label for="pl-obs" class="campo-label">Observação</label><input type="text" id="pl-obs" class="config-input" placeholder="Empresa, contato" maxlength="200" autocomplete="off"></div>
+            </div>
+            <div class="config-rodape-form"><button type="submit" class="btn-primario">Liberar</button></div>
+          </form>
+          <div class="bloco">
+            <div class="tabela-area"><table class="tabela"><thead><tr><th>E-mail</th><th>Observação</th><th>Situação</th><th>Ações</th></tr></thead><tbody id="pl-lista-emails"></tbody></table></div>
+          </div>
+        </div>
+      </div>
+</template>
+<template data-parte="extras"><div id="toast-pl" class="toast" hidden></div>
+</template>

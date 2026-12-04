@@ -4,19 +4,17 @@
         <span id="subtitulo-contagem" class="topo-data">Gestão de equipe, habilitações e histórico</span>
         <span id="aviso-tela" class="topo-aviso" hidden></span>
 </template>
-<template data-parte="acoes" data-classe=""><button type="button" id="botao-seed" class="btn-secundario" hidden>Carregar dados de demonstração</button>
-        <button type="button" id="botao-novo-colaborador" class="btn-primario">+ Novo colaborador</button>
-</template>
+<template data-parte="acoes" data-classe=""></template>
 <template data-parte="conteudo" data-classe="conteudo">
 
       <!-- indicadores rápidos de pessoal -->
       <section class="indicadores">
         <div class="cartao-kpi">
           <div class="kpi-topo">
-            <span class="kpi-rotulo">Quadro total</span>
+            <span class="kpi-rotulo"><svg class="kpi-icone" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Quadro total</span>
           </div>
           <div class="kpi-valor-linha">
-            <strong id="kpi-total-ativos" class="kpi-numero">0</strong>
+            <strong id="kpi-total-ativos" class="kpi-numero"><span class="esqueleto esqueleto-numero" aria-hidden="true"></span><span class="so-leitor">Carregando…</span></strong>
             <span class="kpi-complemento">colaboradores ativos</span>
           </div>
           <p id="kpi-detalhe-ativos" class="kpi-detalhe">Equipe disponível nas obras</p>
@@ -24,10 +22,10 @@
 
         <div class="cartao-kpi">
           <div class="kpi-topo">
-            <span class="kpi-rotulo">Motoristas habilitados</span>
+            <span class="kpi-rotulo"><svg class="kpi-icone" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.5-1.5 1.7-2 3-2s2.5.5 3 2M15 10h3M15 14h3"/></svg>Motoristas habilitados</span>
           </div>
           <div class="kpi-valor-linha">
-            <strong id="kpi-com-cnh" class="kpi-numero">0</strong>
+            <strong id="kpi-com-cnh" class="kpi-numero"><span class="esqueleto esqueleto-numero" aria-hidden="true"></span><span class="so-leitor">Carregando…</span></strong>
             <span id="kpi-pct-cnh" class="kpi-complemento">com CNH válida</span>
           </div>
           <p class="kpi-detalhe">Aptos para condução de veículos</p>
@@ -35,10 +33,10 @@
 
         <div class="cartao-kpi">
           <div class="kpi-topo">
-            <span class="kpi-rotulo">Atenção CNH</span>
+            <span class="kpi-rotulo"><svg class="kpi-icone" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="M12 8v4M12 15h.01"/></svg>Atenção CNH</span>
           </div>
           <div class="kpi-valor-linha">
-            <strong id="kpi-cnh-alerta" class="kpi-numero">0</strong>
+            <strong id="kpi-cnh-alerta" class="kpi-numero"><span class="esqueleto esqueleto-numero" aria-hidden="true"></span><span class="so-leitor">Carregando…</span></strong>
             <span class="kpi-complemento">vencendo ou vencidas</span>
           </div>
           <p class="kpi-detalhe">Evita multa e bloqueio de saída</p>
@@ -46,10 +44,10 @@
 
         <div class="cartao-kpi">
           <div class="kpi-topo">
-            <span class="kpi-rotulo">Alocados agora</span>
+            <span class="kpi-rotulo"><svg class="kpi-icone" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V8l9-5 9 5v13"/><path d="M9 21v-6h6v6"/></svg>Alocados agora</span>
           </div>
           <div class="kpi-valor-linha">
-            <strong id="kpi-alojados" class="kpi-numero">0</strong>
+            <strong id="kpi-alojados" class="kpi-numero"><span class="esqueleto esqueleto-numero" aria-hidden="true"></span><span class="so-leitor">Carregando…</span></strong>
             <span id="kpi-transito-txt" class="kpi-complemento">em alojamento</span>
           </div>
           <p id="kpi-em-transito" class="kpi-detalhe">0 em trânsito com veículo</p>
@@ -61,10 +59,10 @@
         <div class="bloco-cabecalho">
           <div class="colab-filtros-topo">
             <div class="busca-caixa busca-larga">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
                 <circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/>
               </svg>
-              <input type="text" id="campo-busca" placeholder="Buscar colaboradores" aria-label="Buscar por nome, matrícula, cargo ou obra">
+              <input type="text" id="campo-busca" placeholder="Buscar colaboradores" aria-label="Buscar por nome, matrícula, cargo ou obra" name="campo-busca" autocomplete="off">
             </div>
 
             <div class="filtro-abas">
@@ -75,12 +73,16 @@
             </div>
           </div>
 
-          <div class="seletor-status">
-            <select id="seletor-status-ativo" class="config-select select-curto">
+          <div class="bloco-acoes">
+            <button type="button" id="botao-seed" class="btn-secundario" hidden>Carregar dados de demonstração</button>
+            <button type="button" id="botao-novo-colaborador" class="btn-primario">+ Novo colaborador</button>
+            <div class="seletor-status">
+            <select id="seletor-status-ativo" class="config-select select-curto" aria-label="Filtrar colaboradores por situação" name="seletor-status-ativo">
               <option value="ativos">Apenas ativos</option>
               <option value="inativos">Apenas inativos</option>
               <option value="todos">Todos os cadastros</option>
             </select>
+          </div>
           </div>
         </div>
 
@@ -95,7 +97,7 @@
                 <th class="coluna-acoes">Ações</th>
               </tr>
             </thead>
-            <tbody id="lista-colaboradores"></tbody>
+            <tbody id="lista-colaboradores"><tr class="linha-esqueleto" aria-hidden="true"><td colspan="6"><span class="esqueleto"></span></td></tr><tr class="linha-esqueleto" aria-hidden="true"><td colspan="6"><span class="esqueleto"></span></td></tr><tr class="linha-esqueleto" aria-hidden="true"><td colspan="6"><span class="esqueleto"></span></td></tr><tr class="linha-esqueleto" aria-hidden="true"><td colspan="6"><span class="esqueleto"></span></td></tr><tr class="linha-esqueleto" aria-hidden="true"><td colspan="6"><span class="esqueleto"></span></td></tr></tbody>
           </table>
         </div>
       </section>
@@ -112,18 +114,18 @@
       </div>
 
       <form id="form-colaborador">
-        <input type="hidden" id="colab-id">
+        <input type="hidden" id="colab-id" name="colab-id" autocomplete="off">
 
         <div class="modal-corpo">
           <div class="grade-campos duas-colunas">
             <div class="campo-grupo">
               <label for="colab-nome" class="campo-label">Nome completo *</label>
-              <input type="text" id="colab-nome" class="config-input" placeholder="Ex: Carlos Eduardo Ramos" required>
+              <input type="text" id="colab-nome" class="config-input" placeholder="Ex: Carlos Eduardo Ramos" required name="colab-nome" autocomplete="off">
             </div>
 
             <div class="campo-grupo">
               <label for="colab-matricula" class="campo-label">Matrícula funcional *</label>
-              <input type="text" id="colab-matricula" class="config-input" placeholder="Ex: AG-116" required>
+              <input type="text" id="colab-matricula" class="config-input" placeholder="Ex: AG-116" required name="colab-matricula" autocomplete="off" spellcheck="false" autocapitalize="none">
               <span class="campo-dica">Código único da construtora.</span>
             </div>
           </div>
@@ -131,19 +133,19 @@
           <div class="grade-campos duas-colunas">
             <div class="campo-grupo">
               <label for="colab-cargo" class="campo-label">Cargo / Função *</label>
-              <input type="text" id="colab-cargo" class="config-input" placeholder="Ex: Motorista de Van" required>
+              <input type="text" id="colab-cargo" class="config-input" placeholder="Ex: Motorista de Van" required name="colab-cargo" autocomplete="off">
             </div>
 
             <div class="campo-grupo">
               <label for="colab-obra" class="campo-label">Obra / Lotação principal</label>
-              <input type="text" id="colab-obra" class="config-input" placeholder="Ex: Marília Norte ou Sede">
+              <input type="text" id="colab-obra" class="config-input" placeholder="Ex: Marília Norte ou Sede" name="colab-obra" autocomplete="off">
             </div>
           </div>
 
           <div class="grade-campos">
             <div class="campo-grupo">
               <label for="colab-telefone" class="campo-label">Telefone</label>
-              <input type="text" id="colab-telefone" class="config-input" inputmode="tel" maxlength="15" placeholder="Ex: (14) 99123-4567">
+              <input type="text" id="colab-telefone" class="config-input" inputmode="tel" maxlength="15" placeholder="Ex: (14) 99123-4567" name="colab-telefone" autocomplete="off">
             </div>
           </div>
 
@@ -155,7 +157,7 @@
                 <span class="switch-desc">Habilita a pessoa para dirigir veículos da frota respeitando a categoria e a validade da carteira.</span>
               </div>
               <span class="chave">
-                <input type="checkbox" id="colab-tem-cnh">
+                <input type="checkbox" id="colab-tem-cnh" name="colab-tem-cnh" autocomplete="off">
                 <span class="chave-trilho"></span>
               </span>
             </label>
@@ -174,7 +176,7 @@
 
               <div class="campo-grupo">
                 <label for="colab-cnh-validade" class="campo-label">Data de validade da CNH *</label>
-                <input type="date" id="colab-cnh-validade" class="config-input campo-data">
+                <input type="date" id="colab-cnh-validade" class="config-input campo-data" name="colab-cnh-validade" autocomplete="off">
               </div>
             </div>
           </div>
@@ -189,8 +191,8 @@
   </div>
 
   <!-- GAVETA LATERAL DE HISTÓRICO COMPLETO (ONDE DORMIU E O QUE DIRIGIU) -->
-  <div id="gaveta-historico" class="gaveta-overlay" hidden>
-    <div class="gaveta-painel">
+  <div id="gaveta-historico" class="modal-overlay modal-detalhe" hidden>
+    <div class="modal-card modal-card-detalhe">
       <div class="gaveta-topo">
         <div class="gaveta-perfil">
           <div id="gaveta-avatar" class="conta-avatar-grande">--</div>

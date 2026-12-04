@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
   const base = 'http://localhost:3001/';
   await p.goto(base + 'index.html'); await p.waitForTimeout(800);
   await p.screenshot({ path: 'shots/login.png' });
-  await p.fill('#usuario', 'admin'); await p.fill('#senha', 'admin123');
+  await p.fill('#usuario', process.env.DISPATCH_USUARIO); await p.fill('#senha', process.env.DISPATCH_SENHA);
   await Promise.all([p.waitForURL(/resumo/), p.click('#botao-entrar')]);
   for (const [n, f] of [['resumo','resumo.html'],['colaboradores','colaboradores.html'],['configuracoes','configuracoes.html'],['cadastro','cadastro.html']]) {
     const q = await ctx.newPage(); await q.goto(base + f); await q.waitForTimeout(1800);

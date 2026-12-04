@@ -7,7 +7,7 @@
   grid-template-columns: 224px minmax(0, 1fr);
   gap: 24px;
   align-items: start;
-  max-width: 1260px;
+  max-width: none;
 }
 
 /* Navegação das configurações */
@@ -72,6 +72,11 @@
 }
 
 .config-secao {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+#form-regras {
   display: flex;
   flex-direction: column;
   gap: 24px;
@@ -470,7 +475,7 @@
   flex: none;
   width: 10px;
   height: 10px;
-  margin-top: 5px;
+  margin-top: 4px;
   border-radius: 50%;
   background-color: var(--borda-forte);
 }
@@ -644,3 +649,12 @@
     margin-right: 0;
   }
 }
+
+/* personalização do Telegram */
+.bloco-divisor { padding: 20px 20px 4px; border-top: 1px solid var(--claro-borda); margin-top: 4px; }
+.bloco-titulo-menor { font-size: 14px; font-weight: 500; color: var(--claro-texto); }
+.tipos-telegram { display: grid; gap: 4px; margin: 0; padding: 20px 20px 4px; border: none; }
+.tipos-telegram legend { padding: 0; margin-bottom: 8px; }
+.tipo-linha { display: flex; align-items: center; gap: 10px; min-height: 36px; font-size: 14px; color: var(--claro-texto); cursor: pointer; }
+.tipo-linha input { width: 16px; height: 16px; accent-color: var(--capacete, #cfad68); }
+.campo-prefixo { padding: 8px 20px 0; max-width: 520px; }

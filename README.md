@@ -59,13 +59,15 @@ Precisa do **Node.js 22.13+** (ou 24+).
 cd server
 npm install
 npm run criar-banco
-npm run seed   # opcional: dados da Construtora Aguapeí (28 colaboradores, 4 alojamentos, 10 veículos e 6 meses de histórico)
+npm run seed   # opcional: dados da Construtora Aguapeí (171 colaboradores, 31 alojamentos espalhados pelo Brasil, 40 veículos e 6 meses de histórico: ~2.300 viagens, ~125 manutenções, ~170 ocorrências e ~6.800 registros de auditoria)
 # ou, para gerar um banco novo só para a apresentação:
 # npm run banco:apresentacao   (cria server/data/apresentacao.db já populado)
 npm start
 ```
 
-Isso cria o banco em `server/data/dispatch.db` já com o usuário administrador inicial (login `admin`, senha `admin123`) e sobe o sistema (front + back) em `http://localhost:3001`. Para mudar o lugar do banco, copie `server/.env.example` para `server/.env` e preencha `DB_CAMINHO`.
+Isso cria o banco em `server/data/dispatch.db` e sobe o sistema (front + back) em `http://localhost:3001`. Não existe senha padrão: crie o login da equipe DevCore com `npm run criar-dev -- <login> "Nome"` (a senha forte aparece uma única vez no terminal). Esse login entra em `/plataforma`, libera os e-mails que podem cadastrar empresa e vê o banco/backup de cada empresa.
+
+**Multiempresa:** cada empresa tem o próprio banco SQLite em `data/empresas/<id>/dispatch.db`; o banco `plataforma.db` guarda as empresas, e-mails liberados, convites, equipe dev e sessões. Perfis: `dev` (DevCore), `admin` (dono/gestor da empresa) e `operador`. O cadastro de empresa é aberto, mas só vale para e-mails liberados pela DevCore e termina com a confirmação por e-mail; o admin convida os usuários da empresa pelo e-mail. E-mail é opcional. Para enviar e-mails configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_SECURE`, `SMTP_FROM` e `APP_URL`; sem SMTP, a empresa é criada na hora (o e-mail já foi liberado pela DevCore) e os convites de usuário mostram o link para o admin copiar e enviar. Para mudar o lugar do banco, copie `server/.env.example` para `server/.env` e preencha `DB_CAMINHO`.
 
 ### Configuração do ambiente (`server/.env`)
 
@@ -93,6 +95,19 @@ npm test
 
 Os testes (`server/test/`) usam um banco temporário e simulam as chamadas à Groq, cobrindo modelos, helper de API do navegador (`client/js/api.js`), permissões, segurança (CSRF, CSP, CORS em produção, rate limit, backup higienizado) e cadeia de hashes da auditoria.
 
+Para verificar a interface no Chromium com Playwright e AccessLint:
+
+```bash
+cd server
+npm ci
+npx playwright install chromium
+npm run test:ui
+```
+
+A suíte cria e remove um banco temporário com dados fictícios. Verifica as sete telas em dois temas e duas larguras, teclado, janelas, buscas, recuperação de falhas e navegação rápida. Relatório JSON e capturas ficam em `server/test-ui/artifacts/`. Para usar um Chromium já instalado, defina `CHROMIUM_PATH` com o caminho do executável.
+
+As sete skills usadas na revisão podem ser instaladas localmente, a partir da raiz do repositório, com `node scripts/instalar-skills.cjs`. O instalador usa as versões fixadas em `docs/design-skills.lock.json`, preserva destinos existentes e não executa código das fontes baixadas. As instruções ficam em `.agents/skills/` e as fontes completas em `.design-skills/`, fora do versionamento.
+
 ## Documentação
 
 - [docs/estrutura-codigo.md](docs/estrutura-codigo.md) — classes, responsabilidades, fluxo das telas e testes.
@@ -101,6 +116,7 @@ Os testes (`server/test/`) usam um banco temporário e simulam as chamadas à Gr
 - [docs/ui-ux.md](docs/ui-ux.md) — princípios de usabilidade, acessibilidade por teclado e comportamento no celular.
 - [docs/unslop-dispatch.md](docs/unslop-dispatch.md) — revisão visual aplicada às telas operacionais.
 - [docs/qa/dispatch-teste-exploratorio.md](docs/qa/dispatch-teste-exploratorio.md) — roteiro do teste exploratório de todas as telas e da API.
+- [docs/relatorio-skills-dispatch.md](docs/relatorio-skills-dispatch.md) — aplicação das sete skills, correções e evidências da revisão atual.
 
 ## Roadmap
 
@@ -121,3 +137,7 @@ Os testes (`server/test/`) usam um banco temporário e simulam as chamadas à Gr
 Bruno, Antonio, João, Henrique, Kelvin, Matheus, Vinicius
 
 Problema proposto por: Eficaz Marketing (Marília/SP)
+
+## Planos e cobrança
+
+Desligada por padrão: sem `COBRANCA_ATIVA=true` todas as empresas usam sem limites. Planos iniciais (valores de exemplo, edite em `/plataforma` > Planos): Básico (5 usuários), Profissional, Ilimitado e Personalizado (limites definidos por empresa). Ligada, aplica limites por plano (402 ao passar), vencimento com 5 dias de tolerância e depois modo somente leitura. O webhook `POST /api/cobranca/webhook` (formato Asaas, `externalReference = empresa-<id>`, header `asaas-access-token` = `COBRANCA_WEBHOOK_TOKEN`) renova 30 dias a cada pagamento confirmado. A criação automática das cobranças no provedor ainda não existe.

@@ -3,8 +3,8 @@
    O cadastro usa este arquivo e mais o cadastro.css. */
 
 body:has(.login-pagina) {
-  background: #0d0d0c;
-  font-family: Inter, 'Segoe UI', Arial, sans-serif;
+  background: var(--op-fundo);
+  font-family: 'IBM Plex Sans', 'Segoe UI', Arial, sans-serif;
 }
 
 .login-pagina {
@@ -14,7 +14,7 @@ body:has(.login-pagina) {
   --texto-fraco: #a7a49c;
   --texto-mudo: #8a877f;
   --placeholder: #7d7a72;
-  --destaque: var(--dc-destaque);
+  --destaque: #2f6fde; /* cor de destaque: azul */
   min-height: 100vh;
   color: var(--texto);
 }
@@ -48,8 +48,8 @@ body:has(.login-pagina) {
   height: 48px;
   margin-bottom: 20px;
   border-radius: 12px;
-  background: var(--dc-destaque) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 6l6 6-6 6M12 6l6 6-6 6' fill='none' stroke='%230a0a09' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 28px no-repeat;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 8px 24px -12px rgba(0, 0, 0, 0.8);
+  background: var(--destaque) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 6l6 6-6 6M12 6l6 6-6 6' fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 28px no-repeat;
+  box-shadow: none;
 }
 
 .login-logo {
@@ -168,8 +168,8 @@ body:has(.login-pagina) {
 .login-form input[type='text']:focus,
 .login-form input[type='password']:focus {
   outline: none;
-  border-color: rgba(237, 236, 230, 0.45);
-  box-shadow: 0 0 0 3px rgba(237, 236, 230, 0.1);
+  border-color: var(--destaque);
+  box-shadow: 0 0 0 3px rgba(47, 111, 222, 0.25);
 }
 
 .login-mostrar {
@@ -221,18 +221,18 @@ body:has(.login-pagina) {
   height: 40px;
   border: none;
   border-radius: 10px;
-  background-color: var(--dc-creme);
-  color: #0a0a09;
+  background-color: var(--destaque);
+  color: #fff;
   font: inherit;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
   transition: background-color 0.16s cubic-bezier(0.22, 1, 0.36, 1), transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .login-botao:hover {
-  background-color: #dcdbd4;
+  background-color: #2a62c9;
 }
 
 .login-botao:active {
@@ -406,8 +406,8 @@ button.login-botao-google:disabled {
 /* entrada: o cartão sobe e o painel da marca aparece junto, uma vez só */
 @media (prefers-reduced-motion: no-preference) {
   @keyframes login-subir {
-    from { opacity: 0; translate: 0 10px; }
-    to { opacity: 1; translate: none; }
+    from { translate: 0 8px; }
+    to { translate: none; }
   }
 
   .login-marca,
@@ -418,4 +418,10 @@ button.login-botao-google:disabled {
   .login-caixa {
     animation-delay: 0.06s;
   }
+}
+
+@media (max-width: 860px) {
+  .login-form input:is([type='text'], [type='password']) { min-height: 44px; font-size: 16px; }
+  .login-mostrar { min-height: 44px; }
+  .login-entrar { padding-bottom: max(40px, env(safe-area-inset-bottom)); }
 }

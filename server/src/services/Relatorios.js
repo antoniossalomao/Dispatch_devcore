@@ -287,8 +287,116 @@ class Relatorios {
       },
       total: filtrados.length,
       por_tipo: porTipo,
+      padrao: this.padraoDeMovimentacao(filtrados, periodo),
       eventos: filtrados.slice(0, limite)
     };
+  }
+
+  // Quando as coisas acontecem: por dia do período, por hora do dia e por dia da semana (para achar picos).
+  padraoDeMovimentacao(eventos, periodo) {
+    const porHora = new Array(24).fill(0);
+    const porSemana = new Array(7).fill(0);
+    const porDia = {};
+    eventos.forEach((e) => {
+      const d = new Date(this.paraMs(e.quando));
+      porHora[d.getHours()]++;
+      porSemana[d.getDay()]++;
+      const chave = e.quando.slice(0, 10);
+      porDia[chave] = (porDia[chave] || 0) + 1;
+    });
+    const dias = [];
+    const inicio = new Date(periodo.deMs);
+    inicio.setHours(12, 0, 0, 0);
+    for (let t = inicio.getTime(); t <= periodo.ateMs && dias.length < 120; t += this.msDia) {
+      const chave = this.formatar(t).slice(0, 10);
+      dias.push({ dia: chave, total: porDia[chave] || 0 });
+    }
+    const nomesSemana = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+    const maior = (lista) => lista.reduce((m, v, i) => (v > lista[m] ? i : m), 0);
+    const temDados = eventos.length > 0;
+    return {
+      por_dia: dias,
+      por_hora: porHora,
+      por_semana: porSemana,
+      pico_hora: temDados ? maior(porHora) : null,
+      pico_dia_semana: temDados ? nomesSemana[maior(porSemana)] : null
+    };
+  }
+
+  // "Quem está onde e quem usa o quê": uma linha por colaborador ativo com alojamento e veículo de agora.
+  calcularPessoas(filtros) {
+    const filtro = filtros || {};
+    const alojadas = new Map();
+    db.prepare(
+      'SELECT e.pessoa_id, e.inicio, a.nome AS alojamento, q.nome AS quarto, l.codigo AS leito FROM estadia e ' +
+        'JOIN leito l ON l.id = e.leito_id JOIN quarto q ON q.id = l.quarto_id JOIN alojamento a ON a.id = q.alojamento_id ' +
+        'WHERE e.fim IS NULL'
+    )
+      .all()
+      .forEach((e) => alojadas.set(e.pessoa_id, e));
+
+    const emViagem = new Map();
+    db.prepare(
+      'SELECT u.id, u.motorista_id, u.destino, u.saida, v.modelo, v.placa FROM uso_veiculo u JOIN veiculo v ON v.id = u.veiculo_id WHERE u.retorno IS NULL'
+    )
+      .all()
+      .forEach((u) => {
+        emViagem.set(u.motorista_id, Object.assign({ papel: 'Motorista' }, u));
+        db.prepare('SELECT pessoa_id FROM uso_passageiro WHERE uso_veiculo_id = ?')
+          .all(u.id)
+          .forEach((p) => {
+            if (!emViagem.has(p.pessoa_id)) emViagem.set(p.pessoa_id, Object.assign({}, u, { papel: 'Passageiro' }));
+          });
+      });
+
+    const ultimo = new Map();
+    db.prepare('SELECT motorista_id AS pessoa_id, MAX(saida) AS quando FROM uso_veiculo GROUP BY motorista_id')
+      .all()
+      .forEach((r) => ultimo.set(r.pessoa_id, r.quando));
+
+    const busca = validador.paraBusca(filtro.busca);
+    const todas = db
+      .prepare('SELECT id, nome, matricula, cargo, obra FROM pessoa WHERE ativo = 1 ORDER BY nome')
+      .all()
+      .map((p) => {
+        const aloj = alojadas.get(p.id);
+        const uso = emViagem.get(p.id);
+        return {
+          id: p.id,
+          nome: p.nome,
+          matricula: p.matricula,
+          cargo: p.cargo,
+          obra: p.obra || 'Sede',
+          alojamento: aloj ? aloj.alojamento : null,
+          quarto: aloj ? aloj.quarto : null,
+          leito: aloj ? aloj.leito : null,
+          alojado_desde: aloj ? aloj.inicio : null,
+          veiculo: uso ? uso.modelo + ' · ' + uso.placa : null,
+          papel_no_veiculo: uso ? uso.papel : null,
+          destino: uso ? uso.destino : null,
+          saida: uso ? uso.saida : null,
+          ultimo_deslocamento: ultimo.get(p.id) || null
+        };
+      });
+
+    const resumo = {
+      total: todas.length,
+      alojados: todas.filter((p) => p.alojamento).length,
+      sem_alojamento: todas.filter((p) => !p.alojamento).length,
+      em_viagem: todas.filter((p) => p.veiculo).length
+    };
+    const obras = Array.from(new Set(todas.map((p) => p.obra))).sort();
+
+    const pessoas = todas.filter((p) => {
+      if (filtro.situacao === 'alojados' && !p.alojamento) return false;
+      if (filtro.situacao === 'sem_alojamento' && p.alojamento) return false;
+      if (filtro.situacao === 'em_viagem' && !p.veiculo) return false;
+      if (filtro.obra && p.obra !== filtro.obra) return false;
+      if (busca !== '' && !validador.paraBusca(p.nome + ' ' + p.matricula + ' ' + (p.alojamento || '') + ' ' + (p.veiculo || '')).includes(busca)) return false;
+      return true;
+    });
+
+    return { resumo: resumo, obras: obras, total: pessoas.length, pessoas: pessoas };
   }
 
   // Junta numa lista os principais gargalos operacionais (lotação, atrasos e carros parados/sobrecarregados).

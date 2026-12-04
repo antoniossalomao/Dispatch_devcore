@@ -2,7 +2,7 @@
 /* esse css tbm é usado por colaboradores e configuracoes (menu, topo, cartão e tabela) */
 
 .painel-corpo {
-  min-height: 100vh;
+  min-height: var(--alt-tela, 100vh);
   display: flex;
   background-color: var(--claro-fundo);
   color: var(--claro-texto);
@@ -24,7 +24,7 @@
   border-right: 1px solid var(--dc-linha);
   position: sticky;
   top: 0;
-  height: 100vh; /* o menu fica parado enquanto a pagina rola */
+  height: var(--alt-tela, 100vh); /* o menu fica parado enquanto a pagina rola */
   overflow-y: auto;
 }
 
@@ -38,7 +38,7 @@
 
 .menu-logo {
   font-size: 20px;
-  font-weight: 600;
+  font-weight: 500;
   color: #fff;
   letter-spacing: 0;
 }
@@ -112,7 +112,7 @@
   background-color: var(--op-elevado);
   color: var(--dc-creme);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -126,7 +126,7 @@
 
 .usuario-nome {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--dc-creme);
   white-space: nowrap;
   overflow: hidden;
@@ -155,7 +155,7 @@
 
 .botao-sair:hover {
   background-color: #2a1414;
-  color: #f87171;
+  color: #e0918c;
 }
 
 
@@ -192,7 +192,7 @@
 
 .topo-titulo {
   font-size: 17px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0;
   color: var(--claro-texto);
 }
@@ -278,8 +278,8 @@
   position: absolute;
   top: 7px;
   right: 8px;
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background-color: #a78339;
   border: 1.5px solid #fff;
@@ -290,7 +290,6 @@
 
 .conteudo {
   padding: 32px;
-  max-width: 1600px;
   width: 100%;
 }
 
@@ -319,6 +318,9 @@
 }
 
 .kpi-rotulo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-size: 13px;
   font-weight: 500;
   color: var(--claro-texto-fraco);
@@ -333,7 +335,7 @@
 
 .kpi-numero {
   font-size: 30px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0;
   color: var(--claro-texto);
   line-height: 1;
@@ -383,7 +385,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 320px;
   gap: 24px;
-  align-items: start;
+  align-items: stretch; /* a tabela acompanha a altura da coluna lateral (sem faixa vazia embaixo) */
 }
 
 .bloco {
@@ -410,7 +412,7 @@
 
 .bloco-titulo {
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0;
   color: var(--claro-texto);
 }
@@ -515,79 +517,39 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* etiqueta de status (Badge com borda) */
+/* etiqueta de status: pílula sem borda, fundo suave na cor do estado e ponto de cor cheia */
 .status-tag {
+  --st: var(--claro-texto-fraco);
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 2px 8px;
-  border-radius: 6px;
-  border: 1px solid transparent;
+  gap: 7px;
+  padding: 3px 10px 3px 8px;
+  border-radius: 999px;
+  border: none;
+  background-color: color-mix(in srgb, var(--st) 14%, transparent);
+  color: var(--claro-texto);
   font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
 }
 
 .status-ponto {
-  width: 4px;
-  height: 4px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
+  background-color: var(--st);
 }
 
-/* verde = ok */
-.status-ativo {
-  background-color: var(--ok-claro-fundo);
-  border-color: var(--ok-claro-borda);
-  color: var(--ok-claro-texto);
-}
+.status-ativo { --st: #4f9a6a; }      /* verde = ok */
+.status-uso { --st: #d9ac4d; }        /* dourado = em uso */
+.status-atencao { --st: #e0a23a; }    /* amarelo = atenção */
+.status-problema { --st: #d9645e; }   /* vermelho = problema */
+.status-concluido { --st: var(--claro-texto-fraco); }
 
-.status-ativo .status-ponto {
-  background-color: #54805a;
-}
-
-/* azul = em uso */
-.status-uso {
-  background-color: var(--info-claro-fundo);
-  border-color: #c8bb8c;
-  color: var(--info-claro-texto);
-}
-
-.status-uso .status-ponto {
-  background-color: var(--dc-ocre);
-}
-
-/* amarelo = atenção */
-.status-atencao {
-  background-color: var(--atencao-claro-fundo);
-  border-color: var(--atencao-claro-borda);
-  color: var(--atencao-claro-texto);
-}
-
-.status-atencao .status-ponto {
-  background-color: #a78339;
-}
-
-/* vermelho = problema */
-.status-problema {
-  background-color: var(--erro-claro-fundo);
-  border-color: var(--erro-claro-borda);
-  color: var(--erro-claro-texto);
-}
-
-.status-problema .status-ponto {
-  background-color: #ef4444;
-}
-
-.status-concluido {
-  background-color: var(--claro-suave);
-  border-color: var(--claro-borda);
-  color: var(--claro-texto-fraco);
-}
-
-.status-concluido .status-ponto {
-  background-color: var(--borda-forte);
-}
-
+:root[data-tema='claro'] .status-uso { --st: #a07f2f; }
+:root[data-tema='claro'] .status-atencao { --st: #b87d12; }
+:root[data-tema='claro'] .status-ativo { --st: #2f7a4c; }
+:root[data-tema='claro'] .status-problema { --st: #b83a34; }
 
 /* coluna lateral: ocupação e alertas */
 
@@ -664,7 +626,7 @@
 
 .alerta-titulo {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--claro-texto);
 }
 
@@ -743,3 +705,219 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* cartões de indicador que levam a outra tela: fundo que clareia devagar e um filete que cresce embaixo (sem setas) */
+.cartao-kpi-link { position: relative; display: block; color: inherit; text-decoration: none; cursor: pointer; }
+.cartao-kpi-link::after {
+  content: ''; position: absolute; left: 24px; right: 24px; bottom: 0; height: 2px; border-radius: 2px 2px 0 0;
+  background: var(--destaque, #2f6fde); opacity: 0; transform: scaleX(0.15); transform-origin: left center;
+  transition: opacity 0.25s ease, transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (hover: hover) {
+  .cartao-kpi-link:hover { background-color: color-mix(in srgb, var(--claro-texto) 3.5%, transparent) !important; }
+  .cartao-kpi-link:hover::after { opacity: 0.9; transform: none; }
+}
+.cartao-kpi-link:focus-visible { outline: 2px solid var(--foco); outline-offset: -2px; }
+.cartao-kpi-link:active { background-color: color-mix(in srgb, var(--claro-texto) 6%, transparent) !important; }
+
+
+/* ===== cards novos do Resumo (vindos do redesign): tendência de ocupação e distribuição da frota ===== */
+/* faixa inferior de gráficos operacionais */
+.grade-graficos {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 320px;
+  gap: 24px;
+  margin-top: 20px;
+  align-items: stretch;
+}
+
+.grafico-area {
+  position: relative; /* a dica do gráfico flutua dentro dela */
+  padding: 16px 20px 20px;
+}
+
+/* gráficos do Resumo: grade em fio fino, rótulos discretos e um único ponto de destaque (o valor de hoje) */
+.graf-svg {
+  display: block;
+  color: var(--claro-texto);
+  overflow: visible;
+}
+
+
+.graf-grade { stroke: var(--claro-texto); stroke-opacity: 0.09; stroke-dasharray: 3 4; }
+
+.graf-guia { stroke: var(--claro-texto); stroke-opacity: 0.22; stroke-width: 1; }
+
+.graf-ponto-hover { fill: var(--claro-cartao); stroke: var(--claro-texto); stroke-opacity: 0.75; stroke-width: 1.5; }
+
+.graf-destaque { fill: var(--destaque, #2f6fde); stroke: var(--claro-cartao); stroke-width: 2; }
+
+.graf-valor { fill: var(--claro-texto); font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; }
+
+.graf-dica {
+  position: absolute;
+  z-index: 2;
+  padding: 6px 10px;
+  border: 1px solid var(--claro-borda);
+  border-radius: 8px;
+  background: var(--claro-cartao);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+  color: var(--claro-texto);
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.graf-dica[hidden] { display: none; }
+
+
+.graf-eixo {
+  fill: var(--claro-texto-fraco);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+
+
+
+
+
+
+
+
+
+
+.grade-operacional > .bloco {
+  display: flex;
+  flex-direction: column;
+}
+
+.grade-operacional > .bloco .tabela-area {
+  flex: 1;
+}
+
+@media (max-width: 1280px) {
+  .grade-graficos { grid-template-columns: 1fr; }
+}
+
+
+
+/* data e hora numa linha só (antes quebrava em "29/11" e "21:41") */
+.celula-horario { white-space: nowrap; }
+
+/* assinatura do produto: o ponto dourado de "unidade ativa" (o mesmo do mapa) ao lado do nome do alojamento */
+.ponto-unidade { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: #e3b765; vertical-align: 1px; }
+:root[data-tema='claro'] .ponto-unidade { background: #b69346; }
+
+
+/* distribuição da frota: uma barra só, em fatias, e a lista com números alinhados */
+#grafico-frota { padding: 24px 20px 20px; display: flex; flex-direction: column; gap: 20px; }
+
+.frota-barra { display: flex; gap: 2px; height: 12px; }
+
+.frota-seg { flex-basis: 0; min-width: 6px; border-radius: 4px; }
+
+.frota-disp { background: #86b39b; }
+.frota-uso { background: color-mix(in srgb, var(--claro-texto) 42%, transparent); }
+.frota-manut { background: #cf8b87; }
+
+.frota-lista { list-style: none; display: grid; gap: 0; }
+
+.frota-lista li {
+  display: grid;
+  grid-template-columns: 8px 1fr auto 48px;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  border-top: 1px solid var(--claro-borda);
+  font-size: 14px;
+}
+
+.frota-lista li:first-child { border-top: none; }
+
+.frota-ponto { width: 8px; height: 8px; border-radius: 50%; }
+
+.frota-rotulo { color: var(--claro-texto-fraco); }
+
+.frota-valor { font-weight: 500; font-variant-numeric: tabular-nums; text-align: right; }
+
+.frota-pct { color: var(--claro-texto-fraco); font-variant-numeric: tabular-nums; text-align: right; }
+
+/* alinhamento das grades: cartões de uma mesma linha com a mesma altura e conteúdo preenchendo o cartão */
+.grade-graficos > .bloco,
+.coluna-lateral > .bloco {
+  display: flex;
+  flex-direction: column;
+}
+
+.coluna-lateral {
+  min-width: 0;
+}
+
+.coluna-lateral > .bloco {
+  flex: 1;
+}
+
+.coluna-lateral > .bloco .bloco-rodape {
+  margin-top: auto; /* "Gerenciar alojamentos" sempre no pé do cartão */
+}
+
+.grade-graficos .grafico-area {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.grade-graficos .grafico-area > svg {
+  width: 100%;
+}
+
+.grade-graficos #grafico-frota {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  padding: 16px 20px 20px;
+}
+
+.grade-graficos .bloco-cabecalho .kpi-complemento {
+  white-space: nowrap;
+}
+
+/* "Movimentações recentes" não estica a linha: quem manda na altura é o cartão ao lado (coluna lateral);
+   se sobrar linha, a tabela rola dentro do cartão em vez de empurrar a grade. */
+@media (min-width: 1141px) {
+  .grade-operacional > .bloco:first-child {
+    height: 0;
+    min-height: 100%;
+  }
+
+  .grade-operacional > .bloco:first-child .tabela-area {
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
+
+/* resumo numérico ao lado do gráfico de ocupação */
+.ocupacao-resumo {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  gap: 14px;
+  padding: 16px 20px 20px;
+}
+.ocup-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--claro-borda);
+}
+.ocup-item:last-child { border-bottom: none; padding-bottom: 0; }
+.ocup-rotulo { font-size: 13px; color: var(--claro-texto-fraco); }
+.ocup-valor { font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--claro-texto); }
+.grade-graficos .ocupacao-resumo { flex: 1; }
+
+.kpi-icone { flex: none; color: var(--destaque, var(--claro-texto-fraco)); opacity: 0.9; }

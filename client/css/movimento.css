@@ -1,0 +1,81 @@
+/* Movimento do sistema: entradas suaves, hover com resposta e transições curtas.
+   Segue a mesma linguagem do Stackyard: uma curva só, deslocamentos pequenos e escalonamento leve.
+   Tudo fica dentro de prefers-reduced-motion: no-preference, então quem pede menos movimento não vê nada disso. */
+
+:root {
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --sombra-flutuante: 0 14px 36px -10px rgba(10, 10, 14, 0.28), 0 4px 12px rgba(10, 10, 14, 0.08);
+}
+
+@keyframes mv-subir {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes mv-surgir {
+  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes mv-crescer-barra {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes mv-brilho {
+  to { transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ===== entrada de cada tela: topo da página, cartões e linhas aparecem em sequência ===== */
+  .conteudo > * { animation: mv-subir 0.45s var(--ease) backwards; }
+  .conteudo > :nth-child(2) { animation-delay: 45ms; }
+  .conteudo > :nth-child(3) { animation-delay: 90ms; }
+  .conteudo > :nth-child(4) { animation-delay: 135ms; }
+  .conteudo > :nth-child(n + 5) { animation-delay: 180ms; }
+
+  .indicadores > * { animation: mv-subir 0.5s var(--ease) backwards; }
+  .indicadores > :nth-child(2) { animation-delay: 60ms; }
+  .indicadores > :nth-child(3) { animation-delay: 120ms; }
+  .indicadores > :nth-child(4) { animation-delay: 180ms; }
+
+  /* barras de ocupação crescem a partir da esquerda */
+  .barra-preenchimento, .aloj-barra-preench {
+    transform-origin: left center;
+    animation: mv-crescer-barra 0.8s var(--ease) 0.15s backwards;
+  }
+
+  /* ===== painéis flutuantes surgem do ponto de origem ===== */
+  .menu-perfil:not([hidden]),
+  .sino-painel:not([hidden]) { animation: mv-surgir 0.18s var(--ease); transform-origin: top right; }
+
+  /* ===== resposta ao toque e ao mouse ===== */
+  .btn-primario, .btn-secundario, .btn-fantasma, .btn-destrutivo, .aba-item, .menu-item, .menu-perfil-item,
+  .perfil-gatilho, .botao-paleta, .botao-notif {
+    transition: background-color 0.16s var(--ease), color 0.16s var(--ease), border-color 0.16s var(--ease),
+      box-shadow 0.2s var(--ease), transform 0.16s var(--ease);
+  }
+  .btn-primario:active, .btn-secundario:active, .btn-fantasma:active, .btn-destrutivo:active,
+  .perfil-gatilho:active, .botao-paleta:active { transform: scale(0.97); }
+  .btn-primario:not(:disabled):hover { box-shadow: 0 6px 16px -6px rgba(10, 10, 14, 0.4); }
+
+  .cartao-kpi-link { transition: background-color 0.25s var(--ease); }
+
+  .tabela tbody tr { transition: background-color 0.16s var(--ease); }
+
+  .menu-item svg { transition: transform 0.22s var(--ease); }
+  .menu-item:hover svg { transform: translateX(2px) scale(1.06); }
+  .menu-item:active { transform: scale(0.98); }
+
+  /* cartões de integração e de alojamento sobem um pouco ao passar o mouse */
+  .integracao-card, .aloj-cartao, .quarto-card {
+    transition: transform 0.28s var(--ease), box-shadow 0.28s var(--ease), border-color 0.2s var(--ease);
+  }
+  .integracao-card:hover, .aloj-card:hover, .veiculo-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--sombra-flutuante);
+  }
+
+  /* interruptores e caixas de seleção deslizam em vez de pular */
+  .chave-trilho, .chave-trilho::before, .chave-trilho::after { transition: background-color 0.2s var(--ease), transform 0.2s var(--ease); }
+
+  /* modal, gaveta e toast: mesma curva e saída mais discreta */
+  .toast { animation: mv-subir 0.3s var(--ease); }
+}

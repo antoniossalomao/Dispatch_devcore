@@ -15,30 +15,31 @@
 
 /* tema escuro */
 :root[data-tema='escuro'] {
+  /* Modo escuro com bom contraste: texto claro, bordas translúcidas e superfícies com pouco degrau entre si. */
   --claro-fundo: var(--op-fundo);
-  --claro-cartao: var(--op-painel);
-  --claro-texto: var(--op-texto);
-  --claro-texto-fraco: var(--op-secundario);
-  --claro-borda: var(--op-borda);
-  --claro-suave: var(--op-elevado);
+  --claro-cartao: #16191c;
+  --claro-texto: #f3f5f7;
+  --claro-texto-fraco: #b4bbc3;
+  --claro-borda: rgba(255, 255, 255, 0.06);
+  --claro-suave: rgba(255, 255, 255, 0.05);
   --claro-anel: rgba(173, 188, 170, 0.25);
   --foco: var(--dc-destaque);
-  --borda-forte: #7b838e;
+  --borda-forte: rgba(255, 255, 255, 0.22);
   --verde: #626b76;
   --verde-hover: #535c67;
   --sombra-1: none;
   --sombra-2: 0 10px 28px rgba(0, 0, 0, 0.5);
-  --ok-claro-fundo: #1c2923;
-  --ok-claro-borda: #344d40;
-  --ok-claro-texto: #a6c5b4;
-  --erro-claro-fundo: #2c1517;
-  --erro-claro-borda: #6a2428;
-  --erro-claro-texto: #fca5a5;
+  --ok-claro-fundo: #1b2420;
+  --ok-claro-borda: #33473d;
+  --ok-claro-texto: #bfe0cd;
+  --erro-claro-fundo: #2a1f20;
+  --erro-claro-borda: #5b3a3a;
+  --erro-claro-texto: #f3bdb9;
   --atencao-claro-fundo: #2c281f;
   --atencao-claro-borda: #554b36;
-  --atencao-claro-texto: #d1bc8c;
+  --atencao-claro-texto: #e8d3a0;
   --info-claro-fundo: #29271f;
-  --info-claro-texto: #cfc39c;
+  --info-claro-texto: #e4d8ae;
   --superficie-2: #202429;
   color-scheme: dark;
 }
@@ -181,15 +182,7 @@ body.painel-corpo {
   color: var(--claro-texto-fraco);
 }
 
-/* conteudo: uma entrada suave por pagina */
-@keyframes tema-entrar {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: none; }
-}
-
-.area-conteudo .conteudo {
-  animation: tema-entrar 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
+/* A troca de tela usa a View Transition da casca; o conteúdo fica legível desde o primeiro quadro. */
 
 /* indicadores: uma faixa unica em vez de quatro cartoes iguais */
 .indicadores {
@@ -388,10 +381,6 @@ body.painel-corpo {
 }
 
 /* A cor acompanha o estado; texto e códigos não competem com os alertas. */
-.status-uso {
-  border-color: color-mix(in srgb, var(--dc-ouro) 32%, transparent);
-}
-
 .situacao-alojamento,
 .situacao-veiculo {
   color: var(--claro-texto-fraco);
@@ -492,7 +481,7 @@ body.painel-corpo {
     align-items: baseline;
   }
 
-  .topo-direita .busca-caixa {
+  .barra-ferramentas .busca-caixa {
     flex: 1;
     min-width: 0;
     height: 44px;
@@ -539,7 +528,7 @@ body.painel-corpo {
   gap: 12px;
 }
 
-.topo-direita > .busca-caixa {
+.barra-ferramentas > .busca-caixa {
   width: 240px;
 }
 
@@ -667,7 +656,7 @@ body.painel-corpo {
     width: 100%;
   }
 
-  .topo-direita > .busca-caixa {
+  .barra-ferramentas > .busca-caixa {
     min-width: 200px;
   }
 

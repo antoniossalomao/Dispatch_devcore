@@ -1,4 +1,5 @@
-// Tela de configurações (somente admin): parâmetros da operação, alertas/Telegram, contas de usuários, backup do banco, auditoria e dados da própria conta.
+import { recortarFoto } from './recorte-foto.js';
+// Tela de configurações (somente admin): parâmetros da operação, alertas/Telegram, convites e contas de usuários e dados da própria conta.
 export default class TelaConfiguracoes {
   // ctx vem do js/app/App.js: ctx.sessao() diz quem está logado, ctx.sinal desliga os eventos
   // da janela quando a pessoa sai da tela e ctx.ir('tela') troca de tela sem recarregar.
@@ -18,12 +19,13 @@ export default class TelaConfiguracoes {
       regras: document.getElementById('painel-regras'),
       alertas: document.getElementById('painel-alertas'),
       usuarios: document.getElementById('painel-usuarios'),
-      banco: document.getElementById('painel-banco'),
-      auditoria: document.getElementById('painel-auditoria'),
-      conta: document.getElementById('painel-conta')
+      seguranca: document.getElementById('painel-seguranca'),
+      plano: document.getElementById('painel-plano'),
+      conta: document.getElementById('painel-conta'),
+      personalizacao: document.getElementById('painel-personalizacao')
     };
 
-    this.formRegras = document.getElementById('painel-regras');
+    this.formRegras = document.getElementById('form-regras');
     this.formAlertas = document.getElementById('form-alertas');
     this.botaoRestaurar = document.getElementById('botao-restaurar');
 
@@ -42,10 +44,16 @@ export default class TelaConfiguracoes {
     this.cfgLotacaoPct = document.getElementById('cfg-lotacao-pct');
     this.cfgTelegram = document.getElementById('cfg-telegram');
 
-    this.badgeIa = document.getElementById('badge-ia');
-    this.descIa = document.getElementById('desc-ia');
+    this.cfgTelegramTipos = Array.from(document.querySelectorAll('.cfg-tg-tipo'));
+    this.cfgTelegramPrefixo = document.getElementById('cfg-telegram-prefixo');
+    this.cfgTelegramIa = document.getElementById('cfg-telegram-ia');
+
+    this.formTelegram = document.getElementById('form-telegram');
+    this.tgToken = document.getElementById('tg-token');
+    this.tgTokenDica = document.getElementById('tg-token-dica');
+    this.tgChat = document.getElementById('tg-chat');
     this.badgeTelegram = document.getElementById('badge-telegram');
-    this.descTelegram = document.getElementById('desc-telegram');
+    this.botaoRemoverToken = document.getElementById('botao-remover-token');
     this.botaoTestarAlerta = document.getElementById('botao-testar-alerta');
     this.caixaPreviaAlerta = document.getElementById('caixa-previa-alerta');
     this.textoPreviaAlerta = document.getElementById('texto-previa-alerta');
@@ -60,10 +68,11 @@ export default class TelaConfiguracoes {
     this.buscaUsuario = document.getElementById('busca-usuario');
     this.tabelaUsuarios = document.getElementById('tabela-usuarios');
     this.novoNome = document.getElementById('novo-nome');
-    this.novoLogin = document.getElementById('novo-login');
-    this.novoTelefone = document.getElementById('novo-telefone');
+    this.novoEmail = document.getElementById('novo-email');
+    this.novoConviteLink = document.getElementById('novo-convite-link');
+    this.blocoConvites = document.getElementById('bloco-convites');
+    this.tabelaConvites = document.getElementById('tabela-convites');
     this.novoPerfil = document.getElementById('novo-perfil');
-    this.novoSenha = document.getElementById('novo-senha');
 
     this.caixaRedefinir = document.getElementById('caixa-redefinir');
     this.redefinirRotulo = document.getElementById('redefinir-rotulo');
@@ -71,20 +80,15 @@ export default class TelaConfiguracoes {
     this.redefinirSalvar = document.getElementById('redefinir-salvar');
     this.redefinirCancelar = document.getElementById('redefinir-cancelar');
 
-    this.linkBackup = document.getElementById('link-backup');
-    this.dbTamanho = document.getElementById('db-tamanho');
-    this.dbTabelas = document.getElementById('db-tabelas');
-    this.dbPessoas = document.getElementById('db-pessoas');
-    this.dbLogs = document.getElementById('db-logs');
-    this.botaoVerificarLog = document.getElementById('botao-verificar-log');
-    this.caixaIntegridade = document.getElementById('caixa-integridade');
-    this.integridadeTitulo = document.getElementById('integridade-titulo');
-    this.integridadeMotivo = document.getElementById('integridade-motivo');
-    this.tabelaLogsRecentes = document.getElementById('tabela-logs-recentes');
-
+    this.formSeguranca = document.getElementById('form-seguranca');
+    this.tabelaSessoes = document.getElementById('tabela-sessoes');
+    this.contaSairOutros = document.getElementById('conta-sair-outros');
     this.formMinhaConta = document.getElementById('form-minha-conta');
     this.contaAvatarPrevia = document.getElementById('conta-avatar-previa');
     this.contaTituloPrevia = document.getElementById('conta-titulo-previa');
+    this.fotoArquivo = document.getElementById('conta-foto-arquivo');
+    this.fotoTrocar = document.getElementById('conta-foto-trocar');
+    this.fotoRemover = document.getElementById('conta-foto-remover');
     this.contaLoginPrevia = document.getElementById('conta-login-previa');
     this.contaNome = document.getElementById('conta-nome');
     this.contaTelefone = document.getElementById('conta-telefone');
@@ -100,7 +104,6 @@ export default class TelaConfiguracoes {
     this.usuarioRedefinindoId = null;
     this.timerToast = null;
 
-    this.linkBackup.href = baseApi + '/api/configuracoes/backup';
     this.camposMonitorados = [
       this.cfgEmpresa,
       this.cfgCidade,
@@ -108,6 +111,9 @@ export default class TelaConfiguracoes {
       this.cfgKmConfirmacao,
       this.cfgHorasRetorno,
       this.cfgBloquearDoc,
+      this.cfgTelegramPrefixo,
+      this.cfgTelegramIa,
+      ...this.cfgTelegramTipos,
       this.cfgAvisarSeguro,
       this.cfgDiasVencimento,
       this.cfgDiasPendencia,
@@ -118,7 +124,125 @@ export default class TelaConfiguracoes {
     this.linksEmBreve = document.querySelectorAll('.menu-em-breve');
 
     this.configurarEventos();
+    this.iniciarPersonalizacao();
     this.carregarDados();
+  }
+
+  // Aba Personalização: tema e cor de destaque. Quem guarda e aplica é o js/tema.js (window.dispatchTema).
+  iniciarPersonalizacao() {
+    const tema = window.dispatchTema;
+    const gradeCores = document.getElementById('pers-cores');
+    if (!tema || !gradeCores) return;
+
+    const nomeCor = document.getElementById('pers-destaque-nome');
+    const botoesTema = document.querySelectorAll('[data-tema-opcao]');
+
+    // Um cartão por cor da lista do tema.js: mostra como fica o botão e o nome. 'Padrão' é o cinza-azulado original.
+    this.botoesCor = [];
+    gradeCores.replaceChildren();
+    const criar = (tag, classe, texto) => {
+      const no = document.createElement(tag);
+      no.className = classe;
+      if (texto) no.textContent = texto;
+      return no;
+    };
+    for (const opcao of tema.constructor.DESTAQUES) {
+      const cor = opcao.cor;
+      const botao = criar('button', 'pers-cor');
+      botao.type = 'button';
+      botao.setAttribute('role', 'radio');
+      botao.dataset.destaque = opcao.id;
+      botao.setAttribute('aria-label', opcao.nome);
+      botao.style.setProperty('--amostra', cor);
+      botao.style.setProperty('--amostra-texto', tema.corDoTexto(cor));
+      const topo = criar('span', 'pers-cor-topo');
+      topo.append(criar('span', 'pers-cor-botao', 'Botão'), criar('span', 'pers-cor-barra'));
+      botao.append(topo, criar('span', 'pers-cor-nome', opcao.nome), criar('span', 'pers-cor-marca'));
+      botao.addEventListener('click', () => tema.definirDestaque(opcao.id));
+      gradeCores.appendChild(botao);
+      this.botoesCor.push(botao);
+    }
+
+    // Cor livre: o cartão inteiro abre o seletor de cor do navegador.
+    const livre = criar('label', 'pers-cor pers-cor-livre');
+    livre.htmlFor = 'pers-cor-livre';
+    const campoLivre = document.createElement('input');
+    campoLivre.type = 'color';
+    campoLivre.id = 'pers-cor-livre';
+    campoLivre.value = '#2f6fde';
+    campoLivre.setAttribute('aria-label', 'Escolher outra cor');
+    const roda = criar('span', 'pers-cor-topo pers-cor-roda');
+    const hexLivre = criar('span', 'pers-cor-nome', 'Outra cor');
+    livre.append(campoLivre, roda, hexLivre, criar('span', 'pers-cor-marca'));
+    campoLivre.addEventListener('input', () => tema.definirDestaque(campoLivre.value.toLowerCase()));
+    gradeCores.appendChild(livre);
+    this.botoesCor.push(livre);
+
+    botoesTema.forEach((botao) => {
+      botao.addEventListener('click', (evento) => tema.definirTema(botao.dataset.temaOpcao, evento.detail > 0 ? { x: evento.clientX, y: evento.clientY } : undefined));
+    });
+
+    // Zoom da interface: botões 80% a 125%.
+    const gradeZoom = document.getElementById('pers-zooms');
+    const nomeZoom = document.getElementById('pers-zoom-nome');
+    this.botoesZoom = [];
+    gradeZoom.replaceChildren();
+    for (const porcento of tema.constructor.ZOOMS) {
+      const botao = document.createElement('button');
+      botao.type = 'button';
+      botao.className = 'pers-zoom';
+      botao.setAttribute('role', 'radio');
+      botao.dataset.zoom = String(porcento);
+      botao.textContent = porcento + '%' + (porcento === tema.constructor.ZOOM_PADRAO ? ' · padrão' : '');
+      botao.addEventListener('click', () => tema.definirZoom(porcento));
+      gradeZoom.appendChild(botao);
+      this.botoesZoom.push(botao);
+    }
+
+    document.getElementById('pers-restaurar').addEventListener('click', () => {
+      tema.definirZoom(tema.constructor.ZOOM_PADRAO);
+      tema.definirDestaque(tema.constructor.PADRAO);
+      tema.definirTema('escuro');
+      this.mostrarToast('Personalização restaurada.', 'ok');
+    });
+
+    // Marca na tela o que está valendo agora; roda ao abrir e a cada mudança (inclusive pelo menu da conta).
+    const marcar = () => {
+      const atual = tema.destaqueAtual();
+      const temaAtual = document.documentElement.getAttribute('data-tema');
+      const lista = tema.constructor.DESTAQUES;
+      const emLista = lista.some((d) => d.id === atual);
+      this.botoesCor.forEach((botao) => {
+        const marcado = botao === livre ? !emLista : botao.dataset.destaque === atual;
+        botao.setAttribute('aria-checked', marcado ? 'true' : 'false');
+        botao.classList.toggle('ativa', marcado);
+      });
+      if (!emLista) {
+        livre.style.setProperty('--amostra', atual);
+        livre.style.setProperty('--amostra-texto', tema.corDoTexto(atual));
+        hexLivre.textContent = atual.toUpperCase();
+      } else {
+        livre.style.removeProperty('--amostra');
+        hexLivre.textContent = 'Outra cor';
+      }
+      botoesTema.forEach((botao) => {
+        const marcado = botao.dataset.temaOpcao === temaAtual;
+        botao.setAttribute('aria-checked', marcado ? 'true' : 'false');
+        botao.classList.toggle('ativa', marcado);
+      });
+      const zoom = tema.zoomAtual();
+      this.botoesZoom.forEach((botao) => {
+        const marcado = Number(botao.dataset.zoom) === zoom;
+        botao.setAttribute('aria-checked', marcado ? 'true' : 'false');
+        botao.classList.toggle('ativa', marcado);
+      });
+      nomeZoom.textContent = zoom + '%';
+      const achada = lista.find((d) => d.id === atual);
+      nomeCor.textContent = achada ? achada.nome : 'Personalizada ' + atual.toUpperCase();
+      if (!achada) campoLivre.value = atual;
+    };
+    document.addEventListener('dispatch:aparencia', marcar, { signal: this.ctx.sinal });
+    marcar();
   }
 
   // O App.js chama isto antes de trocar de tela pelo menu. O aviso do navegador (beforeunload)
@@ -144,6 +268,9 @@ export default class TelaConfiguracoes {
       { signal: this.ctx.sinal }
     );
 
+    this.formTelegram.addEventListener('submit', this.salvarTelegram.bind(this));
+    this.botaoRemoverToken.addEventListener('click', this.removerTokenTelegram.bind(this));
+
     this.camposMonitorados.forEach((campo) => {
       campo.addEventListener('input', this.atualizarEstadoParametros.bind(this));
       campo.addEventListener('change', this.atualizarEstadoParametros.bind(this));
@@ -162,6 +289,12 @@ export default class TelaConfiguracoes {
     );
     this.atualizarEstadoParametros();
 
+    this.formSeguranca.addEventListener('submit', this.salvarSeguranca.bind(this));
+    document.getElementById('seg-encerrar-sessoes').addEventListener('click', this.encerrarSessoes.bind(this));
+    this.contaSairOutros.addEventListener('click', async () => {
+      const r = await chamarApi('/api/configuracoes/minhas-sessoes/encerrar', { metodo: 'POST' });
+      this.mostrarToast(r.ok ? r.dados.mensagem : r.dados.erro || 'Não foi possível encerrar.', r.ok ? 'ok' : 'erro');
+    });
     this.formRegras.addEventListener('submit', this.salvarParametros.bind(this));
     this.formAlertas.addEventListener('submit', this.salvarParametros.bind(this));
     this.botaoRestaurar.addEventListener('click', this.restaurarParametros.bind(this));
@@ -184,7 +317,17 @@ export default class TelaConfiguracoes {
     });
     this.redefinirSalvar.addEventListener('click', this.salvarSenhaUsuario.bind(this));
     this.formNovoUsuario.addEventListener('submit', this.cadastrarUsuario.bind(this));
-    this.botaoVerificarLog.addEventListener('click', this.verificarIntegridade.bind(this));
+
+    this.fotoTrocar.addEventListener('click', () => this.fotoArquivo.click());
+    document.getElementById('conta-avatar-botao').addEventListener('click', () => this.fotoArquivo.click());
+    this.fotoArquivo.addEventListener('change', () => this.enviarFoto());
+    this.fotoRemover.addEventListener('click', async () => {
+      const r = await chamarApi('/api/configuracoes/minha-foto', { metodo: 'DELETE' });
+      if (!r.ok) return this.mostrarToast(r.dados.erro || 'Não foi possível remover.', 'erro');
+      document.dispatchEvent(new CustomEvent('dispatch:foto', { detail: null }));
+      this.fotoRemover.hidden = true;
+      this.mostrarToast(r.dados.mensagem, 'ok');
+    });
 
     this.contaNome.addEventListener('input', () => {
       const nome = this.contaNome.value.trim() || 'Administrador';
@@ -264,38 +407,196 @@ export default class TelaConfiguracoes {
     this.carregarDados();
   }
 
+  // Escolhe o arquivo, abre a janela de recorte (arrastar + zoom) e manda 256x256 em JPEG (poucos KB).
+  async enviarFoto() {
+    const arquivo = this.fotoArquivo.files[0];
+    this.fotoArquivo.value = '';
+    if (!arquivo) return;
+    try {
+      const resultado = await recortarFoto(arquivo);
+      if (!resultado) return;
+      const foto = resultado;
+      const r = await chamarApi('/api/configuracoes/minha-foto', { metodo: 'PUT', corpo: { foto: foto } });
+      if (!r.ok) return this.mostrarToast(r.dados.erro || 'Não foi possível salvar a foto.', 'erro');
+      document.dispatchEvent(new CustomEvent('dispatch:foto', { detail: foto }));
+      this.fotoRemover.hidden = false;
+      this.mostrarToast(r.dados.mensagem, 'ok');
+    } catch (erro) {
+      this.mostrarToast(erro.message, 'erro');
+    }
+  }
+
+  async carregarPlano() {
+    const resposta = await chamarApi('/api/configuracoes/plano');
+    if (!resposta.ok) return;
+    const r = resposta.dados;
+    const el = (tag, classe, texto) => {
+      const e = document.createElement(tag);
+      if (classe) e.className = classe;
+      if (texto !== undefined) e.textContent = texto;
+      return e;
+    };
+    const tag = (texto, bom) => {
+      const t = el('span', 'status-tag ' + (bom ? 'status-ativo' : 'status-atencao'));
+      t.append(el('span', 'status-ponto'), document.createTextNode(texto));
+      return t;
+    };
+    document.getElementById('plano-titulo').textContent = r.plano ? 'Plano ' + r.plano.nome : 'Sem plano definido';
+    const partes = [];
+    if (r.plano && r.plano.precoCentavos) partes.push('R$ ' + (r.plano.precoCentavos / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) + ' por mês');
+    partes.push(r.vencimento ? 'vence em ' + r.vencimento.split('-').reverse().join('/') : 'sem vencimento');
+    document.getElementById('plano-aviso').textContent = partes.join(' · ');
+    const situacao = document.getElementById('plano-situacao');
+    situacao.replaceChildren(
+      !r.ativa ? tag('Cobrança desativada', true)
+        : r.situacao.estado === 'suspensa' ? tag('Suspenso: só consulta', false)
+        : r.situacao.estado === 'tolerancia' ? tag('Atrasado há ' + r.situacao.diasAtraso + ' dia(s)', false)
+        : tag('Em dia', true)
+    );
+
+    const grade = document.getElementById('plano-uso');
+    grade.replaceChildren();
+    [['usuarios', 'Usuários'], ['colaboradores', 'Colaboradores'], ['veiculos', 'Veículos'], ['alojamentos', 'Alojamentos']].forEach(([chave, rotulo]) => {
+      const limite = r.plano ? r.plano.limites[chave] : null;
+      const usado = r.uso[chave] || 0;
+      const card = el('div', 'bloco plano-card');
+      card.append(el('span', 'mini-rotulo', rotulo));
+      const valor = el('strong', 'mini-valor', String(usado));
+      valor.appendChild(el('span', 'plano-de', limite === null || limite === undefined ? ' · sem limite' : ' de ' + limite));
+      card.appendChild(valor);
+      if (limite) {
+        const pct = Math.min(100, Math.round((usado / limite) * 100));
+        const trilho = el('div', 'plano-trilho');
+        const barra = el('div', 'plano-barra' + (pct >= 100 ? ' cheio' : pct >= 80 ? ' alerta' : ''));
+        barra.style.width = pct + '%';
+        trilho.appendChild(barra);
+        card.append(trilho, el('span', 'campo-dica', pct + '% do limite'));
+      }
+      grade.appendChild(card);
+    });
+
+    const recursos = document.getElementById('plano-recursos');
+    recursos.replaceChildren();
+    [['Assistente de IA', !r.plano || r.plano.ia], ['Alertas por Telegram', !r.plano || r.plano.telegram]].forEach(([nome, incluso]) => {
+      const tr = el('tr');
+      const td = el('td');
+      td.appendChild(tag(incluso ? 'Incluído' : 'Não incluído', incluso));
+      tr.append(el('td', '', nome), td);
+      recursos.appendChild(tr);
+    });
+  }
+
+  async carregarSeguranca() {
+    const resposta = await chamarApi('/api/configuracoes/seguranca');
+    if (!resposta.ok) return;
+    const { seguranca, opcoesInatividade } = resposta.dados;
+    const seletor = document.getElementById('seg-inatividade');
+    seletor.replaceChildren();
+    opcoesInatividade.forEach((min) => {
+      const o = document.createElement('option');
+      o.value = String(min);
+      o.textContent = min < 60 ? min + ' minutos' : min / 60 === 1 ? '1 hora' : min / 60 + ' horas';
+      seletor.appendChild(o);
+    });
+    seletor.value = String(seguranca.sessaoInatividadeMin);
+    document.getElementById('seg-senha-minimo').value = seguranca.senhaMinimo;
+    document.getElementById('seg-numero').checked = seguranca.senhaExigeNumero;
+    document.getElementById('seg-simbolo').checked = seguranca.senhaExigeSimbolo;
+    this.carregarSessoes();
+  }
+
+  async salvarSeguranca(evento) {
+    evento.preventDefault();
+    const resposta = await chamarApi('/api/configuracoes/seguranca', {
+      metodo: 'PUT',
+      corpo: {
+        sessaoInatividadeMin: Number(document.getElementById('seg-inatividade').value),
+        senhaMinimo: Number(document.getElementById('seg-senha-minimo').value),
+        senhaExigeNumero: document.getElementById('seg-numero').checked,
+        senhaExigeSimbolo: document.getElementById('seg-simbolo').checked
+      }
+    });
+    this.mostrarToast(resposta.ok ? resposta.dados.mensagem : resposta.dados.erro || 'Erro ao salvar.', resposta.ok ? 'ok' : 'erro');
+  }
+
+  async carregarSessoes() {
+    const resposta = await chamarApi('/api/configuracoes/sessoes');
+    if (!resposta.ok) return;
+    const formatar = (ms) => (ms ? new Date(ms).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—');
+    this.tabelaSessoes.replaceChildren();
+    resposta.dados.sessoes.forEach((sessao) => {
+      const tr = document.createElement('tr');
+      const nome = document.createElement('td');
+      nome.textContent = sessao.nome + (sessao.atual ? ' (esta sessão)' : '');
+      const aparelho = document.createElement('td');
+      aparelho.textContent = sessao.aparelho;
+      const entrou = document.createElement('td');
+      entrou.textContent = formatar(sessao.entrouEm);
+      const ultima = document.createElement('td');
+      ultima.textContent = formatar(sessao.ultimaAtividade);
+      tr.append(nome, aparelho, entrou, ultima);
+      this.tabelaSessoes.appendChild(tr);
+    });
+  }
+
+  async encerrarSessoes() {
+    if (!window.confirm('Encerrar todas as outras sessões abertas da empresa?')) return;
+    const resposta = await chamarApi('/api/configuracoes/sessoes/encerrar', { metodo: 'POST' });
+    this.mostrarToast(resposta.ok ? resposta.dados.mensagem : resposta.dados.erro || 'Erro ao encerrar.', resposta.ok ? 'ok' : 'erro');
+    this.carregarSessoes();
+  }
+
   async cadastrarUsuario(evento) {
     evento.preventDefault();
     const resposta = await chamarApi('/api/configuracoes/usuarios', {
       metodo: 'POST',
       corpo: {
         nome: this.novoNome.value,
-        login: this.novoLogin.value,
-        telegram_chat_id: this.novoTelefone.value,
-        perfil: this.novoPerfil.value,
-        senha: this.novoSenha.value
+        email: this.novoEmail.value,
+        perfil: this.novoPerfil.value
       }
     });
 
     if (!resposta.ok) {
-      this.mostrarToast(resposta.dados.erro || 'Erro ao cadastrar usuário.', 'erro');
+      this.mostrarToast(resposta.dados.erro || 'Erro ao convidar usuário.', 'erro');
       return;
     }
 
     this.formNovoUsuario.reset();
     this.formNovoUsuario.hidden = true;
     this.mostrarToast(resposta.dados.mensagem, 'ok');
+    // Sem e-mail configurado, o link aparece para o admin copiar e enviar.
+    if (resposta.dados.link && !resposta.dados.emailEnviado) {
+      window.prompt('Copie o link do convite e envie à pessoa:', resposta.dados.link);
+    }
     this.carregarDados();
   }
 
-  async verificarIntegridade() {
-    const resposta = await chamarApi('/api/configuracoes/verificar-log');
-    if (!resposta.ok) {
-      this.mostrarToast('Não foi possível verificar o log.', 'erro');
-      return;
-    }
-    this.desenharBanco(resposta.dados.banco);
-    this.mostrarToast('Verificação de integridade concluída.', 'ok');
+  desenharConvites(convites) {
+    this.blocoConvites.hidden = convites.length === 0;
+    this.tabelaConvites.replaceChildren();
+    convites.forEach((convite) => {
+      const tr = document.createElement('tr');
+      const tdEmail = document.createElement('td');
+      tdEmail.textContent = convite.email;
+      const tdPerfil = document.createElement('td');
+      tdPerfil.textContent = convite.perfil === 'admin' ? 'Admin' : 'Operador';
+      const tdValidade = document.createElement('td');
+      tdValidade.textContent = new Date(convite.expira_em).toLocaleDateString('pt-BR');
+      const tdAcoes = document.createElement('td');
+      const cancelar = document.createElement('button');
+      cancelar.type = 'button';
+      cancelar.className = 'btn-secundario btn-pequeno';
+      cancelar.textContent = 'Cancelar';
+      cancelar.addEventListener('click', async () => {
+        const r = await chamarApi('/api/configuracoes/convites/' + convite.id, { metodo: 'DELETE' });
+        this.mostrarToast(r.ok ? 'Convite cancelado.' : r.dados.erro || 'Erro ao cancelar.', r.ok ? 'ok' : 'erro');
+        this.carregarDados();
+      });
+      tdAcoes.appendChild(cancelar);
+      tr.append(tdEmail, tdPerfil, tdValidade, tdAcoes);
+      this.tabelaConvites.appendChild(tr);
+    });
   }
 
   async salvarMinhaConta(evento) {
@@ -377,9 +678,13 @@ export default class TelaConfiguracoes {
   }
 
   abrirAbaConfig(alvo) {
+    if (alvo === 'auditoria') {
+      this.ctx.ir('auditoria');
+      return;
+    }
     // Aceita somente os nomes das abas que existem na tela (ignora qualquer valor estranho no #hash da URL).
-    const abasValidas = ['regras', 'alertas', 'usuarios', 'banco', 'auditoria', 'conta'];
-    if (!abasValidas.includes(alvo)) alvo = 'regras';
+    const abasValidas = Object.keys(this.paineis);
+    if (!abasValidas.includes(alvo)) alvo = this.somenteConta ? 'conta' : 'regras';
 
     this.botoesNav.forEach((botao) => {
       const ativa = botao.dataset.aba === alvo;
@@ -397,7 +702,6 @@ export default class TelaConfiguracoes {
       this.paineis[chave].hidden = chave !== alvo;
     });
 
-    // Avisa a classe TelaAuditoria (no arquivo auditoria.js) quando a aba de auditoria for aberta.
     document.dispatchEvent(new CustomEvent('dispatch:config-aba', { detail: alvo }));
   }
 
@@ -427,7 +731,10 @@ export default class TelaConfiguracoes {
       lotacaoAlertaPct: this.cfgLotacaoPct.value,
       bloquearDocVencido: this.cfgBloquearDoc.checked,
       avisarSeguroVencido: this.cfgAvisarSeguro.checked,
-      telegramCriticos: this.cfgTelegram.checked
+      telegramCriticos: this.cfgTelegram.checked,
+      telegramTipos: this.cfgTelegramTipos.filter((campo) => campo.checked).map((campo) => campo.value),
+      telegramPrefixo: this.cfgTelegramPrefixo.value,
+      telegramRedigirIa: this.cfgTelegramIa.checked
     };
   }
 
@@ -447,6 +754,12 @@ export default class TelaConfiguracoes {
     this.cfgBloquearDoc.checked = Boolean(parametros.bloquearDocVencido);
     this.cfgAvisarSeguro.checked = Boolean(parametros.avisarSeguroVencido);
     this.cfgTelegram.checked = Boolean(parametros.telegramCriticos);
+    const tipos = Array.isArray(parametros.telegramTipos) ? parametros.telegramTipos : [];
+    this.cfgTelegramTipos.forEach((campo) => {
+      campo.checked = tipos.includes(campo.value);
+    });
+    this.cfgTelegramPrefixo.value = parametros.telegramPrefixo || '';
+    this.cfgTelegramIa.checked = parametros.telegramRedigirIa !== false;
 
     this.parametrosSalvos = JSON.stringify(this.lerFormularioParametros());
     this.atualizarEstadoParametros();
@@ -522,7 +835,7 @@ export default class TelaConfiguracoes {
       spanNome.textContent = usuario.nome + (ehEu ? ' (você)' : '');
       const spanLogin = document.createElement('span');
       spanLogin.className = 'pessoa-cargo';
-      spanLogin.textContent = '@' + usuario.login + (usuario.email ? ' · Google: ' + usuario.email : '');
+      spanLogin.textContent = usuario.email ? usuario.email : '@' + usuario.login;
       tdPessoa.appendChild(spanNome);
       tdPessoa.appendChild(spanLogin);
 
@@ -644,118 +957,67 @@ export default class TelaConfiguracoes {
     });
   }
 
-  desenharBanco(banco) {
-    this.dbTamanho.textContent = banco.tamanhoKb + ' KB';
-    this.dbTabelas.textContent = banco.totalTabelas;
-    this.dbPessoas.textContent = banco.contagens.colaboradores;
-    this.dbLogs.textContent = banco.contagens.logs;
-
-    const integridade = banco.integridade;
-    if (integridade.integro) {
-      this.caixaIntegridade.className = 'integridade-status integridade-ok';
-      this.integridadeTitulo.textContent =
-        'Cadeia íntegra (' + integridade.totalLinhas + ' registros verificados)';
-      this.integridadeMotivo.textContent = integridade.motivo;
-    } else {
-      this.caixaIntegridade.className = 'integridade-status integridade-erro';
-      this.integridadeTitulo.textContent =
-        'Adulteração detectada na linha #' + integridade.linhaComProblema;
-      this.integridadeMotivo.textContent = integridade.motivo;
-    }
-
-    this.tabelaLogsRecentes.innerHTML = '';
-    const logs = banco.ultimosLogs || [];
-    if (logs.length === 0) {
-      const tr = document.createElement('tr');
-      const td = document.createElement('td');
-      td.colSpan = 4;
-      td.className = 'texto-vazio';
-      td.textContent = 'Nenhuma alteração registrada ainda no log.';
-      tr.appendChild(td);
-      this.tabelaLogsRecentes.appendChild(tr);
-      return;
-    }
-
-    logs.forEach((registro) => {
-      const tr = document.createElement('tr');
-      const tdId = document.createElement('td');
-      tdId.className = 'celula-horario';
-      tdId.textContent = '#' + registro.id;
-
-      const tdQuando = document.createElement('td');
-      tdQuando.className = 'celula-horario';
-      tdQuando.textContent = registro.quando.slice(0, 16);
-
-      const tdAutor = document.createElement('td');
-      tdAutor.textContent = '@' + registro.autor;
-
-      const tdResumo = document.createElement('td');
-      tdResumo.textContent = registro.resumo;
-
-      tr.appendChild(tdId);
-      tr.appendChild(tdQuando);
-      tr.appendChild(tdAutor);
-      tr.appendChild(tdResumo);
-      this.tabelaLogsRecentes.appendChild(tr);
-    });
-  }
-
-  marcarSaude(id, nivel, texto) {
-    const ponto = document.getElementById('saude-' + id + '-ponto');
-    ponto.className = 'saude-ponto saude-' + nivel;
-    document.getElementById('saude-' + id).textContent = texto;
-  }
-
-  desenharSaude(dados) {
-    const banco = dados.banco;
-    if (banco) {
-      this.marcarSaude('banco', 'ok', banco.tamanhoKb + ' KB · ' + banco.totalTabelas + ' tabelas');
-      const integridade = banco.integridade;
-      if (integridade.integro) {
-        this.marcarSaude('log', 'ok', 'Íntegro · ' + integridade.totalLinhas + ' registros');
-      } else {
-        this.marcarSaude('log', 'erro', 'Adulteração na linha #' + integridade.linhaComProblema);
-      }
-    }
-
-    const ambiente = dados.ambiente;
-    this.marcarSaude(
-      'ia',
-      ambiente.iaConfigurada ? 'ok' : 'off',
-      ambiente.iaConfigurada ? 'Conectada à Groq' : 'Desligada (sem GROQ_API_KEY)'
-    );
-    this.marcarSaude(
-      'telegram',
-      ambiente.telegramAtivo ? 'ok' : 'off',
-      ambiente.telegramAtivo ? 'Bot conectado' : 'Modo terminal (sem token)'
-    );
-  }
-
   desenharAmbiente(ambiente) {
-    if (ambiente.iaConfigurada) {
-      this.badgeIa.className = 'status-tag status-ativo';
-      this.badgeIa.innerHTML = '<span class="status-ponto"></span>Conectada';
-      this.descIa.textContent =
-        'Chave GROQ_API_KEY presente no servidor. Consultas e resumos prontos para uso.';
-    } else {
-      this.badgeIa.className = 'status-tag status-concluido';
-      this.badgeIa.innerHTML = '<span class="status-ponto"></span>Desligada';
-      this.descIa.textContent =
-        'Defina GROQ_API_KEY no arquivo server/.env para ativar os recursos de IA.';
-    }
-
     if (ambiente.telegramAtivo) {
       this.badgeTelegram.className = 'status-tag status-ativo';
       this.badgeTelegram.innerHTML = '<span class="status-ponto"></span>Bot ativo';
-      this.descTelegram.textContent =
-        'Bot do Telegram conectado: alertas críticos enviados de verdade.';
     } else {
       this.badgeTelegram.className = 'status-tag status-uso';
       this.badgeTelegram.innerHTML = '<span class="status-ponto"></span>Modo terminal';
-      this.descTelegram.textContent =
-        'Sem TELEGRAM_BOT_TOKEN no server/.env: os alertas aparecem formatados no terminal do servidor.';
     }
+
+    const origem = ambiente.telegramOrigem;
+    this.tgToken.value = '';
+    this.tgToken.placeholder = origem ? 'Token salvo — preencha só para trocar' : 'Cole o token do @BotFather';
+    this.tgTokenDica.textContent =
+      origem === 'painel'
+        ? 'Token salvo por esta tela.'
+        : origem === 'env'
+          ? 'Usando o token do arquivo .env do servidor. Salvar um novo aqui passa a valer no lugar dele.'
+          : 'Sem token: os alertas aparecem só no terminal do servidor.';
+    this.botaoRemoverToken.hidden = origem !== 'painel';
+    this.tgChat.value = ambiente.telegramChatPadrao || '';
   }
+
+  async salvarTelegram(evento) {
+    evento.preventDefault();
+    const corpo = { chatId: this.tgChat.value };
+    if (this.tgToken.value.trim() !== '') corpo.token = this.tgToken.value;
+    const resposta = await chamarApi('/api/configuracoes/telegram', { metodo: 'PUT', corpo: corpo });
+    if (!resposta.ok) {
+      this.mostrarToast(resposta.dados.erro || 'Erro ao salvar o Telegram.', 'erro');
+      return;
+    }
+    this.mostrarToast(resposta.dados.mensagem, 'ok');
+    this.desenharAmbiente(resposta.dados.ambiente);
+  }
+
+  async removerTokenTelegram() {
+    if (!(await window.confirmar('Remover o token salvo por esta tela? Os alertas voltam ao token do .env, se houver.', { titulo: 'Remover token', confirmar: 'Remover' }))) return;
+    const resposta = await chamarApi('/api/configuracoes/telegram', {
+      metodo: 'PUT',
+      corpo: { removerToken: true }
+    });
+    if (!resposta.ok) {
+      this.mostrarToast(resposta.dados.erro || 'Erro ao remover o token.', 'erro');
+      return;
+    }
+    this.mostrarToast('Token removido.', 'ok');
+    this.desenharAmbiente(resposta.dados.ambiente);
+  }
+
+  // Operador só vê "Minha conta": esconde o resto da tela e carrega apenas os dados dele.
+  modoOperador() {
+    document.querySelectorAll('[data-admin]').forEach((elemento) => {
+      elemento.remove();
+    });
+    this.botoesNav = document.querySelectorAll('.config-nav-item');
+    Object.keys(this.paineis).forEach((chave) => {
+      if (chave !== 'conta' && chave !== 'personalizacao') delete this.paineis[chave];
+    });
+    this.somenteConta = true;
+  }
+
 
   async carregarDados() {
     try {
@@ -766,11 +1028,8 @@ export default class TelaConfiguracoes {
       }
 
       const usuario = sessao.dados.usuario;
-      // Quem não é administrador volta para o resumo caso tente abrir esta página pela URL.
-      if (usuario.perfil !== 'admin') {
-        this.ctx.ir('resumo');
-        return;
-      }
+      // Operador só enxerga "Minha conta"; o resto da tela é do administrador.
+      if (usuario.perfil !== 'admin') this.modoOperador();
 
       this.meuId = usuario.id;
       this.meuLogin = usuario.login;
@@ -778,31 +1037,36 @@ export default class TelaConfiguracoes {
       this.perfilTipo.textContent = usuario.perfil;
       this.usuarioIniciais.textContent = this.pegarIniciais(usuario.nome);
 
-      const resposta = await chamarApi('/api/configuracoes');
+      const ehAdmin = usuario.perfil === 'admin';
+      const resposta = await chamarApi(ehAdmin ? '/api/configuracoes' : '/api/configuracoes/minha-conta');
       if (!resposta.ok) {
         this.mostrarToast(resposta.dados.erro || 'Erro ao carregar configurações.', 'erro');
         return;
       }
 
-      this.preencherParametros(resposta.dados.parametros);
-      this.desenharAmbiente(resposta.dados.ambiente);
-      this.todosUsuarios = resposta.dados.usuarios || [];
-      this.atualizarResumoUsuarios(this.todosUsuarios);
-      this.desenharUsuarios();
-      if (resposta.dados.banco) {
-        this.desenharBanco(resposta.dados.banco);
+      if (ehAdmin) {
+        this.preencherParametros(resposta.dados.parametros);
+        this.desenharAmbiente(resposta.dados.ambiente);
+        this.todosUsuarios = resposta.dados.usuarios || [];
+        this.atualizarResumoUsuarios(this.todosUsuarios);
+        this.desenharUsuarios();
+        this.desenharConvites(resposta.dados.convites || []);
+        this.carregarSeguranca();
+        this.carregarPlano();
       }
-      this.desenharSaude(resposta.dados);
 
       const eu = resposta.dados.meuUsuario;
       this.contaNome.value = eu.nome;
       this.contaTelefone.value = eu.telegram_chat_id || '';
       this.contaTituloPrevia.textContent = eu.nome;
-      this.contaLoginPrevia.textContent = '@' + eu.login + ' · Perfil administrador';
+      this.contaLoginPrevia.textContent =
+        '@' + eu.login + ' · Perfil ' + (eu.perfil === 'admin' ? 'administrador' : 'operador');
       this.contaAvatarPrevia.textContent = this.pegarIniciais(eu.nome);
+      this.ctx.sessao().then((s) => { this.fotoRemover.hidden = !(s && s.ok && s.dados.foto); }).catch(() => {});
 
       this.abrirAbaConfig(window.location.hash.slice(1));
     } catch (erro) {
+      this.marcarSaudeIndisponivel('Sem conexão com o servidor');
       this.mostrarToast('Sem conexão com o servidor.', 'erro');
     }
   }
