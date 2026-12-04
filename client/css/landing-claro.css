@@ -266,3 +266,11 @@ html[data-tema="claro"] body::before { filter: none; animation: none; }
 /* o que está fora da tela não anima */
 .hero-fundo.fora *, .hero-fundo.fora { animation-play-state: paused !important; }
 .hero-fundo.fora .rota-ponto { display: none; }
+
+/* ===== sem tom creme nos itens neutros ===== */
+html[data-tema="claro"] .acesso, html[data-tema="claro"] header.solido .acesso { background: var(--fg); color: #fff; border-color: transparent; box-shadow: 0 8px 20px -12px rgba(16, 24, 40, 0.6); }
+html[data-tema="claro"] .acesso:hover, html[data-tema="claro"] header.solido .acesso:hover { background: #28313c; color: #fff; }
+html[data-tema="claro"] .hm-icone svg rect { fill: #10161d; }
+html[data-tema="claro"] .hm-icone svg path { stroke: #fff; }
+html[data-tema="claro"] .hero-ctas .btn:not(.solido) { background: rgba(255, 255, 255, 0.6); color: var(--fg); border-color: rgba(16, 24, 40, 0.14); }
+html[data-tema="claro"] .hero-ctas .btn:not(.solido):hover { background: #fff; border-color: rgba(16, 24, 40, 0.28); }
