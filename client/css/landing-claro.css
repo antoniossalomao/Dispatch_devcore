@@ -2,17 +2,6 @@
    Só vale com <html data-tema="claro">. Fundo cinza-azulado suave (nada de branco puro);
    "Peças do sistema" (+ faixa) e "Planos" continuam escuros, com gradiente nas bordas, sem corte seco. */
 
-.alterna-tema {
-  display: inline-grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 1px solid var(--line-forte); border-radius: 9px;
-  background: transparent; color: var(--fg); cursor: pointer; transition: background 0.25s, border-color 0.25s;
-}
-.alterna-tema:hover { background: var(--line); }
-.alterna-tema svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.alterna-tema .i-sol { display: none; }
-html[data-tema="claro"] .alterna-tema .i-sol { display: block; }
-html[data-tema="claro"] .alterna-tema .i-lua { display: none; }
-nav .alterna-tema { margin-left: 4px; }
-
 html[data-tema="claro"] {
   --bg: #e3e8ef;
   --bg2: #dbe1e9;

@@ -133,7 +133,6 @@ class TelaApresentacao {
     this.configurarPlanos();
     this.configurarJanela();
     this.configurarEquipe();
-    this.configurarTema();
     this.configurarPecas();
     this.configurarMenuCelular();
     this.prepararAnimacoes();
@@ -408,20 +407,6 @@ class TelaApresentacao {
       }
     };
     rodar();
-  }
-
-  // Tema claro/escuro da landing (lembrado neste navegador)
-  configurarTema() {
-    const botao = document.getElementById('alterna-tema');
-    if (!botao) return;
-    const raiz = document.documentElement;
-    botao.addEventListener('click', () => {
-      const claro = raiz.dataset.tema !== 'claro';
-      if (claro) raiz.dataset.tema = 'claro'; else delete raiz.dataset.tema;
-      const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.content = claro ? '#e3e8ef' : '#0b0d0f';
-      try { localStorage.setItem('dispatch-landing-tema', claro ? 'claro' : 'escuro'); } catch (_) {}
-    });
   }
 
   configurarEquipe() {
